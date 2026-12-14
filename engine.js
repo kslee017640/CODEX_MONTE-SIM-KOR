@@ -1,9 +1,11 @@
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,periods=3,smoothing=.75}) {
  if(!Number.isInteger(years)||years<1||years>60||!Number.isInteger(count)||count<1||count>100000)throw Error('계산 기간 또는 횟수를 확인하세요.')
  if(!Number.isInteger(worst)||worst<0||worst>years)throw Error('앞으로 옮길 연수는 투자 기간 이내로 설정하세요.')
- if(!['deposit','withdraw','percent','none'].includes(flow)||![1,3,12].includes(frequency)||![0,1,3,6,12].includes(rebalance)||!['month','year','block'].includes(mode))throw Error('계산 설정을 확인하세요.')
+ if(!['deposit','withdraw','percent','rolling','geometric','none'].includes(flow)||![1,3,12].includes(frequency)||![0,1,3,6,12].includes(rebalance)||!['month','year','block'].includes(mode))throw Error('계산 설정을 확인하세요.')
  if(!Number.isFinite(initial)||initial<=0||!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>1)throw Error('금액 또는 인출 비율을 확인하세요.')
+ if(flow==='rolling'&&(!Number.isInteger(periods)||periods<2||periods>5))throw Error('이동평균 기간은 2~5회입니다.')
+ if(flow==='geometric'&&(!Number.isFinite(smoothing)||smoothing<0||smoothing>1))throw Error('평활화 비율 오류')
  const n=weights.length,blocks=rows.length/12
  if(!rows.length||rows.length%12||rows.some(row=>row.length!==n+1||row.some(v=>!Number.isFinite(v)||v<=0)))throw Error('월별 자료 오류')
  if(weights.some(w=>!Number.isFinite(w)||w<0)||Math.abs(weights.reduce((a,b)=>a+b,0)-1)>1e-8)throw Error('배분 비중 합계를 100%로 맞춰 주세요.')
@@ -12,6 +14,8 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  const metrics=Array.from({length:16},()=>new Float64Array(count))
  // A complete calendar year always starts at target weights after December rebalancing.
  const cached=rebalance&&mode!=='month'?new Float64Array(rows.length):null
+ const withdrawals=['withdraw','percent','rolling','geometric'].includes(flow)
+ const spending=withdrawals?Array.from({length:years},()=>[new Float64Array(count),new Float64Array(count)]):[]
  const depleted=[]
  const factors=new Float64Array(12*years),inflations=new Float64Array(12*years)
  function stressPath(){
@@ -51,10 +55,12 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
   let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0
   const assets=weights.slice(),order=historical?null:stressPath()
-  let exhausted=false
+  let exhausted=false,priorReal=null
+  const windowBalances=[]
   if(!historical)series[0][0][id]=series[0][1][id]=initial
   for(let y=0;y<(historical?blocks:years);y++){
    const start=growth
+   let paid=0,realPaid=0
    for(let m=1;m<=12;m++){
     const k=12*(order?order[y]:y)+m-1
     let factor=factors[k]
@@ -73,8 +79,22 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     if(!historical&&m%frequency===0){
      const cash=amount*(adjust?price:1)
      if(flow==='deposit')balance+=cash
-     if(flow==='withdraw')balance=Math.max(0,balance-cash)
-     if(flow==='percent')balance*=1-rate
+     if(withdrawals&&balance>0){
+      let desired=flow==='withdraw'?cash:balance*rate
+      if(flow==='rolling'){
+       windowBalances.push(balance)
+       if(windowBalances.length>periods)windowBalances.shift()
+       desired=rate*windowBalances.reduce((a,b)=>a+b,0)/windowBalances.length
+      }
+      if(flow==='geometric'&&priorReal!==null){
+       desired=smoothing*priorReal*price+(1-smoothing)*balance*rate
+      }
+      const actual=Math.min(desired,balance)
+      balance=flow==='percent'?balance*(1-rate):balance-actual
+      priorReal=actual/price
+      paid+=actual
+      realPaid+=priorReal
+     }
     }
     if(balance===0&&!exhausted&&!historical){depleted.push(12*y+m);exhausted=true}
     peak=Math.max(peak,balance);unitPeak=Math.max(unitPeak,growth)
@@ -86,6 +106,10 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
    pv+=price/growth
    if(historical)annual.push(growth/start-1)
    else{
+    if(withdrawals){
+     spending[y][0][id]=paid
+     spending[y][1][id]=realPaid
+    }
     const s=series[y+1]
     s[0][id]=balance;s[1][id]=balance/price
     s[2][id]=growth**(1/(y+1))-1;s[3][id]=(growth/price)**(1/(y+1))-1
@@ -103,11 +127,11 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  }
  const history=run(0,true)
  for(let i=0;i<count;i++)run(i,false)
- for(const a of [...series.flat(),...metrics])a.sort()
+ for(const a of [...series.flat(),...metrics,...spending.flat()])a.sort()
  depleted.sort((a,b)=>a-b)
  const mid=Math.floor(depleted.length/2)
  const depletionMonth=depleted.length?(depleted[mid]+depleted[Math.floor((depleted.length-1)/2)])/2:null
- return {history,series,metrics,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
+ return {history,series,metrics,spending,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
 }
 if(typeof module!=='undefined')module.exports=simulate
 
