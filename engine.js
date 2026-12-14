@@ -1,37 +1,74 @@
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0}) {
+ if(!Number.isInteger(years)||years<1||years>60||!Number.isInteger(count)||count<1||count>100000)throw Error('계산 기간 또는 횟수를 확인하세요.')
+ if(!Number.isInteger(worst)||worst<0||worst>years)throw Error('앞으로 옮길 연수는 투자 기간 이내로 설정하세요.')
+ if(!['deposit','withdraw','percent','none'].includes(flow)||![1,3,12].includes(frequency)||![0,1,3,6,12].includes(rebalance)||!['month','year','block'].includes(mode))throw Error('계산 설정을 확인하세요.')
+ if(!Number.isFinite(initial)||initial<=0||!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>1)throw Error('금액 또는 인출 비율을 확인하세요.')
  const n=weights.length,blocks=rows.length/12
  if(!rows.length||rows.length%12||rows.some(row=>row.length!==n+1||row.some(v=>!Number.isFinite(v)||v<=0)))throw Error('월별 자료 오류')
  if(weights.some(w=>!Number.isFinite(w)||w<0)||Math.abs(weights.reduce((a,b)=>a+b,0)-1)>1e-8)throw Error('배분 비중 합계를 100%로 맞춰 주세요.')
- if(mode==='block'&&(minBlock>maxBlock||minBlock<1||maxBlock>blocks))throw Error('블록 길이는 선택한 자료 기간 이내로 지정하세요.')
+ if(mode==='block'&&(!Number.isInteger(minBlock)||!Number.isInteger(maxBlock)||minBlock>maxBlock||minBlock<1||maxBlock>blocks))throw Error('블록 길이는 선택한 자료 기간 이내로 지정하세요.')
  const series=Array.from({length:years+1},()=>Array.from({length:4},()=>new Float64Array(count)))
  const metrics=Array.from({length:16},()=>new Float64Array(count))
- let survivors=0
- function run(id,historical){
-  // Track unit NAV separately so withdrawals, including depletion, never affect TWR.
-  let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
-  let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0,offset=0,left=0
-  const assets=weights.slice()
-  if(!historical)series[0][0][id]=series[0][1][id]=initial
-  for(let y=0;y<(historical?blocks:years);y++){
-   if(historical)offset=y
-   else if(mode!=='month'){
+ // A complete calendar year always starts at target weights after December rebalancing.
+ const cached=rebalance&&mode!=='month'?new Float64Array(rows.length):null
+ const depleted=[]
+ const factors=new Float64Array(12*years),inflations=new Float64Array(12*years)
+ function stressPath(){
+  // Reorder whole simulated portfolio years, retaining the associated monthly CPI.
+  const ranked=worst?[]:null,assets=weights.slice()
+  let left=0,offset=0
+  for(let y=0;y<years;y++){
+   if(mode!=='month'){
     if(!left){
      left=mode==='block'?minBlock+Math.floor(random()*(maxBlock-minBlock+1)):1
      offset=Math.floor(random()*(circular?blocks:blocks-left+1))
     }else offset=(offset+1)%blocks
     left--
    }
+   let gross=1
+   for(let m=1;m<=12;m++){
+    const ix=mode==='month'?Math.floor(random()*rows.length):12*offset+m-1
+    const row=rows[ix]
+    let factor=cached?cached[ix]:0
+    if(!cached){
+    for(let i=0;i<n;i++)factor+=assets[i]*=row[i]
+    for(let i=0;i<n;i++)assets[i]=rebalance&&m%rebalance===0?weights[i]:assets[i]/factor
+    }
+    gross*=factor
+    factors[y*12+m-1]=factor
+    inflations[y*12+m-1]=row[n]
+   }
+   if(worst)ranked.push({y,gross})
+  }
+  if(!worst)return null
+  const sorted=ranked.slice().sort((a,b)=>a.gross-b.gross).slice(0,worst)
+  const first=new Set(sorted.map(x=>x.y))
+  return [...first,...ranked.filter(x=>!first.has(x.y)).map(x=>x.y)]
+ }
+ function run(id,historical){
+  // Track unit NAV separately so withdrawals, including depletion, never affect TWR.
+  let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
+  let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0
+  const assets=weights.slice(),order=historical?null:stressPath()
+  let exhausted=false
+  if(!historical)series[0][0][id]=series[0][1][id]=initial
+  for(let y=0;y<(historical?blocks:years);y++){
    const start=growth
    for(let m=1;m<=12;m++){
-    const row=rows[!historical&&mode==='month'?Math.floor(random()*rows.length):12*offset+m-1]
-    let factor=0
-    for(let i=0;i<n;i++)factor+=assets[i]*=row[i]
+    const k=12*(order?order[y]:y)+m-1
+    let factor=factors[k]
+    if(historical){
+     factor=0
+     for(let i=0;i<n;i++)factor+=assets[i]*=rows[k][i]
+     for(let i=0;i<n;i++)assets[i]=rebalance&&m%rebalance===0?weights[i]:assets[i]/factor
+    }
+    if(historical&&cached)cached[k]=factor
     const ret=factor-1
     if(historical)monthly.push(ret)
     sum+=ret;squares+=ret*ret;down+=Math.min(0,ret-.0159/12)**2
     growth*=factor
-    price*=row[n]
+    price*=historical?rows[k][n]:inflations[k]
     balance*=factor
     if(!historical&&m%frequency===0){
      const cash=amount*(adjust?price:1)
@@ -39,11 +76,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
      if(flow==='withdraw')balance=Math.max(0,balance-cash)
      if(flow==='percent')balance*=1-rate
     }
-    if(rebalance && m%rebalance===0){
-     for(let i=0;i<n;i++)assets[i]=weights[i]
-    }else{
-     for(let i=0;i<n;i++)assets[i]/=factor
-    }
+    if(balance===0&&!exhausted&&!historical){depleted.push(12*y+m);exhausted=true}
     peak=Math.max(peak,balance);unitPeak=Math.max(unitPeak,growth)
     low=Math.min(low,growth);lowCash=Math.min(lowCash,balance/initial)
     dd=Math.min(dd,balance/peak-1);unitDD=Math.min(unitDD,growth/unitPeak-1)
@@ -61,7 +94,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   const months=historical?rows.length:years*12
   const vol=Math.sqrt(Math.max(0,12*(squares-sum*sum/months)/(months-1)))
   if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:annualSum/blocks,vol}
-  if(balance>0)survivors++
+
   const excess=sum/years-.0159
   const values=[series[years][2][id],series[years][3][id],balance,balance/price,dd,unitDD,
     annualSum/years,vol,vol?excess/vol:NaN,down?excess/Math.sqrt(down/years):NaN,
@@ -71,6 +104,27 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  const history=run(0,true)
  for(let i=0;i<count;i++)run(i,false)
  for(const a of [...series.flat(),...metrics])a.sort()
- return {history,series,metrics,survival:survivors/count}
+ depleted.sort((a,b)=>a-b)
+ const mid=Math.floor(depleted.length/2)
+ const depletionMonth=depleted.length?(depleted[mid]+depleted[Math.floor((depleted.length-1)/2)])/2:null
+ return {history,series,metrics,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
 }
 if(typeof module!=='undefined')module.exports=simulate
+
+// Sorted distributions use nearest rank, excluding undefined ratios.
+function percentile(a,p){
+ let n=a.length
+ while(n&&!Number.isFinite(a[n-1]))n--
+ return n?a[Math.max(0,Math.ceil(n*p/100)-1)]:NaN
+}
+function probability(a,t){
+ let lo=0,hi=a.length
+ while(lo<hi){
+  const mid=(lo+hi)>>>1
+  if(a[mid]<t-1e-12)lo=mid+1
+  else hi=mid
+ }
+ return (a.length-lo)/a.length
+}
+function expectedAnnual(mean){return Math.expm1(12*Math.log1p(mean))}
+if(typeof module!=='undefined')Object.assign(module.exports,{percentile,probability,expectedAnnual})

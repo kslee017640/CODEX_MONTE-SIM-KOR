@@ -30,3 +30,28 @@ assert.equal(sim([...flat,...a],{...opts,mode:'month',random:()=>0}).metrics[2][
 assert.equal(sim(b,{...opts,adjust:false,amount:10,frequency:3}).metrics[2][0],240)
 assert.equal(sim(b,{...opts,flow:'withdraw',amount:10,frequency:3}).metrics[2][0],120)
 assert.equal(sim(b,{...opts,amount:10,frequency:12}).metrics[2][0],220)
+// Reproduce the public FAQ's sequence-of-returns example.
+const example=[.01,.05,-.02,-.07,.04].flatMap(r=>Array.from({length:12},(_,i)=>[i?1:1+r,1]))
+function sequence(worst){
+ let j=0
+ return sim(example,{years:5,weights:[1],count:1,initial:100,amount:0,worst,random:()=>j++/5})
+}
+const stress=sequence(2)
+assert.ok(Math.abs(stress.series[1][0][0]-93)<1e-9)
+assert.ok(Math.abs(stress.series[2][0][0]-91.14)<1e-9)
+assert.ok(Math.abs(stress.series[3][0][0]-92.0514)<1e-9)
+assert.ok(Math.abs(stress.metrics[0][0]-sequence(0).metrics[0][0])<1e-9)
+assert.equal(gone.depletionMonth,5)
+assert.equal(gone.depletedCount,1)
+assert.equal(sim(flat,opts).depletionMonth,null)
+assert.equal(sim.percentile([1,2,3,4],50),2)
+assert.equal(sim.percentile([1,2,3,4],100),4)
+assert.equal(sim.percentile([1,2,3,4],0),1)
+assert.equal(sim.percentile([1,2,NaN],100),2)
+assert.equal(sim.probability([0,.05,.1,.1],.1),.5)
+assert.equal(sim.probability([0, .3-.2],.1),.5)
+assert.throws(()=>sim(flat,{...opts,worst:2}))
+assert.throws(()=>sim(flat,{...opts,frequency:0}))
+assert.ok(Math.abs(sim.expectedAnnual(.01)-.12682503)<1e-7)
+const btcMean=rows.reduce((s,r)=>s+r[2]-1,0)/rows.length
+assert.equal((sim.expectedAnnual(btcMean)*100).toFixed(2),'222.77')
