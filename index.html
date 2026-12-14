@@ -1,7 +1,33 @@
 <!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>몬테카를로 시뮬레이션</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172a43;font:15px/1.6 Arial,"Malgun Gothic",sans-serif;word-break:keep-all}main,header div{max-width:1200px;margin:auto;padding:0 4%}header{background:#102740;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{height:68px;font-size:18px}a{color:#cdddea;text-decoration:none;font-size:14px}header svg{vertical-align:middle;margin-right:10px}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.6px;margin:34px 0 2px}p,small,footer{color:#576d83}p{margin:4px 0 18px}section,article{background:white;border:1px solid #dee6ed;border-radius:16px;padding:22px;min-width:0}section{margin-bottom:18px}.grid,.cards{display:grid;grid-template-columns:2.1fr 1fr;gap:18px}.cards{grid-template-columns:repeat(3,1fr);margin:20px 0 18px}article{padding:17px 22px;color:#52687c}strong{display:block;color:#112b48;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.6px}article:first-child strong{color:#008578}article:last-child strong{color:#c14852}h2{margin:0;font-size:19px;letter-spacing:-.6px}button,select{font:inherit;font-size:14px;background:#eff4f8;color:#425970;border:none;border-radius:8px;padding:8px 13px;cursor:pointer}button.active{background:#106b66;color:white}button:hover{box-shadow:inset 0 0 0 1px #10998b}nav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.ring{margin:22px auto;width:148px;height:148px;border-radius:50%;display:grid;place-items:center}.ring b{background:white;border-radius:50%;width:102px;line-height:102px;text-align:center;font-size:19px}#assets{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;font-size:13px}#assets div{display:flex;justify-content:space-between}#chart{display:block;width:100%;height:260px;margin-top:14px}input{width:100%;accent-color:#098879}#readout{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:8px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px 13px;text-align:right;border-bottom:1px solid #e8edf3}th{background:#eff4f8;color:#415a72}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f6f9fb}details{margin:14px 0}summary{cursor:pointer;font-weight:bold}footer{padding-bottom:40px;font-size:14px}#info{background:#e7f3f2;color:#22615e;padding:12px;border-radius:9px} @media(max-width:850px){.grid{display:block}.cards{gap:6px}article{padding:10px;font-size:12px}strong{font-size:16px}section{padding:15px}}@media(max-width:550px){.cards{display:block}article{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:5px}strong{font-size:19px}header div{font-size:16px}h2{font-size:16px}button{padding:7px 9px}#chart{height:224px}}
 </style>
-<header><div><b><svg width="32" height="32" viewBox="0 0 32 32"><path fill="#47d5b8" d="M1 28V17h7v11zm10 0V10h7v18zm10 0V3h7v25z"/></svg>포트폴리오 연구소</b><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<style>
+:root{--grid:#dce4ed;--axis:#43566e;--panel:#fff;--c0:#b53830;--c1:#994f8f;--c2:#6746bf;--c3:#146bb3;--c4:#00796e;--c5:#103b66}
+:root.dark{color-scheme:dark;--panel:#142236;--grid:#35475c;--axis:#c6d5e7;--c0:#ff9287;--c1:#f3a4de;--c2:#beabff;--c3:#75baff;--c4:#4be2c6;--c5:#ffda79}
+.dark body,.dark header{background:#091423;color:#ecf4ff}
+.dark section,.dark dialog{background:var(--panel);color:#ecf4ff;border-color:var(--grid)}
+.dark p,.dark small,.dark dialog p{color:#bccce1}
+.dark input,.dark select,.dark button,.dark th,.dark td:first-child{background:#20344b;color:#ebf4ff;border-color:#435872}
+.dark td,.dark th{border-color:var(--grid)}
+.dark button.active{background:#63e0c4;color:#062c2b}
+.dark .term,.dark #guide summary,.dark dialog b,.dark a.source{color:#78ead5}
+.dark #error{color:#ffacaa}
+.dark #mix span{filter:brightness(1.7)}
+.dark #distributions rect[fill="#1816db"]{fill:#819bff}
+#distributions path{stroke:var(--grid)}
+#results svg text{fill:var(--axis)}
+#theme{background:#223d56;color:#fff;border:1px solid #557089;margin:0;white-space:nowrap}
+header div{flex-wrap:wrap;height:auto;min-height:68px;padding-block:10px;gap:6px}
+header b{margin-right:auto}
+#chart svg{display:block;width:100%;height:460px}
+#chart .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px;font-variant-numeric:tabular-nums}
+#chart .legend span{margin:0;overflow-wrap:anywhere}
+#chart .legend b{display:block;margin-bottom:2px}
+#chart .legend b:before{content:'';display:inline-block;background:currentColor;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+@media(max-width:500px){header div{font-size:14px}header svg{width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
+</style>
+<script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
+<header><div><b><svg width="32" height="32" viewBox="0 0 32 32"><path fill="#47d5b8" d="M1 28V17h7v11zm10 0V10h7v18zm10 0V3h7v25z"/></svg>포트폴리오 연구소</b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><h1>몬테카를로 시뮬레이션</h1>
 <style>
 .term{color:#075e61;background:#e5f4f2;margin:3px;padding:7px 10px}
@@ -122,6 +148,17 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
 if(typeof module!=='undefined')module.exports=simulate
 
 const $=id=>document.getElementById(id), num=id=>Number($(id).value)
+const theme=$('theme')
+function syncTheme(){
+ theme.setAttribute('aria-pressed',document.documentElement.classList.contains('dark'))
+ theme.textContent=document.documentElement.classList.contains('dark')?'☀ 라이트 모드':'☾ 다크 모드'
+}
+theme.onclick=()=>{
+ const dark=document.documentElement.classList.toggle('dark')
+ try{localStorage.setItem('monte-theme',dark?'dark':'light')}catch{}
+ syncTheme()
+}
+syncTheme()
 const names=['TQQQ','SOXL','^BTC','TSLA','AAPL','SCHD','QQQ','SOXX']
 $('weights').innerHTML=names.map((n,i)=>'<label>'+n+' (%)<input type=number min=0 max=100 required step=any id=w'+i+' value='+[45,25,10,5,5,5,2.5,2.5][i]+'></label>').join('')
 const weights=()=>names.map((_,i)=>num('w'+i)/100)
@@ -140,7 +177,7 @@ $('config').oninput=()=>{
 }
 $('config').oninput()
 const pct=v=>(100*v).toFixed(2)+'%',usd=v=>'$'+Math.round(v).toLocaleString('en-US')
-const glossary={"샤프 지수": ["전체 변동성에 비해 기준보다 얼마나 더 벌었는지 보여 줍니다. 수익률이 평균보다 크게 오르거나 떨어진 달을 모두 변동성에 반영합니다.", "이 앱은 월 수익률의 산술평균에 12를 곱하고 연 1.59%를 뺀 뒤 연환산 변동성으로 나눕니다. 예를 들어 연환산 평균이 11.59%, 변동성이 20%라면 (11.59% − 1.59%) ÷ 20% = 0.50입니다.", "같은 기간과 기준에서 양수끼리 비교하면 높은 쪽이 위험 대비 수익이 큽니다. 0.50은 50% 수익을 뜻하지 않습니다. 음수면 평균 수익이 기준에 못 미쳤다는 뜻이고, 변동성이 0이면 계산할 수 없습니다."], "소르티노 지수": ["목표에 못 미친 정도에 비해 얼마나 더 벌었는지 보여 줍니다. 크게 오른 달에는 하방 위험을 0으로 봅니다.", "분자는 샤프 지수와 같습니다. 분모는 월 기준 0.1325%(연 1.59% ÷ 12)에 못 미친 차이를 제곱한 뒤 전체 개월 수로 나눈 값에 12를 곱하고 제곱근을 취한 값입니다. 연환산 평균 11.59%, 하방 편차 8%라면 10% ÷ 8% = 1.25입니다.", "월 수익이 +0.10%여도 기준보다 0.0325%포인트 낮아 위험에 반영됩니다. 기준 미달이 한 번도 없으면 지수는 정의되지 않습니다. 샤프보다 숫자가 크다고 성과가 더 좋다는 뜻은 아닙니다."], "무위험 수익률과 초과수익률": ["비교 기준으로 삼는 수익률과 그 기준을 넘어선 수익률입니다.", "이 앱은 원본 보고서의 연 1.59%를 고정해 씁니다. 연 5%를 벌었다면 초과수익률은 3.41%포인트입니다.", "현재 예금 금리나 보장 수익률이 아닙니다. 비교하는 두 상품에 같은 기준을 적용하세요."], "연환산 변동성": ["수익률이 평균에서 얼마나 크게 흔들렸는지를 1년 단위로 바꾼 수치입니다.", "월 수익률의 표본 표준편차에 √12를 곱합니다. 월 표준편차가 5%면 연환산 변동성은 약 17.32%입니다.", "최대 손실이나 손실 확률을 알려 주는 값은 아닙니다. 크게 오른 달도 변동성을 키웁니다."], "최대 낙폭": ["이전 최고점에서 이후 최저점까지 가장 크게 떨어진 비율입니다. 이 앱은 월말마다 계산합니다.", "잔액이 1억 원에서 3천만 원이 되면 −70%입니다. 다시 1억 원이 되려면 3천만 원에서 약 233% 올라야 합니다.", "입출금을 포함하면 추가 납입으로 하락이 작아 보이거나 인출로 커 보일 수 있습니다. 월중 저점은 놓칠 수 있습니다."], "최대 낙폭 (입출금 제외)": ["납입과 인출의 영향을 빼고 투자 자체의 고점 대비 하락을 봅니다.", "1억 원이 8천만 원으로 하락한 뒤 2천만 원을 넣으면 월말 잔액은 1억 원이어도 투자 성과는 −20%입니다.", "원금보다 높아도 낙폭은 클 수 있습니다. 1억 원이 3억 원이 됐다가 1억 5천만 원으로 떨어지면 낙폭은 −50%입니다."], "연평균 수익률 (명목)": ["각 해의 수익률을 더해 연수로 나눈 산술평균입니다.", "첫해 +50%, 다음 해 −50%이면 평균은 0%입니다. 하지만 100만 원은 150만 원을 거쳐 75만 원이 됩니다.", "실제로 돈이 늘어난 속도를 보려면 연복리 수익률도 확인하세요."], "연복리 수익률": ["처음부터 끝까지 매년 일정하게 얼마씩 변했으면 같은 결과가 되는지 보여 줍니다.", "입출금 없이 100만 원이 2년 만에 75만 원이 됐다면 √0.75 − 1로 계산해 연 −13.40%입니다.", "중간에 얼마나 크게 흔들렸는지는 알 수 없으므로 최대 낙폭과 함께 보세요."], "시간가중수익률 (명목)": ["입출금을 제외하고 투자 자체의 성장률을 측정합니다.", "월별 수익률에 각각 1을 더해 모두 곱한 뒤 연복리로 환산합니다. 월말에 돈을 더 넣어도 그 자체는 수익으로 잡히지 않습니다.", "내가 언제 얼마를 투자했는지에 따른 개인의 실제 수익률과 다를 수 있습니다."], "시간가중수익률 (실질)": ["입출금과 물가 변동을 모두 제외한 구매력의 연간 성장률입니다.", "명목수익률이 10%, 물가상승률이 5%라면 1.10 ÷ 1.05 − 1로 계산해 약 4.76%입니다.", "물가가 더 빨리 오르면 명목수익률이 양수여도 실질수익률은 음수가 됩니다."], "최종 잔액 (명목)": ["모의 투자 마지막 날의 달러 잔액입니다.", "초기 투자금과 납입금, 인출금, 투자 손익이 모두 반영됩니다.", "납입한 돈도 포함되므로 잔액 전체를 수익으로 보면 안 됩니다."], "최종 잔액 (실질)": ["마지막 잔액을 투자 시작 시점의 구매력으로 환산한 값입니다.", "최종 잔액이 12만 달러이고 누적 물가가 20% 올랐다면 시작 시점의 10만 달러와 같은 구매력입니다.", "미국 소비자물가지수를 사용합니다. 원화 환율과 한국 물가는 반영하지 않습니다."], "안전 인출률": ["해마다 물가에 맞춰 인출액을 조정하며 정해진 기간까지 자금을 쓸 때, 첫 인출액을 정하는 기준입니다.", "원금 1억 원에 4%라면 시작 시점 구매력으로 연 400만 원입니다. 첫해 물가가 3% 올랐다면 이 앱의 첫 연말 인출액은 412만 원입니다.", "경로별로 만기에 잔액이 0이 되는 한도를 계산합니다. 50백분위는 절반가량의 경로에서 한도가 그보다 낮다는 뜻입니다. 안전을 보장하지 않습니다."], "영구 인출률": ["매년 말 그때의 잔액에서 일정 비율을 꺼내고도 모의기간 말에 원금의 구매력을 유지할 수 있는 비율입니다.", "4%라면 인출 직전 잔액이 1억 원일 때 400만 원, 8천만 원일 때 320만 원을 꺼냅니다.", "모의기간 이후까지 보장하지 않습니다. 음수라면 해당 경로에서는 원금의 구매력을 유지하려면 오히려 추가 납입이 필요합니다."], "백분위와 중앙값": ["결과를 작은 값부터 줄 세웠을 때의 위치입니다. 50백분위는 중앙값입니다.", "10,000개 경로에서 5백분위 잔액이 2만 달러라면 약 500개 경로의 잔액이 그 이하였습니다.", "지표별로 따로 정렬합니다. 같은 열의 수익률과 낙폭이 한 경로에서 동시에 발생했다고 볼 수 없습니다. 낙폭은 −80%가 −30%보다 나쁩니다."], "부트스트랩과 복원추출": ["과거 자료를 다시 뽑아 여러 미래 시나리오를 만드는 방식입니다.", "한 해씩 뽑으면 8개 자산과 물가의 같은 해 12개월을 함께 사용합니다. 같은 해가 여러 번 나올 수 있습니다. 여러 해씩 뽑을 때 순환을 허용하면 마지막 해 뒤에 첫해가 이어집니다.", "과거에 없었던 시장 상황을 충분히 반영하지 못합니다. 10,000회는 계산 횟수이며 서로 다른 과거 자료가 10,000개라는 뜻은 아닙니다."], "리밸런싱": ["가격 움직임으로 달라진 투자 비중을 정해진 주기마다 목표 비중으로 되돌립니다.", "목표가 60 대 40인데 분기 말에 70 대 30이 되었다면 전체 잔액의 10%를 첫 자산에서 두 번째로 옮깁니다.", "매매 비용과 세금은 이 앱에서 제외합니다."], "손실 확률": ["초기 잔액을 기준으로 일정 비율 이상 하락한 경로의 비율입니다.", "기간 중 손실은 월말에 한 번이라도 기준을 넘었는지, 만기 손실은 마지막 잔액이 기준을 넘게 하락했는지 봅니다.", "고점 기준인 최대 낙폭과 다릅니다. 입출금 포함 수치는 인출 자체로도 손실처럼 보일 수 있습니다."], "로그 눈금": ["금액의 비율이 같은 변화를 같은 높이로 그립니다.", "1만 달러에서 2만 달러까지와 2만 달러에서 4만 달러까지는 모두 두 배입니다.", "이 앱은 0도 표시하기 위해 잔액에 1달러를 더한 뒤 로그를 취합니다. 그래프 표시만 바뀝니다."]}
+const glossary={"샤프 지수": ["전체 변동성에 비해 기준보다 얼마나 더 벌었는지 보여 줍니다. 수익률이 평균보다 크게 오르거나 떨어진 달을 모두 변동성에 반영합니다.", "이 앱은 월 수익률의 산술평균에 12를 곱하고 연 1.59%를 뺀 뒤 연환산 변동성으로 나눕니다. 예를 들어 연환산 평균이 11.59%, 변동성이 20%라면 (11.59% − 1.59%) ÷ 20% = 0.50입니다.", "같은 기간과 기준에서 양수끼리 비교하면 높은 쪽이 위험 대비 수익이 큽니다. 0.50은 50% 수익을 뜻하지 않습니다. 음수면 평균 수익이 기준에 못 미쳤다는 뜻이고, 변동성이 0이면 계산할 수 없습니다."], "소르티노 지수": ["목표에 못 미친 정도에 비해 얼마나 더 벌었는지 보여 줍니다. 크게 오른 달에는 하방 위험을 0으로 봅니다.", "분자는 샤프 지수와 같습니다. 분모는 월 기준 0.1325%(연 1.59% ÷ 12)에 못 미친 차이를 제곱한 뒤 전체 개월 수로 나눈 값에 12를 곱하고 제곱근을 취한 값입니다. 연환산 평균 11.59%, 하방 편차 8%라면 10% ÷ 8% = 1.25입니다.", "월 수익이 +0.10%여도 기준보다 0.0325%포인트 낮아 위험에 반영됩니다. 기준 미달이 한 번도 없으면 지수는 정의되지 않습니다. 샤프보다 숫자가 크다고 성과가 더 좋다는 뜻은 아닙니다."], "무위험 수익률과 초과수익률": ["비교 기준으로 삼는 수익률과 그 기준을 넘어선 수익률입니다.", "이 앱은 원본 보고서의 연 1.59%를 고정해 씁니다. 연 5%를 벌었다면 초과수익률은 3.41%포인트입니다.", "현재 예금 금리나 보장 수익률이 아닙니다. 비교하는 두 상품에 같은 기준을 적용하세요."], "연환산 변동성": ["수익률이 평균에서 얼마나 크게 흔들렸는지를 1년 단위로 바꾼 수치입니다.", "월 수익률의 표본 표준편차에 √12를 곱합니다. 월 표준편차가 5%면 연환산 변동성은 약 17.32%입니다.", "최대 손실이나 손실 확률을 알려 주는 값은 아닙니다. 크게 오른 달도 변동성을 키웁니다."], "최대 낙폭": ["이전 최고점에서 이후 최저점까지 가장 크게 떨어진 비율입니다. 이 앱은 월말마다 계산합니다.", "잔액이 1억 원에서 3천만 원이 되면 −70%입니다. 다시 1억 원이 되려면 3천만 원에서 약 233% 올라야 합니다.", "입출금을 포함하면 추가 납입으로 하락이 작아 보이거나 인출로 커 보일 수 있습니다. 월중 저점은 놓칠 수 있습니다."], "최대 낙폭 (입출금 제외)": ["납입과 인출의 영향을 빼고 투자 자체의 고점 대비 하락을 봅니다.", "1억 원이 8천만 원으로 하락한 뒤 2천만 원을 넣으면 월말 잔액은 1억 원이어도 투자 성과는 −20%입니다.", "원금보다 높아도 낙폭은 클 수 있습니다. 1억 원이 3억 원이 됐다가 1억 5천만 원으로 떨어지면 낙폭은 −50%입니다."], "연평균 수익률 (명목)": ["각 해의 수익률을 더해 연수로 나눈 산술평균입니다.", "첫해 +50%, 다음 해 −50%이면 평균은 0%입니다. 하지만 100만 원은 150만 원을 거쳐 75만 원이 됩니다.", "실제로 돈이 늘어난 속도를 보려면 연복리 수익률도 확인하세요."], "연복리 수익률": ["처음부터 끝까지 매년 일정하게 얼마씩 변했으면 같은 결과가 되는지 보여 줍니다.", "입출금 없이 100만 원이 2년 만에 75만 원이 됐다면 √0.75 − 1로 계산해 연 −13.40%입니다.", "중간에 얼마나 크게 흔들렸는지는 알 수 없으므로 최대 낙폭과 함께 보세요."], "시간가중수익률 (명목)": ["입출금을 제외하고 투자 자체의 성장률을 측정합니다.", "월별 수익률에 각각 1을 더해 모두 곱한 뒤 연복리로 환산합니다. 월말에 돈을 더 넣어도 그 자체는 수익으로 잡히지 않습니다.", "내가 언제 얼마를 투자했는지에 따른 개인의 실제 수익률과 다를 수 있습니다."], "시간가중수익률 (실질)": ["입출금과 물가 변동을 모두 제외한 구매력의 연간 성장률입니다.", "명목수익률이 10%, 물가상승률이 5%라면 1.10 ÷ 1.05 − 1로 계산해 약 4.76%입니다.", "물가가 더 빨리 오르면 명목수익률이 양수여도 실질수익률은 음수가 됩니다."], "최종 잔액 (명목)": ["모의 투자 마지막 날의 달러 잔액입니다.", "초기 투자금과 납입금, 인출금, 투자 손익이 모두 반영됩니다.", "납입한 돈도 포함되므로 잔액 전체를 수익으로 보면 안 됩니다."], "최종 잔액 (실질)": ["마지막 잔액을 투자 시작 시점의 구매력으로 환산한 값입니다.", "최종 잔액이 12만 달러이고 누적 물가가 20% 올랐다면 시작 시점의 10만 달러와 같은 구매력입니다.", "미국 소비자물가지수를 사용합니다. 원화 환율과 한국 물가는 반영하지 않습니다."], "안전 인출률": ["해마다 물가에 맞춰 인출액을 조정하며 정해진 기간까지 자금을 쓸 때, 첫 인출액을 정하는 기준입니다.", "원금 1억 원에 4%라면 시작 시점 구매력으로 연 400만 원입니다. 첫해 물가가 3% 올랐다면 이 앱의 첫 연말 인출액은 412만 원입니다.", "경로별로 만기에 잔액이 0이 되는 한도를 계산합니다. 50백분위는 절반가량의 경로에서 한도가 그보다 낮다는 뜻입니다. 안전을 보장하지 않습니다."], "영구 인출률": ["매년 말 그때의 잔액에서 일정 비율을 꺼내고도 모의기간 말에 원금의 구매력을 유지할 수 있는 비율입니다.", "4%라면 인출 직전 잔액이 1억 원일 때 400만 원, 8천만 원일 때 320만 원을 꺼냅니다.", "모의기간 이후까지 보장하지 않습니다. 음수라면 해당 경로에서는 원금의 구매력을 유지하려면 오히려 추가 납입이 필요합니다."], "백분위와 중앙값": ["결과를 작은 값부터 줄 세웠을 때의 위치입니다. 50백분위는 중앙값입니다.", "10,000개 경로에서 5백분위 잔액이 2만 달러라면 약 500개 경로의 잔액이 그 이하였습니다.", "지표별로 따로 정렬합니다. 같은 열의 수익률과 낙폭이 한 경로에서 동시에 발생했다고 볼 수 없습니다. 낙폭은 −80%가 −30%보다 나쁩니다."], "부트스트랩과 복원추출": ["과거 자료를 다시 뽑아 여러 미래 시나리오를 만드는 방식입니다.", "한 해씩 뽑으면 8개 자산과 물가의 같은 해 12개월을 함께 사용합니다. 같은 해가 여러 번 나올 수 있습니다. 여러 해씩 뽑을 때 순환을 허용하면 마지막 해 뒤에 첫해가 이어집니다.", "과거에 없었던 시장 상황을 충분히 반영하지 못합니다. 10,000회는 계산 횟수이며 서로 다른 과거 자료가 10,000개라는 뜻은 아닙니다."], "리밸런싱": ["가격 움직임으로 달라진 투자 비중을 정해진 주기마다 목표 비중으로 되돌립니다.", "목표가 60 대 40인데 분기 말에 70 대 30이 되었다면 전체 잔액의 10%를 첫 자산에서 두 번째로 옮깁니다.", "매매 비용과 세금은 이 앱에서 제외합니다."], "손실 확률": ["초기 잔액을 기준으로 일정 비율 이상 하락한 경로의 비율입니다.", "기간 중 손실은 월말에 한 번이라도 기준을 넘었는지, 만기 손실은 마지막 잔액이 기준을 넘게 하락했는지 봅니다.", "고점 기준인 최대 낙폭과 다릅니다. 입출금 포함 수치는 인출 자체로도 손실처럼 보일 수 있습니다."], "로그 눈금": ["금액의 비율이 같은 변화를 같은 높이로 그립니다.", "1만 달러에서 2만 달러까지와 2만 달러에서 4만 달러까지는 모두 두 배입니다.", "양수 잔액 범위에 맞춰 축을 조정합니다. 잔액이 0이면 별도의 하단 눈금에 표시합니다. 그래프 표시만 바뀝니다."]}
 function term(c){
  return Object.hasOwn(glossary,c)?'<button type="button" class="term" aria-haspopup="dialog">'+c+'</button>':c
 }
@@ -159,7 +196,7 @@ function portfolio(sample,metrics){
  const colors=['#1711e8','#4be1ae','#90b3d4','#24627b','#17cee0','#252834','#fc6a14','#bcc0ff']
  let angle=0
  const segments=ids.map(i=>{const start=angle;angle+=100*w[i];return colors[i]+' '+start+'% '+angle+'%'}).join(',')
- $('mix').innerHTML='<div style="width:152px;aspect-ratio:1;border-radius:50%;background:conic-gradient('+segments+');margin:auto;display:grid;place-items:center"><b style="background:white;border-radius:50%;line-height:86px;width:86px;text-align:center">100%</b></div>'+table('포트폴리오 구성',['종목 코드','배분 비중'],ids.map(i=>['<span style="color:'+colors[i]+'">●</span> '+names[i],pct(w[i])]))
+ $('mix').innerHTML='<div style="width:152px;aspect-ratio:1;border-radius:50%;background:conic-gradient('+segments+');margin:auto;display:grid;place-items:center"><b style="background:var(--panel);border-radius:50%;line-height:86px;width:86px;text-align:center">100%</b></div>'+table('포트폴리오 구성',['종목 코드','배분 비중'],ids.map(i=>['<span style="color:'+colors[i]+'">●</span> '+names[i],pct(w[i])]))
  function histogram(data,title,color,format){
   const a=data.filter(v=>v>=data[data.length/40]&&v<=data[data.length-data.length/40-1]),lo=a[0],hi=a[a.length-1]
   const bins=Array(hi===lo?1:Math.round(1+Math.log2(a.length))).fill(0)
@@ -198,7 +235,7 @@ function table(name,head,body){
 const referenceData=[[["성과 요약", ["지표", "5백분위", "10백분위"], [["시간가중수익률 (명목)", "17.52%", "26.00%"], ["시간가중수익률 (실질)", "13.97%", "22.40%"], ["최종 잔액 (명목)", "$1,357,264", "$3,402,931"], ["최종 잔액 (실질)", "$878,140", "$2,209,310"], ["연평균 수익률 (명목)", "45.74%", "53.62%"], ["연환산 변동성", "42.29%", "44.04%"], ["샤프 지수", "0.54", "0.68"], ["소르티노 지수", "0.87", "1.12"], ["최대 낙폭", "-92.38%", "-88.10%"], ["최대 낙폭 (입출금 제외)", "-93.32%", "-89.96%"], ["안전 인출률", "5.97%", "10.13%"], ["영구 인출률", "12.38%", "18.34%"]]], ["기대 연수익률", ["백분위", "1년", "3년", "5년", "10년"], [["5백분위", "-72.40%", "-20.00%", "-7.06%", "10.07%"], ["10백분위", "-25.38%", "-6.88%", "6.01%", "19.66%"], ["15백분위", "7.96%", "3.81%", "15.83%", "26.55%"], ["20백분위", "7.96%", "17.17%", "24.02%", "32.52%"], ["25백분위", "34.45%", "26.05%", "30.57%", "37.92%"], ["50백분위", "49.91%", "66.46%", "61.81%", "59.84%"]]], ["연수익률 달성 확률", ["연수익률", "1년", "3년", "5년", "10년"], [["0.00% 이상", "86.59%", "87.96%", "92.88%", "97.78%"], ["2.50% 이상", "86.59%", "86.14%", "91.80%", "97.32%"], ["5.00% 이상", "86.59%", "84.29%", "90.56%", "96.74%"], ["7.50% 이상", "86.59%", "83.26%", "89.55%", "95.89%"], ["10.00% 이상", "79.43%", "82.86%", "88.14%", "95.02%"], ["12.50% 이상", "79.43%", "82.20%", "86.84%", "93.87%"]]], ["손실 확률", ["손실률", "제외 · 기간 중", "제외 · 만기", "포함 · 기간 중", "포함 · 만기"], [["2.50% 이상", "58.78%", "0.81%", "52.32%", "0.18%"], ["5.00% 이상", "53.23%", "0.78%", "51.25%", "0.18%"], ["7.50% 이상", "53.09%", "0.76%", "50.43%", "0.17%"], ["10.00% 이상", "52.60%", "0.74%", "50.30%", "0.16%"], ["12.50% 이상", "51.25%", "0.69%", "50.10%", "0.15%"], ["15.00% 이상", "51.01%", "0.66%", "45.19%", "0.14%"], ["17.50% 이상", "46.78%", "0.64%", "44.78%", "0.11%"], ["20.00% 이상", "39.82%", "0.63%", "37.41%", "0.11%"], ["22.50% 이상", "39.48%", "0.62%", "33.95%", "0.10%"], ["25.00% 이상", "38.90%", "0.60%", "33.40%", "0.10%"], ["27.50% 이상", "34.85%", "0.59%", "33.00%", "0.09%"], ["30.00% 이상", "34.62%", "0.56%", "25.74%", "0.09%"], ["32.50% 이상", "28.28%", "0.53%", "25.33%", "0.06%"], ["35.00% 이상", "27.32%", "0.50%", "24.72%", "0.05%"], ["37.50% 이상", "27.17%", "0.46%", "24.18%", "0.04%"], ["40.00% 이상", "18.94%", "0.46%", "16.23%", "0.04%"]]]], [["성과 요약", ["지표", "5백분위", "10백분위", "15백분위", "20백분위", "25백분위", "50백분위"], [["시간가중수익률 (명목)", "17.58%", "25.88%", "32.04%", "36.74%", "41.17%", "58.82%"], ["시간가중수익률 (실질)", "14.13%", "22.33%", "28.28%", "33.00%", "37.43%", "54.94%"], ["최종 잔액 (명목)", "$1,390,850", "$3,435,412", "$6,467,432", "$10,578,648", "$16,300,465", "$87,371,601"], ["최종 잔액 (실질)", "$901,043", "$2,254,180", "$4,277,635", "$7,029,373", "$10,802,572", "$59,825,332"], ["연평균 수익률 (명목)", "45.89%", "54.62%", "59.99%", "64.75%", "69.07%", "86.62%"], ["연환산 변동성", "42.04%", "43.96%", "45.16%", "46.18%", "47.02%", "50.47%"], ["샤프 지수", "0.54", "0.67", "0.77", "0.84", "0.91", "1.16"], ["소르티노 지수", "0.87", "1.11", "1.30", "1.45", "1.60", "2.20"], ["최대 낙폭", "-92.38%", "-88.19%", "-84.13%", "-82.85%", "-80.97%", "-73.03%"], ["최대 낙폭 (입출금 제외)", "-93.50%", "-90.07%", "-85.36%", "-83.77%", "-82.15%", "-73.98%"], ["안전 인출률", "6.13%", "10.15%", "13.88%", "18.62%", "23.97%", "50.46%"], ["영구 인출률", "12.45%", "18.29%", "22.07%", "24.84%", "27.23%", "35.43%"]]], ["기대 연수익률", ["백분위", "1년", "3년", "5년", "10년", "15년"], [["5백분위", "-72.40%", "-18.00%", "-6.89%", "10.28%", "17.58%"], ["10백분위", "-25.38%", "-6.87%", "7.02%", "20.14%", "25.88%"], ["15백분위", "7.96%", "3.81%", "16.30%", "26.52%", "32.04%"], ["20백분위", "7.96%", "16.65%", "23.23%", "32.37%", "36.74%"], ["25백분위", "34.45%", "26.05%", "30.57%", "37.82%", "41.17%"], ["50백분위", "49.91%", "66.46%", "62.27%", "59.95%", "58.82%"]]], ["연수익률 달성 확률", ["연수익률", "1년", "3년", "5년", "10년", "15년"], [["0.00% 이상", "85.61%", "87.91%", "92.71%", "97.91%", "99.41%"], ["2.50% 이상", "85.61%", "86.17%", "91.83%", "97.36%", "99.16%"], ["5.00% 이상", "85.61%", "84.25%", "90.75%", "96.79%", "98.87%"], ["7.50% 이상", "85.61%", "83.31%", "89.74%", "96.02%", "98.38%"], ["10.00% 이상", "78.79%", "82.88%", "88.43%", "95.09%", "97.78%"], ["12.50% 이상", "78.79%", "82.16%", "87.23%", "94.06%", "97.16%"]]], ["손실 확률", ["손실률", "제외 · 기간 중", "제외 · 만기", "포함 · 기간 중", "포함 · 만기"], [["2.50% 이상", "58.02%", "0.58%", "51.71%", "0.09%"], ["5.00% 이상", "52.58%", "0.57%", "50.45%", "0.09%"], ["7.50% 이상", "52.41%", "0.56%", "49.89%", "0.07%"], ["10.00% 이상", "51.65%", "0.56%", "49.70%", "0.07%"], ["12.50% 이상", "50.56%", "0.55%", "49.48%", "0.07%"], ["15.00% 이상", "50.41%", "0.54%", "44.91%", "0.07%"], ["17.50% 이상", "46.39%", "0.54%", "44.51%", "0.07%"], ["20.00% 이상", "40.47%", "0.51%", "37.78%", "0.07%"], ["22.50% 이상", "40.16%", "0.50%", "34.02%", "0.05%"], ["25.00% 이상", "39.58%", "0.48%", "33.43%", "0.05%"], ["27.50% 이상", "35.16%", "0.45%", "33.10%", "0.04%"], ["30.00% 이상", "34.91%", "0.43%", "25.57%", "0.04%"], ["32.50% 이상", "28.32%", "0.40%", "25.19%", "0.04%"], ["35.00% 이상", "27.27%", "0.38%", "24.35%", "0.03%"], ["37.50% 이상", "27.00%", "0.38%", "23.84%", "0.03%"], ["40.00% 이상", "19.10%", "0.38%", "16.63%", "0.03%"]]], ["명목 잔액", ["연도", "5백분위", "10백분위", "15백분위", "20백분위", "25백분위", "50백분위"], [["0년", "$70,000", "$70,000", "$70,000", "$70,000", "$70,000", "$70,000"], ["1년", "$22,654", "$55,748", "$80,774", "$80,774", "$100,615", "$110,773"], ["2년", "$37,378", "$57,691", "$83,508", "$108,392", "$124,346", "$215,589"], ["3년", "$49,734", "$74,300", "$100,027", "$130,555", "$168,124", "$359,143"], ["4년", "$61,664", "$101,948", "$141,267", "$183,657", "$233,994", "$578,497"], ["5년", "$76,615", "$135,205", "$195,839", "$258,685", "$328,154", "$905,721"], ["6년", "$103,875", "$182,071", "$270,313", "$376,127", "$483,958", "$1,424,870"], ["7년", "$132,130", "$242,274", "$374,687", "$532,054", "$709,627", "$2,315,095"], ["8년", "$177,481", "$334,612", "$528,405", "$765,488", "$1,029,369", "$3,656,863"], ["9년", "$235,872", "$471,962", "$756,645", "$1,104,586", "$1,527,119", "$5,782,978"], ["10년", "$324,604", "$670,427", "$1,069,378", "$1,600,826", "$2,266,237", "$9,193,971"], ["11년", "$421,559", "$960,609", "$1,592,085", "$2,370,944", "$3,317,318", "$14,198,103"], ["12년", "$585,879", "$1,294,012", "$2,251,793", "$3,493,073", "$4,955,697", "$22,969,882"], ["13년", "$754,082", "$1,837,475", "$3,255,151", "$5,126,744", "$7,431,492", "$35,429,648"], ["14년", "$1,015,403", "$2,514,737", "$4,602,095", "$7,499,096", "$10,906,998", "$56,205,729"], ["15년", "$1,390,850", "$3,435,412", "$6,467,432", "$10,578,648", "$16,300,466", "$87,371,601"]]], ["실질 잔액", ["연도", "5백분위", "10백분위", "15백분위", "20백분위", "25백분위", "50백분위"], [["0년", "$70,000", "$70,000", "$70,000", "$70,000", "$70,000", "$70,000"], ["1년", "$21,280", "$54,703", "$80,189", "$80,189", "$97,992", "$108,522"], ["2년", "$34,196", "$52,436", "$79,643", "$99,368", "$121,476", "$198,910"], ["3년", "$45,274", "$67,555", "$92,295", "$121,676", "$154,652", "$339,818"], ["4년", "$54,790", "$90,357", "$125,999", "$164,974", "$207,316", "$525,499"], ["5년", "$65,652", "$115,817", "$168,654", "$224,463", "$285,335", "$805,010"], ["6년", "$85,725", "$152,535", "$227,517", "$316,708", "$412,043", "$1,234,544"], ["7년", "$104,912", "$198,316", "$304,793", "$440,419", "$586,340", "$1,925,828"], ["8년", "$138,926", "$263,653", "$420,623", "$614,591", "$827,950", "$2,985,240"], ["9년", "$177,826", "$363,890", "$583,383", "$860,134", "$1,197,014", "$4,625,826"], ["10년", "$243,010", "$507,272", "$812,552", "$1,210,373", "$1,744,445", "$7,165,848"], ["11년", "$303,231", "$698,207", "$1,173,010", "$1,759,815", "$2,466,798", "$10,730,777"], ["12년", "$409,873", "$927,989", "$1,616,443", "$2,510,376", "$3,557,286", "$16,813,523"], ["13년", "$508,549", "$1,273,138", "$2,262,590", "$3,594,052", "$5,193,954", "$25,584,256"], ["14년", "$676,356", "$1,693,284", "$3,153,406", "$5,073,000", "$7,543,886", "$38,898,394"], ["15년", "$901,043", "$2,254,180", "$4,277,635", "$7,029,373", "$10,802,572", "$59,825,332"]]]]]
 function showMode(index){
  ;['photo','linkData','calc'].forEach((id,i)=>$(id).classList.toggle('active',i===index))
- $('lab').hidden=index!==2; $('refInfo').hidden=index===2
+ $('lab').hidden=index!==2; if(index===2&&window.onresize)window.onresize(); $('refInfo').hidden=index===2
  $('reference').innerHTML=index===2?'':'<p>'+(index===0?'보내주신 캡처의 136개 수치입니다. 화면에서 잘린 열은 제외했습니다.':'공유 링크를 처음 열었을 때 저장한 결과입니다. 캡처와 별개의 실행입니다.')+' 입력을 바꾸려면 직접 계산을 선택하세요.</p>'+referenceData[index].map(args=>table(...args)).join('')
 }
 ;['photo','linkData','calc'].forEach((id,i)=>$(id).onclick=()=>showMode(i))
@@ -264,17 +301,62 @@ $('config').onsubmit=async e=>{
  function plot(){
  const real=+$('real').checked,log=$('log').checked
  const lines=ps.map(p=>series.map(a=>a[real][at(p)]))
- const colors=['#c14f48','#a46094','#6258aa','#347fc4','#188682','#103b66']
- const f=v=>log?Math.log10(1+v):v
- const max=Math.max(...lines.map(a=>f(Math.max(...a))))||1
- let svg='<svg viewBox="0 0 700 245" width="100%" role="img" aria-label="연도별 백분위 잔액">'
- for(let i=0;i<=4;i++){
- const v=max*i/4,y=213-49*i
- svg+='<path d="M92 '+y+'H680" stroke="#dee6ed"/><text x="84" text-anchor="end" y="'+(y+5)+'">$'+(log?10**v-1:v).toLocaleString('ko-KR',{notation:'compact',maximumFractionDigits:1})+'</text>'
+ const values=lines.flat(),positive=values.filter(v=>v>0),hasZero=positive.length<values.length
+ const useLog=log&&positive.length>0
+ const f=v=>useLog?Math.log10(v):v
+ const maxValue=values.reduce((a,b)=>Math.max(a,b),0)
+ let min=useLog?Math.log10(positive.reduce((a,b)=>Math.min(a,b),Infinity)):0
+ let max=f(maxValue)||0
+ if(max===min){if(useLog){min-=.1;max+=.1}else max=1}
+ const span=max-min
+ if(useLog)min-=span*.04
+ max+=span*.04
+ if(!$('chart').clientWidth)return
+ const W=Math.max(240,$('chart').clientWidth)
+ const height=matchMedia('(max-width:500px)').matches?400:460
+ const top=18,base=height-38,bottom=base-(useLog&&hasZero?36:0)
+ const left=W<500?76:105,right=W-18
+ const x=y=>left+(right-left)*y/years
+ const y=v=>useLog&&v===0?base:bottom-(f(v)-min)*(bottom-top)/(max-min)
+ const format=v=>'$'+(v>=1e15||v>0&&v<.01?v.toExponential(1):v.toLocaleString('ko-KR',{notation:'compact',maximumSignificantDigits:span<.05?5:3}))
+ let svg='<svg role="img" aria-label="연도별 백분위 잔액" font-size="'+(W<500?12:14)+'">'
+ const ticks=[]
+ if(useLog){
+  if(hasZero)ticks.push(0)
+  const stride=Math.max(1,Math.ceil((max-min)/9))
+  const mult=max-min<=4?[1,2,5]:[1]
+  for(let e=Math.floor(min);e<=Math.ceil(max);e+=stride){
+   for(const m of mult){
+    const v=m*10**e
+    if(f(v)>=min&&f(v)<=max)ticks.push(v)
+   }
+  }
  }
- lines.forEach((line,i)=>svg+='<polyline fill="none" stroke="'+colors[i%6]+'" stroke-width="2.6" points="'+line.map((v,y)=>(92+588*y/years)+','+(213-196*f(v)/max)).join(' ')+'"/>')
- $('chart').innerHTML=svg+'<text x="92" y="238">시작</text><text x="680" y="238" text-anchor="end">'+years+'년</text></svg>'+lines.map((l,i)=>'<span style="color:'+colors[i%6]+'">'+ps[i]+'백분위 '+usd(l[years])+'</span>').join('')
+ if(!useLog||ticks.length<4){
+  ticks.length=0
+  if(useLog&&hasZero)ticks.push(0)
+  for(let i=0;i<=6;i++){
+   const t=min+(max-min)*i/6
+   ticks.push(useLog?10**t:t)
+  }
  }
+ let prev=Infinity
+ for(const v of ticks){
+  const pos=y(v)
+  if(prev-pos<26)continue
+  prev=pos
+  svg+='<path d="M'+left+' '+pos+'H'+right+'" stroke="var(--grid)"/><text x="'+(left-9)+'" text-anchor="end" y="'+(pos+4)+'">'+format(v)+'</text>'
+ }
+ const step=Math.max(1,Math.ceil(years/Math.max(2,Math.floor((right-left)/55))))
+ for(let j=0;j<=years;j++){
+  if(j!==years&&(j%step||years-j<step*.65))continue
+  svg+='<text x="'+x(j)+'" text-anchor="middle" y="'+(base+26)+'">'+(j?j+'년':'시작')+'</text>'
+ }
+ lines.forEach((line,i)=>svg+='<polyline fill="none" stroke="var(--c'+(i%6)+')" stroke-linejoin="round" stroke-width="2.5" points="'+line.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>')
+ $('chart').innerHTML=svg+'</svg><div class="legend">'+lines.map((l,i)=>'<span><b style="color:var(--c'+(i%6)+')">'+ps[i]+'백분위</b>'+usd(l[years])+'</span>').join('')+'</div>'
+
+ }
+ window.onresize=plot
  $('real').onchange=$('log').onchange=plot
  plot()
  portfolio(sample,metrics)
@@ -288,6 +370,7 @@ $('config').onsubmit=async e=>{
  [pct((i+1)/40)+' 이상',...[12,13,14,15].map(k=>pct(metrics[k].filter(v=>v>=(i+1)/40).length/count))]))+
  [0,1].map(k=>'<details><summary>연도별 '+(k?'실질':'명목')+' 잔액</summary>'+table('포트폴리오 잔액',['연도',...head],series.map((a,y)=>[y+'년',...ps.map(p=>usd(a[k][at(p)]))]))+'</details>').join('')
  $('results').hidden=false
+ plot()
  $('results').scrollIntoView()
 }
 </script></html>
