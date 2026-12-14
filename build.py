@@ -1,0 +1,10 @@
+from pathlib import Path
+import zipfile
+base=Path(__file__).resolve().parent
+s=(base/'template.html').read_text().replace('__REFERENCE__',(base/'reference.json').read_text()).replace('__DATA__',(base/'months.json').read_text()).replace('__ENGINE__',(base/'engine.js').read_text())
+(base/'index.html').write_text(s)
+out=base/'dist'
+out.mkdir(parents=True,exist_ok=True)
+(out/'monte-carlo-ko.html').write_text(s)
+with zipfile.ZipFile(out/'monte-carlo-ko.zip','w',zipfile.ZIP_DEFLATED) as z:
+ for f in ['index.html','engine.js','months.json','test.js','template.html','build.py','compare.js','analysis.md','screens.js','screens.csv','reference.json','ranges.js','ranges.csv']:z.write(base/f,f)

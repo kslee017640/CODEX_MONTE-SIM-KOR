@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),sim=require('./engine'),rows=require('./months.json')
+const opts={initial:100,weights:[.5,.5],count:1,amount:0,years:1}
+const a=Array.from({length:12},()=>[1,1,1])
+a[2][0]=2;a[3][1]=2
+assert.equal(sim(a,opts).metrics[2][0],225)
+assert.equal(sim(a,{...opts,rebalance:0}).metrics[2][0],200)
+const b=Array.from({length:12},()=>[1,1,1])
+b[0][2]=2
+assert.equal(sim(b,{...opts,amount:10,years:2}).metrics[2][0],820)
+assert.equal(sim(b,{...opts,amount:10,years:2}).metrics[3][0],205)
+b[0][0]=b[0][1]=2
+assert.ok(Math.abs(sim(b,{...opts,amount:10}).metrics[2][0]-440)<1e-8)
+assert.equal(sim([...a,...b],{...opts,random:()=>.99}).metrics[2][0],200)
+assert.throws(()=>sim(a,{...opts,weights:[.4,.4]}))
+let seed=9
+const r=sim(rows,{weights:[.45,.25,.1,.05,.05,.05,.025,.025],random:()=> (seed=seed*16807%2147483647)/2147483647})
+assert.ok(Math.abs(r.history.cagr-.5744)<.001)
+assert.ok(Math.abs(r.metrics[0][5000]-.5882)<.02)
+console.log(r.metrics.map(a=>a[5000]))
+const flat=Array.from({length:12},()=>[1,1,1])
+const gone=sim(flat,{...opts,flow:'withdraw',amount:20})
+assert.equal(gone.survival,0)
+assert.equal(gone.metrics[0][0],0)
+assert.equal(gone.metrics[4][0],-1)
+assert.equal(gone.metrics[5][0],0)
+assert.equal(sim(flat,{...opts,years:10}).metrics[10][0],.1)
+assert.equal(sim(flat,{...opts,flow:'percent',frequency:12,rate:.1}).metrics[2][0],90)
+assert.equal(sim([...flat,...a],{...opts,years:2,mode:'block',minBlock:2,maxBlock:2,circular:false}).metrics[2][0],225)
+assert.equal(sim([...flat,...a],{...opts,mode:'month',random:()=>0}).metrics[2][0],100)
+assert.equal(sim(b,{...opts,adjust:false,amount:10,frequency:3}).metrics[2][0],240)
+assert.equal(sim(b,{...opts,flow:'withdraw',amount:10,frequency:3}).metrics[2][0],120)
+assert.equal(sim(b,{...opts,amount:10,frequency:12}).metrics[2][0],220)
