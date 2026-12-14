@@ -12,7 +12,7 @@
 .dark button.active{background:#63e0c4;color:#062c2b}
 .dark .term,.dark #guide summary,.dark dialog b,.dark a.source{color:#78ead5}
 .dark #error{color:#ffacaa}
-.dark #mix span{filter:brightness(1.7)}
+
 .dark #distributions rect[fill="#1816db"]{fill:#819bff}
 #distributions path{stroke:var(--grid)}
 #results svg text{fill:var(--axis)}
@@ -38,7 +38,30 @@ dialog::backdrop{background:#10274099}dialog p{line-height:1.75;color:#344a61}di
 </style>
 <details id=guide><summary>투자 용어 해설 · 뜻과 계산 예시</summary><div id=terms></div></details>
 <dialog id=help aria-labelledby=heading><div class=row><h2 id=heading></h2><button id=closeHelp>닫기</button></div><div id=definition></div></dialog>
-<style>.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin:16px 0}input,select{display:block;width:100%;padding:10px;border:1px solid #cad7df;border-radius:7px;background:white;font-size:16px;color:#172a43}#error{color:#ad233c}a.source{color:#08665d;text-decoration:underline}summary{margin:10px 0}#chart{height:auto}button{margin:4px}input[type=checkbox]{display:inline;width:auto;accent-color:teal}#chart span{display:inline-block;margin-right:14px}#chart{font-size:14px}h3{margin:18px 0 8px}</style>
+<style>.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin:16px 0}input,select{display:block;width:100%;padding:10px;border:1px solid #cad7df;border-radius:7px;background:white;font-size:16px;color:#172a43}#error{color:#ad233c}a.source{color:#08665d;text-decoration:underline}summary{margin:10px 0}#chart{height:auto}button{margin:4px}input[type=checkbox]{display:inline;width:auto;accent-color:teal}#chart span{display:inline-block;margin-right:14px}#chart{font-size:14px}h3{margin:18px 0 8px}:root{--ink:#10243b;--muted:#354c64;--axis:#304960;--accent:#00544f;--control:#203b54;--border:#75869a;--c0:#b93229;--c1:#a33683;--c2:#653fc1;--c3:#0a63ac;--c4:#007561;--c5:#103358}
+:root.dark{--ink:#f2f6ff;--muted:#ccd9ea;--axis:#deeafa;--accent:#89f2df;--control:#f2f7ff;--border:#829bb6}
+html body,html section,html dialog,html td,html label,html #chart .legend b{color:var(--ink)}
+html body p,html body small,html body dialog p{color:var(--muted)}
+html body .term,html body #guide summary,html body a.source,html body dialog b{color:var(--accent)}
+html body button:not(.active),html body input,html body select,html body th{color:var(--control)}
+html body input,html body select{border-color:var(--border)}
+html body button.active{background:#005851;color:white}
+html.dark body button.active{background:#76ebd0;color:#052924}
+html body #error{color:#981a36}
+html.dark body #error{color:#ffb6bc}
+html body button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+header a{color:#edf6ff}
+html body #theme{color:white}
+html body #chart .legend b:before{background:var(--series);height:5px;width:20px;border-radius:2px}
+#chart .legend,html body small{font-size:15px}
+#results svg text{font-weight:500;font-variant-numeric:tabular-nums}
+#distributions svg{max-width:780px;display:block;margin:12px auto}
+#corr td span{font-weight:600}
+#mix .swatch{display:inline-block;width:12px;height:12px;box-shadow:0 0 0 1px var(--muted);border-radius:50%;margin-right:6px}
+html body :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header :focus-visible{outline-color:#8ff9e4!important}
+@media(max-width:600px){#distributions svg text{font-size:23px}#chart svg text{font-size:13px}#chart .legend{font-size:14px}}
+</style>
 <p>과거 수익률 · 세전 · 2012년 1월 ~ 2025년 12월 · 복원추출</p>
 <section><button id=calc>직접 계산</button>
 <p id=refInfo>원본 설정 · 초기 $70,000 · 월 $400 물가 연동 · 15년 · 분기 리밸런싱</p>
@@ -196,7 +219,7 @@ function portfolio(sample,metrics){
  const colors=['#1711e8','#4be1ae','#90b3d4','#24627b','#17cee0','#252834','#fc6a14','#bcc0ff']
  let angle=0
  const segments=ids.map(i=>{const start=angle;angle+=100*w[i];return colors[i]+' '+start+'% '+angle+'%'}).join(',')
- $('mix').innerHTML='<div style="width:152px;aspect-ratio:1;border-radius:50%;background:conic-gradient('+segments+');margin:auto;display:grid;place-items:center"><b style="background:var(--panel);border-radius:50%;line-height:86px;width:86px;text-align:center">100%</b></div>'+table('포트폴리오 구성',['종목 코드','배분 비중'],ids.map(i=>['<span style="color:'+colors[i]+'">●</span> '+names[i],pct(w[i])]))
+ $('mix').innerHTML='<div style="width:152px;aspect-ratio:1;border-radius:50%;background:conic-gradient('+segments+');margin:auto;display:grid;place-items:center"><b style="background:var(--panel);border-radius:50%;line-height:86px;width:86px;text-align:center">100%</b></div>'+table('포트폴리오 구성',['종목 코드','배분 비중'],ids.map(i=>['<span class="swatch" aria-hidden="true" style="background:'+colors[i]+'"></span> '+names[i],pct(w[i])]))
  function histogram(data,title,color,format){
   const a=data.filter(v=>v>=data[data.length/40]&&v<=data[data.length-data.length/40-1]),lo=a[0],hi=a[a.length-1]
   const bins=Array(hi===lo?1:Math.round(1+Math.log2(a.length))).fill(0)
@@ -225,7 +248,7 @@ function portfolio(sample,metrics){
  })
  $('corr').innerHTML=table('자산별 상관관계와 수익률',['종목',...columns.map(i=>codes[i]),'연복리 수익률','연평균 수익률','연환산 변동성'],stats.map((a,i)=>[codes[columns[i]],...stats.map(b=>{
  const v=a.diff.reduce((s,x,k)=>s+x*b.diff[k],0)/(a.norm*b.norm)
- return '<span style="display:block;padding:5px;background:rgba('+(v<0?'220,80,40':'40,115,180')+','+Math.abs(v)*.52+')">'+v.toFixed(2)+'</span>'
+ return '<span style="display:block;padding:5px;background:rgba('+(v<0?'220,80,40':'40,115,180')+','+Math.abs(v)*.38+')">'+v.toFixed(2)+'</span>'
  }),pct(a.cagr),pct(a.avg),pct(a.vol)]))+'<p>선택한 기간의 월별 수익률 기준입니다. 상관계수가 +1에 가까우면 함께 움직이고 −1에 가까우면 반대로 움직입니다. 0은 뚜렷한 직선 관계가 없다는 뜻입니다.</p>'
 }
 
@@ -353,7 +376,7 @@ $('config').onsubmit=async e=>{
   svg+='<text x="'+x(j)+'" text-anchor="middle" y="'+(base+26)+'">'+(j?j+'년':'시작')+'</text>'
  }
  lines.forEach((line,i)=>svg+='<polyline fill="none" stroke="var(--c'+(i%6)+')" stroke-linejoin="round" stroke-width="2.5" points="'+line.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>')
- $('chart').innerHTML=svg+'</svg><div class="legend">'+lines.map((l,i)=>'<span><b style="color:var(--c'+(i%6)+')">'+ps[i]+'백분위</b>'+usd(l[years])+'</span>').join('')+'</div>'
+ $('chart').innerHTML=svg+'</svg><div class="legend">'+lines.map((l,i)=>'<span><b style="--series:var(--c'+(i%6)+')">'+ps[i]+'백분위</b>'+usd(l[years])+'</span>').join('')+'</div>'
 
  }
  window.onresize=plot
