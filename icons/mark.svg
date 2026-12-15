@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#091e39"/>
-<g transform="translate(25.6 25.6) scale(.9)">
-<path d="M113 342 Q191 225 254 254 T403 119 L403 344 Q331 308 254 336 T113 342" fill="#123d57"/>
-<g fill="none" stroke-linecap="round" stroke-width="34">
-<path d="M113 342 C224 253 256 383 403 342" stroke="#649cff"/>
-<path d="M113 342 C211 202 283 334 403 237" stroke="#e0f5ff"/>
-<path d="M113 342 C214 123 249 303 403 119" stroke="#43e3bd"/>
-</g>
-<circle cx="113" cy="342" r="45" fill="#091e39"/>
-<circle cx="113" cy="342" r="31" fill="#ffcd69"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1254 1254">
+<defs>
+<linearGradient id="bg" x2=".7" y2=".7"><stop stop-color="#004efa"/><stop offset="1" stop-color="#0000ff"/></linearGradient>
+<linearGradient id="fold" x2=".5" y2="1"><stop stop-color="#6077fd"/><stop offset="1" stop-color="#c2caff"/></linearGradient>
+<linearGradient id="back" x2=".35" y2="1"><stop stop-color="#2247dc"/><stop offset="1" stop-color="#c1ccff"/></linearGradient>
+<linearGradient id="leg" x2=".55" y2="1"><stop offset=".28" stop-color="#4966f9"/><stop offset="1" stop-color="#f6f7ff"/></linearGradient>
+</defs>
+<rect width="1254" height="1254" fill="url(#bg)"/>
+<g transform="translate(50 77) scale(.94)">
+<path fill="url(#leg)" d="M812 600L957 422V898H812Z"/>
+<path fill="url(#back)" d="M322 898H356Q418 898 440 835L497 648 420 493Z"/>
+<path fill="url(#fold)" d="M394 521L459 411H492Q516 411 529 434L661 671 561 816Z"/>
+<path fill="white" d="M180 898L307 474Q328 410 391 410H491Q513 410 528 433C487 378 452 498 424 584L330 898Z M560 815L852 389 792 350 1033 257V512L973 463 695 865Q640 927 587 861Z"/>
 </g></svg>
