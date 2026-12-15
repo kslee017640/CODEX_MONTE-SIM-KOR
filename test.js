@@ -77,3 +77,8 @@ for(const [ticker,data] of Object.entries(require('./extra.json'))){
  assert.equal(result.history.monthly.length,sample.length,ticker)
  assert.ok(Number.isFinite(result.metrics[2][5]))
 }
+
+const linked=require('./extra.json').FNGU
+assert.equal(linked.findIndex(Number.isFinite),73)
+assert.ok(Math.abs(linked.slice(73,158).reduce((a,b)=>a*b,1)-523.5/58.2)<1e-7)
+assert.equal(linked[158],0.6836720306)
