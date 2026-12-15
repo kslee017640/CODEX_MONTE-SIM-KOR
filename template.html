@@ -69,7 +69,7 @@ html body button.question:hover{box-shadow:0 0 0 2px var(--accent)}
 #bootHelp{border-radius:50%;padding:0;width:29px;height:29px;margin:0 0 4px 4px;font-weight:bold;border:1px solid currentColor}
 #chart .legend .capital b:before{height:0;border-top:3px dashed var(--ink);background:none}
 </style>
-<p>과거 수익률 · 세전 · 보유 자료 2012년 1월 ~ 2025년 12월 · 복원추출</p>
+<p>과거 수익률 · 세전 · 최대 자료 기간 2012년 1월 ~ 2025년 12월 · 복원추출</p>
 <section><button id=calc>직접 계산</button>
 <p id=refInfo>원본 설정 · 초기 $70,000 · 월 $400 물가 연동 · 15년 · 분기 리밸런싱</p>
 <button id=photo>캡처 원본</button> <button id=linkData>공유 링크 원본</button>
@@ -93,11 +93,11 @@ html body button.question:hover{box-shadow:0 0 0 2px var(--accent)}
 <label>리밸런싱<select id=reb><option value=3>분기별</option><option value=1>매월</option><option value=6>반기별</option><option value=12>매년</option><option value=0>없음</option></select></label></div>
 <p id=scenario hidden></p><p id=rateInfo hidden></p>
 <div class=inputs><label>백분위 구간<input id=ps value="5,10,25,50,75,90" required></label><label>수익률 구간 (%)<input id=thresholds value="0, 2.5, 5, 7.5, 10, 12.5" required></label></div>
-<h2>포트폴리오 자산</h2><div class=inputs id=weights></div>
+<h2>포트폴리오 자산</h2><div class=inputs id=weights></div><p id=coverage aria-live=polite></p>
 <div class=row><output id=sum></output><button class=active>시뮬레이션 실행</button></div><div role=alert id=error></div></form></section>
 <div id=results hidden><section><h2>몬테카를로 시뮬레이션 결과</h2><button type=button id=rerun>같은 조건으로 다시 계산</button><p id=stats></p><div id=mix></div><p>백분위는 작은 값부터 정렬해 해당 순위로 올림하며 계산 불가능한 지수는 제외합니다. 지표 옆의 ? 버튼을 누르면 계산법과 예시를 볼 수 있습니다.</p><div id=summaryTable></div></section><section><div class=row><h3>포트폴리오 잔액</h3><div><label><input type=checkbox id=real checked> 물가 반영</label> <label><input type=checkbox id=log checked> 로그 눈금</label></div></div><div id=chart></div></section><section id=distributions></section><section id=corr></section><section><div id=tables></div></section></div>
 <section><h2>계산 방법과 자료</h2>
-<p>8개 자산과 미국 소비자물가지수를 같은 시점에서 함께 뽑습니다. 기본 설정에서는 1년치 월별 자료를 한 묶음으로 뽑아 50,000개 경로를 생성합니다. 월말 수익을 반영한 뒤 기존 평가액 비율대로 납입 또는 인출하고, 리밸런싱 시점에 목표 비중으로 조정합니다. 비율 인출은 매 인출일 잔액 기준입니다. 물가 반영 시 각 납입·인출 월의 물가까지 누적해 정액 납입·인출액을 조정합니다. 실질 잔액은 누적 물가로 나눕니다.</p>
+<p>USD는 미국 반도체 2배 ETF입니다. FNGU는 현 상품의 2025년 3월 이후 월 수익률만 사용합니다. 연 단위 추출은 1월부터 12월까지 자료가 있는 해만 사용합니다.</p><p>비중이 있는 자산과 미국 소비자물가지수를 같은 시점에서 함께 뽑습니다. 기본 설정에서는 1년치 월별 자료를 한 묶음으로 뽑아 50,000개 경로를 생성합니다. 월말 수익을 반영한 뒤 기존 평가액 비율대로 납입 또는 인출하고, 리밸런싱 시점에 목표 비중으로 조정합니다. 비율 인출은 매 인출일 잔액 기준입니다. 물가 반영 시 각 납입·인출 월의 물가까지 누적해 정액 납입·인출액을 조정합니다. 실질 잔액은 누적 물가로 나눕니다.</p>
 <p>시간가중수익률과 입출금 제외 낙폭은 월별 수익률로 계산합니다. 샤프·소르티노 지수에는 공유 원본에 표시된 연 1.59%의 무위험 수익률을 사용합니다. 기간을 바꿔도 이 기준은 고정됩니다. 안전 인출률은 매년 말 물가에 맞춰 정액을 인출해 만기에 잔액이 0이 되는 최초 원금 대비 비율입니다. 영구 인출률은 매년 말 일정 비율을 인출해 만기에 실질 원금을 유지하는 비율입니다.</p>
 <p>공유 결과에서 추정한 월말 물가 조정 규칙을 사용합니다. 원본과 자료 제공처 및 난수, 납입 배분 방식이 다를 수 있습니다. 2025년 10월 미국 CPI는 미공표로 9월과 11월의 산술평균을 사용했습니다. 배당 재투자 기준이며 거래비용은 제외합니다. 과거 성과가 미래 수익을 보장하지 않습니다.</p>
 <a class=source href="https://totalrealreturns.com/n/TQQQ">Total Real Returns</a> · <a class=source href="https://github.com/coinmetrics/data/blob/master/csv/btc.csv">Coin Metrics BTC</a> · <a class=source href="https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/">미국 CPI-U</a></section></div></main>
@@ -116,9 +116,23 @@ theme.onclick=()=>{
 }
 syncTheme()
 for(let i=1;i<=10;i++)$('worst').add(new Option('최악의 '+i+'년 먼저',i))
-const names=['TQQQ','SOXL','^BTC','TSLA','AAPL','SCHD','QQQ','SOXX']
-$('weights').innerHTML=names.map((n,i)=>'<label>'+n+' (%)<input type=number min=0 max=100 required step=any id=w'+i+' value='+[45,25,10,5,5,5,2.5,2.5][i]+'></label>').join('')
+const extra=__EXTRA__
+const names=['TQQQ','SOXL','^BTC','TSLA','AAPL','SCHD','QQQ','SOXX',...Object.keys(extra)]
+$('weights').innerHTML=names.map((n,i)=>'<label>'+n+' (%)<input type=number min=0 max=100 required step=any id=w'+i+' value='+[45,25,10,5,5,5,2.5,2.5,0,0,0,0,0,0][i]+'></label>').join('')
 const weights=()=>names.map((_,i)=>num('w'+i)/100)
+function coverage(){
+ const w=weights()
+ const from=num('full')?0:(num('first')-2012)*12
+ const end=num('full')?rows.length:(num('last')-2011)*12
+ const start=Math.max(from,...Object.entries(extra).map(([name,data])=>w[names.indexOf(name)]>0?data.findIndex(Number.isFinite):0))
+ const calendar=Math.ceil(start/12)*12
+ const short=end-calendar<24 && (start>from || Object.keys(extra).some(n=>w[names.indexOf(n)]>0 && extra[n].findIndex(Number.isFinite)>rows.length-24))
+ const mode=short?'month':$('mode').value
+ const begin=mode==='month'?start:calendar
+ const valid=begin>=0&&end<=rows.length&&end-begin>=2
+ const label=valid?(2012+Math.floor(begin/12))+'년 '+(begin%12+1)+'월 ~ '+(2011+end/12)+'년 12월 · '+(end-begin)+'개월 · '+({month:'월별',year:'연별',block:'여러 해씩'})[mode]+' 추출':'선택 기간에 공통 자료가 없습니다. 종료 연도를 늦추거나 전체 기간을 선택하세요.'
+ return {begin,end,mode,short,valid,label}
+}
 $('config').oninput=()=>{
  $('results').hidden=true
  window.onresize=null
@@ -133,7 +147,18 @@ $('config').oninput=()=>{
  if(num('worst')>num('years'))$('worst').value='0'
  $('scenario').hidden=!num('worst')
  $('scenario').textContent='각 경로에서 수익률이 낮은 '+num('worst')+'개 연도를 최저 수익률부터 맨 앞으로 옮깁니다. 해당 연도의 월별 수익률과 물가를 함께 옮기고 나머지 연도의 순서는 유지합니다.'
- const span=num('full')?14:num('last')-num('first')+1
+ const info=coverage()
+ $('coverage').textContent=info.label+(info.valid&&info.short?' · 온전한 연도가 2개 미만이라 월별로 자동 추출합니다. 표본이 적어 결과가 크게 왜곡될 수 있습니다.':'')
+ $('mode').disabled=info.short
+ if(info.short){
+  if(!$('mode').dataset.previous)$('mode').dataset.previous=$('mode').value
+  $('mode').value='month'
+ }else if($('mode').dataset.previous){
+  $('mode').value=$('mode').dataset.previous
+  delete $('mode').dataset.previous
+  $('coverage').textContent=coverage().label
+ }
+ const span=Math.floor((info.end-info.begin)/12)
  for(const id of ['minBlock','maxBlock']){
   $(id).max=Math.max(1,span)
   if(span>0&&num(id)>span)$(id).value=span
@@ -182,7 +207,7 @@ document.addEventListener('click',e=>{
 $('closeHelp').onclick=()=>$('help').close()
 function portfolio(sample,metrics){
  const w=weights(),ids=w.map((v,i)=>i).filter(i=>w[i]>0)
- const colors=['#1711e8','#4be1ae','#90b3d4','#24627b','#17cee0','#252834','#fc6a14','#bcc0ff']
+ const colors=['#1711e8','#4be1ae','#90b3d4','#24627b','#17cee0','#252834','#fc6a14','#bcc0ff','#db2777','#ca8a04','#16a34a','#9333ea','#0891b2','#dc2626']
  let angle=0
  const segments=ids.map(i=>{const start=angle;angle+=100*w[i];return colors[i]+' '+start+'% '+angle+'%'}).join(',')
  $('mix').innerHTML='<div style="width:152px;aspect-ratio:1;border-radius:50%;background:conic-gradient('+segments+');margin:auto;display:grid;place-items:center"><b style="background:var(--panel);border-radius:50%;line-height:86px;width:86px;text-align:center">100%</b></div>'+table('포트폴리오 구성',['종목 코드','배분 비중'],ids.map(i=>['<span class="swatch" aria-hidden="true" style="background:'+colors[i]+'"></span> '+names[i],pct(w[i])]))
@@ -204,7 +229,7 @@ function portfolio(sample,metrics){
   return '<h3>'+title+question('분포와 빈도')+'</h3><small>가운데 약 95% · 경계 동률 포함 '+a.length.toLocaleString('ko-KR')+'개 경로 · 세로축은 빈도</small>'+svg+'<text x="65" y="243">'+format(lo)+'</text><text x="535" y="243" text-anchor="end">'+format(hi)+'</text></svg><details><summary>구간별 빈도 보기</summary>'+table(title,['구간','빈도'],lines)+'</details>'
  }
  $('distributions').innerHTML=histogram(metrics[2],'최종 잔액 분포 (명목)','#1816db',usd)+histogram(metrics[5],'입출금 제외 최대 낙폭 분포','#f59918',pct)
- const columns=[...ids,8],codes=[...names,'미국 CPI']
+ const columns=[...ids,names.length],codes=[...names,'미국 CPI']
  const stats=columns.map(i=>{
   const returns=sample.map(row=>row[i]-1)
   const mean=returns.reduce((a,b)=>a+b)/returns.length
@@ -263,11 +288,14 @@ $('config').onsubmit=async e=>{
  const original=button.textContent
  const list=id=>[...new Set($(id).value.split(/[,，]/).map(x=>x.trim()?Number(x):NaN))].sort((a,b)=>a-b)
  const ps=list('ps'),thresholds=list('thresholds')
- const first=num('full')?2012:num('first'),last=num('full')?2025:num('last')
- const sample=rows.slice((first-2012)*12,(last-2011)*12)
+ const {begin,end,mode,valid,label}=coverage()
+ const w=weights()
+ const sample=rows.slice(begin,end).map((row,j)=>[...names.map((name,i)=>i<8?row[i]:extra[name][begin+j]),row[8]])
+ const active=w.flatMap((x,i)=>x>0?[i]:[])
+ const input=sample.map(row=>[...active.map(i=>row[i]),row[names.length]])
  let res
  try{
- if(first>last)throw Error('시작 연도와 종료 연도를 확인하세요.')
+ if(!valid)throw Error(label)
  if(ps.length>101||thresholds.length>101)throw Error('구간은 각각 최대 101개까지 입력할 수 있습니다.')
  if(ps.some(p=>!Number.isFinite(p)||p<0||p>100)||thresholds.some(v=>!Number.isFinite(v)))throw Error('백분위는 0~100 사이로, 구간은 쉼표로 구분해 주세요.')
  $('error').textContent=''
@@ -275,7 +303,7 @@ $('config').onsubmit=async e=>{
  $('rerun').disabled=true
  button.textContent=count.toLocaleString('ko-KR')+'회 계산 중…'
  $('real').onchange=$('log').onchange=null
- res=await calculate(sample,{count,worst:num('worst'),mode:$('mode').value,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:weights(),initial:num('initial'),amount:num('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years})
+ res=await calculate(input,{count,worst:num('worst'),mode,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:active.map(i=>w[i]),initial:num('initial'),amount:num('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years})
  if(res.error)throw Error(res.error)
  }
  catch(err){$('error').textContent=err.message;return}
@@ -285,7 +313,7 @@ $('config').onsubmit=async e=>{
   button.textContent=original
  }
  const {history:h,metrics,series}=res
- $('stats').textContent=first+'~'+last+'년 자료 · '+years+'년 · '+count.toLocaleString('ko-KR')+'회 | 과거 연평균 수익률 '+pct(h.mean)+' · 연복리 수익률 '+pct(h.cagr)+' · 연환산 변동성 '+pct(h.vol)
+ $('stats').textContent=label+' · '+years+'년 · '+count.toLocaleString('ko-KR')+'회 | 과거 연평균 수익률 '+(h.mean===null?'— (부분 연도 포함)':pct(h.mean))+' · 연복리 수익률 '+pct(h.cagr)+' · 연환산 변동성 '+pct(h.vol)
  const head=ps.map(p=>p+'백분위'),periods=[1,3,5,10,15,years].filter((v,i,a)=>v<=years&&a.indexOf(v)===i),ph=periods.map(y=>y+'년')
  const labels=['시간가중수익률 (명목)','시간가중수익률 (실질)','최종 잔액 (명목)','최종 잔액 (실질)','최대 낙폭','최대 낙폭 (입출금 제외)','연평균 수익률 (명목)','연환산 변동성','샤프 지수','소르티노 지수','안전 인출률','영구 인출률']
  if(num('worst'))$('stats').textContent+=' · 최악의 '+num('worst')+'년 우선 적용'
@@ -293,7 +321,7 @@ $('config').onsubmit=async e=>{
   $('stats').textContent+=' · 잔액 유지 확률 '+pct(res.survival)+' · 고갈 확률 '+pct(res.depletedCount/count)
   if(res.depletionMonth)$('stats').textContent+=' · 고갈된 '+res.depletedCount.toLocaleString('ko-KR')+'개 경로의 최초 고갈 시점 중앙값 '+res.depletionMonth+'개월'
  }
- if(first!==2012||last!==2025)$('stats').textContent+=' · 무위험 수익률은 원본의 연 1.59%로 고정'
+ if(begin!==0||end!==rows.length)$('stats').textContent+=' · 무위험 수익률은 원본의 연 1.59%로 고정'
 
  $('stats').innerHTML=$('stats').textContent.replace(/연복리 수익률 [^ ]+%/,v=>v+question('연복리 수익률')).replace(/연환산 변동성 [^ ]+%/,v=>v+question('연환산 변동성')).replace('잔액 유지 확률','잔액 유지 확률'+question('잔액 유지와 고갈')).replace('무위험 수익률','무위험 수익률'+question('무위험 수익률과 초과수익률'))
  function plot(){

@@ -68,3 +68,12 @@ assert.deepEqual(sim(doubled,{...opts,amount:10}).principal,[[100,340],[100,220]
 assert.deepEqual(sim(doubled,{...opts,amount:10,adjust:false}).principal,[[100,220],[100,160]])
 assert.deepEqual(gone.principal,[[100,100],[100,100]])
 assert.equal(r.principal[1][15],142000)
+
+for(const [ticker,data] of Object.entries(require('./extra.json'))){
+ assert.equal(data.length,rows.length)
+ const start=data.findIndex(Number.isFinite)
+ const sample=rows.slice(start).map((r,i)=>[data[start+i],r.at(-1)])
+ const result=sim(sample,{mode:'month',weights:[1],count:10})
+ assert.equal(result.history.monthly.length,sample.length,ticker)
+ assert.ok(Number.isFinite(result.metrics[2][5]))
+}

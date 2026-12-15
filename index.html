@@ -69,7 +69,7 @@ html body button.question:hover{box-shadow:0 0 0 2px var(--accent)}
 #bootHelp{border-radius:50%;padding:0;width:29px;height:29px;margin:0 0 4px 4px;font-weight:bold;border:1px solid currentColor}
 #chart .legend .capital b:before{height:0;border-top:3px dashed var(--ink);background:none}
 </style>
-<p>과거 수익률 · 세전 · 보유 자료 2012년 1월 ~ 2025년 12월 · 복원추출</p>
+<p>과거 수익률 · 세전 · 최대 자료 기간 2012년 1월 ~ 2025년 12월 · 복원추출</p>
 <section><button id=calc>직접 계산</button>
 <p id=refInfo>원본 설정 · 초기 $70,000 · 월 $400 물가 연동 · 15년 · 분기 리밸런싱</p>
 <button id=photo>캡처 원본</button> <button id=linkData>공유 링크 원본</button>
@@ -93,11 +93,11 @@ html body button.question:hover{box-shadow:0 0 0 2px var(--accent)}
 <label>리밸런싱<select id=reb><option value=3>분기별</option><option value=1>매월</option><option value=6>반기별</option><option value=12>매년</option><option value=0>없음</option></select></label></div>
 <p id=scenario hidden></p><p id=rateInfo hidden></p>
 <div class=inputs><label>백분위 구간<input id=ps value="5,10,25,50,75,90" required></label><label>수익률 구간 (%)<input id=thresholds value="0, 2.5, 5, 7.5, 10, 12.5" required></label></div>
-<h2>포트폴리오 자산</h2><div class=inputs id=weights></div>
+<h2>포트폴리오 자산</h2><div class=inputs id=weights></div><p id=coverage aria-live=polite></p>
 <div class=row><output id=sum></output><button class=active>시뮬레이션 실행</button></div><div role=alert id=error></div></form></section>
 <div id=results hidden><section><h2>몬테카를로 시뮬레이션 결과</h2><button type=button id=rerun>같은 조건으로 다시 계산</button><p id=stats></p><div id=mix></div><p>백분위는 작은 값부터 정렬해 해당 순위로 올림하며 계산 불가능한 지수는 제외합니다. 지표 옆의 ? 버튼을 누르면 계산법과 예시를 볼 수 있습니다.</p><div id=summaryTable></div></section><section><div class=row><h3>포트폴리오 잔액</h3><div><label><input type=checkbox id=real checked> 물가 반영</label> <label><input type=checkbox id=log checked> 로그 눈금</label></div></div><div id=chart></div></section><section id=distributions></section><section id=corr></section><section><div id=tables></div></section></div>
 <section><h2>계산 방법과 자료</h2>
-<p>8개 자산과 미국 소비자물가지수를 같은 시점에서 함께 뽑습니다. 기본 설정에서는 1년치 월별 자료를 한 묶음으로 뽑아 50,000개 경로를 생성합니다. 월말 수익을 반영한 뒤 기존 평가액 비율대로 납입 또는 인출하고, 리밸런싱 시점에 목표 비중으로 조정합니다. 비율 인출은 매 인출일 잔액 기준입니다. 물가 반영 시 각 납입·인출 월의 물가까지 누적해 정액 납입·인출액을 조정합니다. 실질 잔액은 누적 물가로 나눕니다.</p>
+<p>USD는 미국 반도체 2배 ETF입니다. FNGU는 현 상품의 2025년 3월 이후 월 수익률만 사용합니다. 연 단위 추출은 1월부터 12월까지 자료가 있는 해만 사용합니다.</p><p>비중이 있는 자산과 미국 소비자물가지수를 같은 시점에서 함께 뽑습니다. 기본 설정에서는 1년치 월별 자료를 한 묶음으로 뽑아 50,000개 경로를 생성합니다. 월말 수익을 반영한 뒤 기존 평가액 비율대로 납입 또는 인출하고, 리밸런싱 시점에 목표 비중으로 조정합니다. 비율 인출은 매 인출일 잔액 기준입니다. 물가 반영 시 각 납입·인출 월의 물가까지 누적해 정액 납입·인출액을 조정합니다. 실질 잔액은 누적 물가로 나눕니다.</p>
 <p>시간가중수익률과 입출금 제외 낙폭은 월별 수익률로 계산합니다. 샤프·소르티노 지수에는 공유 원본에 표시된 연 1.59%의 무위험 수익률을 사용합니다. 기간을 바꿔도 이 기준은 고정됩니다. 안전 인출률은 매년 말 물가에 맞춰 정액을 인출해 만기에 잔액이 0이 되는 최초 원금 대비 비율입니다. 영구 인출률은 매년 말 일정 비율을 인출해 만기에 실질 원금을 유지하는 비율입니다.</p>
 <p>공유 결과에서 추정한 월말 물가 조정 규칙을 사용합니다. 원본과 자료 제공처 및 난수, 납입 배분 방식이 다를 수 있습니다. 2025년 10월 미국 CPI는 미공표로 9월과 11월의 산술평균을 사용했습니다. 배당 재투자 기준이며 거래비용은 제외합니다. 과거 성과가 미래 수익을 보장하지 않습니다.</p>
 <a class=source href="https://totalrealreturns.com/n/TQQQ">Total Real Returns</a> · <a class=source href="https://github.com/coinmetrics/data/blob/master/csv/btc.csv">Coin Metrics BTC</a> · <a class=source href="https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/">미국 CPI-U</a></section></div></main>
@@ -109,7 +109,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  if(!['deposit','withdraw','percent','none'].includes(flow)||![1,3,12].includes(frequency)||![0,1,3,6,12].includes(rebalance)||!['month','year','block'].includes(mode))throw Error('계산 설정을 확인하세요.')
  if(!Number.isFinite(initial)||initial<=0||!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>1)throw Error('금액 또는 인출 비율을 확인하세요.')
  const n=weights.length,blocks=rows.length/12
- if(!rows.length||rows.length%12||rows.some(row=>row.length!==n+1||row.some(v=>!Number.isFinite(v)||v<=0)))throw Error('월별 자료 오류')
+ if(rows.length<2||(mode!=="month"&&rows.length%12)||rows.some(row=>row.length!==n+1||row.some(v=>!Number.isFinite(v)||v<=0)))throw Error('월별 자료 오류')
  if(weights.some(w=>!Number.isFinite(w)||w<0)||Math.abs(weights.reduce((a,b)=>a+b,0)-1)>1e-8)throw Error('배분 비중 합계를 100%로 맞춰 주세요.')
  if(mode==='block'&&(!Number.isInteger(minBlock)||!Number.isInteger(maxBlock)||minBlock>maxBlock||minBlock<1||maxBlock>blocks))throw Error('블록 길이는 선택한 자료 기간 이내로 지정하세요.')
  const series=Array.from({length:years+1},()=>Array.from({length:4},()=>new Float64Array(count)))
@@ -166,6 +166,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
    const start=growth
    let paid=0,realPaid=0
    for(let m=1;m<=12;m++){
+    if(historical&&12*y+m>rows.length)break
     const k=12*(order?order[y]:y)+m-1
     let factor=factors[k]
     if(historical){
@@ -196,6 +197,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     low=Math.min(low,growth);lowCash=Math.min(lowCash,balance/initial)
     dd=Math.min(dd,balance/peak-1);unitDD=Math.min(unitDD,growth/unitPeak-1)
    }
+   if(historical&&12*(y+1)>rows.length)break
    annualSum+=growth/start-1
    // Discount each inflation-indexed year-end withdrawal to the beginning.
    pv+=price/growth
@@ -213,7 +215,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   }
   const months=historical?rows.length:years*12
   const vol=Math.sqrt(Math.max(0,12*(squares-sum*sum/months)/(months-1)))
-  if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:annualSum/blocks,vol}
+  if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:Number.isInteger(blocks)?annualSum/blocks:null,vol}
 
   const excess=sum/years-.0159
   const values=[series[years][2][id],series[years][3][id],balance,balance/price,dd,unitDD,
@@ -268,9 +270,23 @@ theme.onclick=()=>{
 }
 syncTheme()
 for(let i=1;i<=10;i++)$('worst').add(new Option('최악의 '+i+'년 먼저',i))
-const names=['TQQQ','SOXL','^BTC','TSLA','AAPL','SCHD','QQQ','SOXX']
-$('weights').innerHTML=names.map((n,i)=>'<label>'+n+' (%)<input type=number min=0 max=100 required step=any id=w'+i+' value='+[45,25,10,5,5,5,2.5,2.5][i]+'></label>').join('')
+const extra={"QLD": [1.1727868619, 1.1310455564, 1.1009084225, 0.9742366662, 0.8606325586, 1.0676127953, 1.016302951, 1.1064906618, 1.0160031714, 0.8938587104, 1.0240682552, 0.9858505156, 1.0530924933, 1.0048509929, 1.0606896461, 1.0466514329, 1.071077369, 0.9483324961, 1.1305234029, 0.9895861335, 1.0955765613, 1.1006694401, 1.0690593157, 1.0582019812, 0.9592252407, 1.1025971591, 0.9440497751, 0.9891635165, 1.0898393444, 1.0622674012, 1.0209409608, 1.1014704316, 0.9832740057, 1.0472542735, 1.0919088732, 0.9517000241, 0.9564816717, 1.1473558782, 0.9504588999, 1.0358348183, 1.0442772018, 0.9487802586, 1.0891282166, 0.8599383622, 0.9494771034, 1.2381377433, 1.0095549993, 0.9643039485, 0.8591010276, 0.9637563012, 1.1592151699, 0.9344117823, 1.0867258123, 0.9500813399, 1.1460194569, 1.0191161369, 1.0412901821, 0.9693633875, 1.0057163714, 1.0214254133, 1.1027483671, 1.0876154543, 1.0386430531, 1.0532109567, 1.0762296388, 0.9485672615, 1.0820223694, 1.035754739, 0.9938046251, 1.0912459013, 1.037103575, 1.0089496337, 1.1783681602, 0.9657359943, 0.9131301998, 1.0026216031, 1.1126995403, 1.0170511212, 1.0504274039, 1.1178211409, 0.9917210228, 0.822505087, 0.9882912788, 0.8215536729, 1.1782914232, 1.0562121407, 1.0762303449, 1.1084059092, 0.8353725873, 1.1534903285, 1.0431170657, 0.952870012, 1.0136245586, 1.0843521691, 1.0803715135, 1.076066388, 1.0562044438, 0.8822440668, 0.7887828653, 1.3058695525, 1.1238659311, 1.1233769814, 1.1488897587, 1.2277236638, 0.8798943518, 0.9328969794, 1.2258477228, 1.0982739391, 1.0022592451, 0.9928055613, 1.0231365752, 1.1184384083, 0.9718477853, 1.1274911925, 1.0555644961, 1.0839053904, 0.8857101566, 1.1617443544, 1.0363133286, 1.0160928248, 0.8280164909, 0.9044910109, 1.0787474905, 0.7397088517, 0.9524444615, 0.817248233, 1.2562178832, 0.8913894236, 0.7905957866, 1.0660113971, 1.0977522684, 0.819180594, 1.2120465967, 0.9825726341, 1.1878762463, 1.0034302966, 1.152391467, 1.1231704811, 1.0722253884, 0.9601630925, 0.8979347887, 0.9506318549, 1.2178293806, 1.1072334049, 1.0289464507, 1.1002567548, 1.0173894686, 0.9067222296, 1.1235492069, 1.1211372071, 0.9569182594, 1.010888347, 1.0435171623, 0.9759692996, 1.1010365666, 1.0008255201, 1.0348299671, 0.9400051174, 0.8443663987, 0.9966262116, 1.182319585, 1.1251750877, 1.0429865615, 1.0118104015, 1.1048240445, 1.0895046618, 0.9607974001, 0.9808156548], "USD": [1.2056400434, 1.0544020432, 1.0568295074, 0.915801934, 0.8076229173, 1.0554847035, 0.9589123923, 1.0305608049, 0.8734332401, 0.9324466074, 0.9834834929, 1.0816793679, 1.1062102895, 1.0414673208, 1.0689126699, 1.0481375648, 1.0910333735, 0.9864695676, 1.0175260163, 0.9208687297, 1.1244238978, 1.0887174583, 1.0019929235, 1.1131491922, 0.9589040942, 1.1180123819, 1.0729630025, 0.9734207693, 1.0843971506, 1.1831262697, 0.9856273968, 1.1208637165, 0.9868651367, 0.9761693797, 1.1776392504, 1.0269048287, 0.8935896225, 1.1482816364, 0.9260150659, 0.9703921369, 1.191568669, 0.8216380188, 0.8842630759, 0.9256120572, 0.9957854956, 1.1992119226, 1.0828769422, 0.9679703573, 0.8289794522, 0.9943977698, 1.1660563615, 0.9049401582, 1.1733849418, 1.0038676251, 1.2037394033, 1.0872634442, 1.0760172845, 0.9506759043, 1.1030047274, 1.0412062404, 1.038175275, 1.039539979, 1.0821496368, 0.9756420708, 1.1661600914, 0.8919023282, 1.0938996413, 1.040077321, 1.1161456614, 1.2234464449, 1.0067643184, 0.9802806636, 1.1420286458, 1.0080613567, 0.9546607869, 0.8971179741, 1.2230265641, 0.8814784868, 1.0290739676, 1.0563198007, 0.9560546995, 0.7652911926, 1.0064284046, 0.8593831564, 1.1391092498, 1.1521156173, 1.075609664, 1.1473084986, 0.6859139005, 1.2630817137, 1.101158209, 0.9397975332, 1.0548149016, 1.1210979695, 1.0851476201, 1.1289814002, 0.9659608977, 0.8954580384, 0.7186185772, 1.2568398121, 1.1469794436, 1.0978372408, 1.0662557101, 1.1918204719, 0.9900237812, 0.9492969952, 1.3406194316, 1.0676620503, 1.0407965397, 1.1055255739, 1.0072220142, 0.9933303081, 1.0538380236, 1.1517376331, 0.9850534552, 1.0677101314, 0.9002667288, 1.1894124425, 1.3290788764, 0.9767004128, 0.7481981649, 0.9759640951, 1.0360431315, 0.652148317, 1.0859534098, 0.6706779018, 1.3371923708, 0.7809335614, 0.7229995127, 1.0823572412, 1.3494524035, 0.7932824293, 1.3206524527, 1.0663018146, 1.2397177366, 0.8924150504, 1.4255936471, 1.1481750111, 1.1347402015, 0.9684837046, 0.8297800265, 0.8782103481, 1.3137292053, 1.2254571183, 1.175489404, 1.3559469677, 1.1431866574, 0.88422804, 1.3385004516, 1.1854124168, 0.8774439187, 0.9696893645, 1.0130119723, 1.0325249948, 1.0176859161, 1.0350266082, 0.8487896937, 0.9681660549, 0.7547355945, 0.956639104, 1.422431186, 1.3506112724, 1.1589190743, 0.9837919472, 1.1741462646, 1.2209651133, 0.8703057997, 0.9995986161], "BULZ": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.8431578898, 1.2526008894, 1.027242512, 0.8890686154, 0.6620588896, 0.8049450789, 1.0061433417, 0.4891451884, 0.8821081589, 0.6006289305, 1.4685864801, 0.7486630758, 0.6214285466, 1.0363984508, 1.1700554881, 0.6726698391, 1.5805543163, 0.9670133019, 1.4136448303, 0.9030434637, 1.4415021601, 1.2012358043, 1.1584874224, 0.9134765109, 0.8214661117, 0.9461058949, 1.4885057025, 1.1948671114, 1.0868656888, 1.1933368345, 1.008939689, 0.8085554635, 1.1291654747, 1.2847029423, 0.8811764582, 0.935773963, 1.1028009746, 0.9254392301, 1.1897579159, 1.0026592441, 1.0370073207, 0.8501754629, 0.7290471214, 0.9643028663, 1.3608319896, 1.2897988387, 1.0657104345, 1.0192583825, 1.3462080006, 1.2274736688, 0.8339492403, 0.9830695172], "FNGU": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.6836720306, 1.1029300667, 1.3474115246, 1.2583417824, 1.0273202004, 0.9878764186, 1.154394269, 1.1155692434, 0.9203812215, 0.8436873873], "BITU": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 1.2532731144, 0.7644102779, 1.1339189427, 0.7514373957, 1.1389608124, 1.177993894, 1.8390652054, 0.8808521211, 1.1475125325, 0.6688763531, 0.9160740879, 1.2554072396, 1.2060813711, 1.0388435786, 1.1542839352, 0.8399375594, 1.0963467218, 0.8961045932, 0.6617335352, 0.9026643864], "BITX": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.888668215, 0.7644417963, 1.0441578995, 1.6052595024, 1.1264683187, 1.1829544525, 0.9705599528, 1.9873213721, 1.2129858257, 0.6525813842, 1.2638071464, 0.7567272082, 1.1302807643, 0.7453385888, 1.1358329472, 1.1804550529, 1.8412608224, 0.8673761093, 1.1397402728, 0.6694260942, 0.9133922365, 1.2583200141, 1.2076202422, 1.0331124946, 1.1504330208, 0.8374419911, 1.0940299251, 0.8915785269, 0.6617896071, 0.9007751356]}
+const names=['TQQQ','SOXL','^BTC','TSLA','AAPL','SCHD','QQQ','SOXX',...Object.keys(extra)]
+$('weights').innerHTML=names.map((n,i)=>'<label>'+n+' (%)<input type=number min=0 max=100 required step=any id=w'+i+' value='+[45,25,10,5,5,5,2.5,2.5,0,0,0,0,0,0][i]+'></label>').join('')
 const weights=()=>names.map((_,i)=>num('w'+i)/100)
+function coverage(){
+ const w=weights()
+ const from=num('full')?0:(num('first')-2012)*12
+ const end=num('full')?rows.length:(num('last')-2011)*12
+ const start=Math.max(from,...Object.entries(extra).map(([name,data])=>w[names.indexOf(name)]>0?data.findIndex(Number.isFinite):0))
+ const calendar=Math.ceil(start/12)*12
+ const short=end-calendar<24 && (start>from || Object.keys(extra).some(n=>w[names.indexOf(n)]>0 && extra[n].findIndex(Number.isFinite)>rows.length-24))
+ const mode=short?'month':$('mode').value
+ const begin=mode==='month'?start:calendar
+ const valid=begin>=0&&end<=rows.length&&end-begin>=2
+ const label=valid?(2012+Math.floor(begin/12))+'년 '+(begin%12+1)+'월 ~ '+(2011+end/12)+'년 12월 · '+(end-begin)+'개월 · '+({month:'월별',year:'연별',block:'여러 해씩'})[mode]+' 추출':'선택 기간에 공통 자료가 없습니다. 종료 연도를 늦추거나 전체 기간을 선택하세요.'
+ return {begin,end,mode,short,valid,label}
+}
 $('config').oninput=()=>{
  $('results').hidden=true
  window.onresize=null
@@ -285,7 +301,18 @@ $('config').oninput=()=>{
  if(num('worst')>num('years'))$('worst').value='0'
  $('scenario').hidden=!num('worst')
  $('scenario').textContent='각 경로에서 수익률이 낮은 '+num('worst')+'개 연도를 최저 수익률부터 맨 앞으로 옮깁니다. 해당 연도의 월별 수익률과 물가를 함께 옮기고 나머지 연도의 순서는 유지합니다.'
- const span=num('full')?14:num('last')-num('first')+1
+ const info=coverage()
+ $('coverage').textContent=info.label+(info.valid&&info.short?' · 온전한 연도가 2개 미만이라 월별로 자동 추출합니다. 표본이 적어 결과가 크게 왜곡될 수 있습니다.':'')
+ $('mode').disabled=info.short
+ if(info.short){
+  if(!$('mode').dataset.previous)$('mode').dataset.previous=$('mode').value
+  $('mode').value='month'
+ }else if($('mode').dataset.previous){
+  $('mode').value=$('mode').dataset.previous
+  delete $('mode').dataset.previous
+  $('coverage').textContent=coverage().label
+ }
+ const span=Math.floor((info.end-info.begin)/12)
  for(const id of ['minBlock','maxBlock']){
   $(id).max=Math.max(1,span)
   if(span>0&&num(id)>span)$(id).value=span
@@ -334,7 +361,7 @@ document.addEventListener('click',e=>{
 $('closeHelp').onclick=()=>$('help').close()
 function portfolio(sample,metrics){
  const w=weights(),ids=w.map((v,i)=>i).filter(i=>w[i]>0)
- const colors=['#1711e8','#4be1ae','#90b3d4','#24627b','#17cee0','#252834','#fc6a14','#bcc0ff']
+ const colors=['#1711e8','#4be1ae','#90b3d4','#24627b','#17cee0','#252834','#fc6a14','#bcc0ff','#db2777','#ca8a04','#16a34a','#9333ea','#0891b2','#dc2626']
  let angle=0
  const segments=ids.map(i=>{const start=angle;angle+=100*w[i];return colors[i]+' '+start+'% '+angle+'%'}).join(',')
  $('mix').innerHTML='<div style="width:152px;aspect-ratio:1;border-radius:50%;background:conic-gradient('+segments+');margin:auto;display:grid;place-items:center"><b style="background:var(--panel);border-radius:50%;line-height:86px;width:86px;text-align:center">100%</b></div>'+table('포트폴리오 구성',['종목 코드','배분 비중'],ids.map(i=>['<span class="swatch" aria-hidden="true" style="background:'+colors[i]+'"></span> '+names[i],pct(w[i])]))
@@ -356,7 +383,7 @@ function portfolio(sample,metrics){
   return '<h3>'+title+question('분포와 빈도')+'</h3><small>가운데 약 95% · 경계 동률 포함 '+a.length.toLocaleString('ko-KR')+'개 경로 · 세로축은 빈도</small>'+svg+'<text x="65" y="243">'+format(lo)+'</text><text x="535" y="243" text-anchor="end">'+format(hi)+'</text></svg><details><summary>구간별 빈도 보기</summary>'+table(title,['구간','빈도'],lines)+'</details>'
  }
  $('distributions').innerHTML=histogram(metrics[2],'최종 잔액 분포 (명목)','#1816db',usd)+histogram(metrics[5],'입출금 제외 최대 낙폭 분포','#f59918',pct)
- const columns=[...ids,8],codes=[...names,'미국 CPI']
+ const columns=[...ids,names.length],codes=[...names,'미국 CPI']
  const stats=columns.map(i=>{
   const returns=sample.map(row=>row[i]-1)
   const mean=returns.reduce((a,b)=>a+b)/returns.length
@@ -415,11 +442,14 @@ $('config').onsubmit=async e=>{
  const original=button.textContent
  const list=id=>[...new Set($(id).value.split(/[,，]/).map(x=>x.trim()?Number(x):NaN))].sort((a,b)=>a-b)
  const ps=list('ps'),thresholds=list('thresholds')
- const first=num('full')?2012:num('first'),last=num('full')?2025:num('last')
- const sample=rows.slice((first-2012)*12,(last-2011)*12)
+ const {begin,end,mode,valid,label}=coverage()
+ const w=weights()
+ const sample=rows.slice(begin,end).map((row,j)=>[...names.map((name,i)=>i<8?row[i]:extra[name][begin+j]),row[8]])
+ const active=w.flatMap((x,i)=>x>0?[i]:[])
+ const input=sample.map(row=>[...active.map(i=>row[i]),row[names.length]])
  let res
  try{
- if(first>last)throw Error('시작 연도와 종료 연도를 확인하세요.')
+ if(!valid)throw Error(label)
  if(ps.length>101||thresholds.length>101)throw Error('구간은 각각 최대 101개까지 입력할 수 있습니다.')
  if(ps.some(p=>!Number.isFinite(p)||p<0||p>100)||thresholds.some(v=>!Number.isFinite(v)))throw Error('백분위는 0~100 사이로, 구간은 쉼표로 구분해 주세요.')
  $('error').textContent=''
@@ -427,7 +457,7 @@ $('config').onsubmit=async e=>{
  $('rerun').disabled=true
  button.textContent=count.toLocaleString('ko-KR')+'회 계산 중…'
  $('real').onchange=$('log').onchange=null
- res=await calculate(sample,{count,worst:num('worst'),mode:$('mode').value,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:weights(),initial:num('initial'),amount:num('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years})
+ res=await calculate(input,{count,worst:num('worst'),mode,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:active.map(i=>w[i]),initial:num('initial'),amount:num('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years})
  if(res.error)throw Error(res.error)
  }
  catch(err){$('error').textContent=err.message;return}
@@ -437,7 +467,7 @@ $('config').onsubmit=async e=>{
   button.textContent=original
  }
  const {history:h,metrics,series}=res
- $('stats').textContent=first+'~'+last+'년 자료 · '+years+'년 · '+count.toLocaleString('ko-KR')+'회 | 과거 연평균 수익률 '+pct(h.mean)+' · 연복리 수익률 '+pct(h.cagr)+' · 연환산 변동성 '+pct(h.vol)
+ $('stats').textContent=label+' · '+years+'년 · '+count.toLocaleString('ko-KR')+'회 | 과거 연평균 수익률 '+(h.mean===null?'— (부분 연도 포함)':pct(h.mean))+' · 연복리 수익률 '+pct(h.cagr)+' · 연환산 변동성 '+pct(h.vol)
  const head=ps.map(p=>p+'백분위'),periods=[1,3,5,10,15,years].filter((v,i,a)=>v<=years&&a.indexOf(v)===i),ph=periods.map(y=>y+'년')
  const labels=['시간가중수익률 (명목)','시간가중수익률 (실질)','최종 잔액 (명목)','최종 잔액 (실질)','최대 낙폭','최대 낙폭 (입출금 제외)','연평균 수익률 (명목)','연환산 변동성','샤프 지수','소르티노 지수','안전 인출률','영구 인출률']
  if(num('worst'))$('stats').textContent+=' · 최악의 '+num('worst')+'년 우선 적용'
@@ -445,7 +475,7 @@ $('config').onsubmit=async e=>{
   $('stats').textContent+=' · 잔액 유지 확률 '+pct(res.survival)+' · 고갈 확률 '+pct(res.depletedCount/count)
   if(res.depletionMonth)$('stats').textContent+=' · 고갈된 '+res.depletedCount.toLocaleString('ko-KR')+'개 경로의 최초 고갈 시점 중앙값 '+res.depletionMonth+'개월'
  }
- if(first!==2012||last!==2025)$('stats').textContent+=' · 무위험 수익률은 원본의 연 1.59%로 고정'
+ if(begin!==0||end!==rows.length)$('stats').textContent+=' · 무위험 수익률은 원본의 연 1.59%로 고정'
 
  $('stats').innerHTML=$('stats').textContent.replace(/연복리 수익률 [^ ]+%/,v=>v+question('연복리 수익률')).replace(/연환산 변동성 [^ ]+%/,v=>v+question('연환산 변동성')).replace('잔액 유지 확률','잔액 유지 확률'+question('잔액 유지와 고갈')).replace('무위험 수익률','무위험 수익률'+question('무위험 수익률과 초과수익률'))
  function plot(){

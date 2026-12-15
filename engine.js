@@ -5,7 +5,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  if(!['deposit','withdraw','percent','none'].includes(flow)||![1,3,12].includes(frequency)||![0,1,3,6,12].includes(rebalance)||!['month','year','block'].includes(mode))throw Error('계산 설정을 확인하세요.')
  if(!Number.isFinite(initial)||initial<=0||!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>1)throw Error('금액 또는 인출 비율을 확인하세요.')
  const n=weights.length,blocks=rows.length/12
- if(!rows.length||rows.length%12||rows.some(row=>row.length!==n+1||row.some(v=>!Number.isFinite(v)||v<=0)))throw Error('월별 자료 오류')
+ if(rows.length<2||(mode!=="month"&&rows.length%12)||rows.some(row=>row.length!==n+1||row.some(v=>!Number.isFinite(v)||v<=0)))throw Error('월별 자료 오류')
  if(weights.some(w=>!Number.isFinite(w)||w<0)||Math.abs(weights.reduce((a,b)=>a+b,0)-1)>1e-8)throw Error('배분 비중 합계를 100%로 맞춰 주세요.')
  if(mode==='block'&&(!Number.isInteger(minBlock)||!Number.isInteger(maxBlock)||minBlock>maxBlock||minBlock<1||maxBlock>blocks))throw Error('블록 길이는 선택한 자료 기간 이내로 지정하세요.')
  const series=Array.from({length:years+1},()=>Array.from({length:4},()=>new Float64Array(count)))
@@ -62,6 +62,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
    const start=growth
    let paid=0,realPaid=0
    for(let m=1;m<=12;m++){
+    if(historical&&12*y+m>rows.length)break
     const k=12*(order?order[y]:y)+m-1
     let factor=factors[k]
     if(historical){
@@ -92,6 +93,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     low=Math.min(low,growth);lowCash=Math.min(lowCash,balance/initial)
     dd=Math.min(dd,balance/peak-1);unitDD=Math.min(unitDD,growth/unitPeak-1)
    }
+   if(historical&&12*(y+1)>rows.length)break
    annualSum+=growth/start-1
    // Discount each inflation-indexed year-end withdrawal to the beginning.
    pv+=price/growth
@@ -109,7 +111,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   }
   const months=historical?rows.length:years*12
   const vol=Math.sqrt(Math.max(0,12*(squares-sum*sum/months)/(months-1)))
-  if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:annualSum/blocks,vol}
+  if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:Number.isInteger(blocks)?annualSum/blocks:null,vol}
 
   const excess=sum/years-.0159
   const values=[series[years][2][id],series[years][3][id],balance,balance/price,dd,unitDD,
