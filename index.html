@@ -61,6 +61,8 @@ html body #chart .legend b:before{background:var(--series);height:5px;width:20px
 html body :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 header :focus-visible{outline-color:#8ff9e4!important}
 @media(max-width:600px){#distributions svg text{font-size:23px}#chart svg text{font-size:13px}#chart .legend{font-size:14px}}
+#bootHelp{border-radius:50%;padding:0;width:26px;height:26px;margin:0 0 4px 4px;font-weight:bold;border:1px solid currentColor}
+#chart .legend .capital b:before{height:0;border-top:3px dashed var(--ink);background:none}
 </style>
 <p>과거 수익률 · 세전 · 보유 자료 2012년 1월 ~ 2025년 12월 · 복원추출</p>
 <section><button id=calc>직접 계산</button>
@@ -78,17 +80,17 @@ header :focus-visible{outline-color:#8ff9e4!important}
 <label>전체 기간 사용<select id=full><option value=1>예</option><option value=0>아니요</option></select></label>
 <label>시작 연도<input id=first required type=number min=2012 max=2025 value=2012></label>
 <label>종료 연도<input id=last required type=number min=2012 max=2025 value=2025></label>
-<label>부트스트랩 모형<select id=mode><option value=month>한 달씩</option><option selected value=year>한 해씩</option><option value=block>여러 해씩</option></select></label>
+<div><label for=mode>부트스트랩 모형</label> <button type=button class=term id=bootHelp aria-label="부트스트랩 설명" aria-haspopup=dialog>?</button><select id=mode><option value=month>한 달씩</option><option selected value=year>한 해씩</option><option value=block>여러 해씩</option></select></div>
 <label>최소 연수<input id=minBlock type=number min=1 max=14 required value=1></label>
 <label>최대 연수<input id=maxBlock type=number min=1 max=14 required value=14></label>
 <label>순환 부트스트랩<select id=circular><option value=1>예</option><option value=0>아니요</option></select></label>
 <label>수익률 순서 위험<select id=worst><option value=0>조정 없음</option></select></label>
 <label>리밸런싱<select id=reb><option value=3>분기별</option><option value=1>매월</option><option value=6>반기별</option><option value=12>매년</option><option value=0>없음</option></select></label></div>
 <p id=scenario hidden></p><p id=rateInfo hidden></p>
-<div class=inputs><label>백분위 구간<input id=ps value="5,10,15,20,25,50" required></label><label>수익률 구간 (%)<input id=thresholds value="0, 2.5, 5, 7.5, 10, 12.5" required></label></div>
+<div class=inputs><label>백분위 구간<input id=ps value="5,10,25,50,75,90" required></label><label>수익률 구간 (%)<input id=thresholds value="0, 2.5, 5, 7.5, 10, 12.5" required></label></div>
 <h2>포트폴리오 자산</h2><div class=inputs id=weights></div>
 <div class=row><output id=sum></output><button class=active>시뮬레이션 실행</button></div><div role=alert id=error></div></form></section>
-<div id=results hidden><section><h2>몬테카를로 시뮬레이션 결과</h2><button type=button id=rerun>같은 조건으로 다시 계산</button><p id=stats></p><div id=mix></div><p>백분위는 작은 값부터 정렬해 해당 순위로 올림하며 계산 불가능한 지수는 제외합니다. 성과 요약에서 밑줄이 있는 지표를 누르면 계산법과 예시를 볼 수 있습니다.</p><div id=summaryTable></div></section><section><div class=row><h3>포트폴리오 잔액</h3><div><label><input type=checkbox id=real> 물가 반영</label> <label><input type=checkbox id=log> 로그 눈금</label></div></div><div id=chart></div></section><section id=distributions></section><section id=corr></section><section><div id=tables></div></section></div>
+<div id=results hidden><section><h2>몬테카를로 시뮬레이션 결과</h2><button type=button id=rerun>같은 조건으로 다시 계산</button><p id=stats></p><div id=mix></div><p>백분위는 작은 값부터 정렬해 해당 순위로 올림하며 계산 불가능한 지수는 제외합니다. 성과 요약에서 밑줄이 있는 지표를 누르면 계산법과 예시를 볼 수 있습니다.</p><div id=summaryTable></div></section><section><div class=row><h3>포트폴리오 잔액</h3><div><label><input type=checkbox id=real checked> 물가 반영</label> <label><input type=checkbox id=log checked> 로그 눈금</label></div></div><div id=chart></div></section><section id=distributions></section><section id=corr></section><section><div id=tables></div></section></div>
 <section><h2>계산 방법과 자료</h2>
 <p>8개 자산과 미국 소비자물가지수를 같은 시점에서 함께 뽑습니다. 기본 설정에서는 1년치 월별 자료를 한 묶음으로 뽑아 50,000개 경로를 생성합니다. 월말 수익을 반영한 뒤 기존 평가액 비율대로 납입 또는 인출하고, 리밸런싱 시점에 목표 비중으로 조정합니다. 비율 인출은 매 인출일 잔액 기준입니다. 물가 반영 시 각 납입·인출 월의 물가까지 누적해 정액 납입·인출액을 조정합니다. 실질 잔액은 누적 물가로 나눕니다.</p>
 <p>시간가중수익률과 입출금 제외 낙폭은 월별 수익률로 계산합니다. 샤프·소르티노 지수에는 공유 원본에 표시된 연 1.59%의 무위험 수익률을 사용합니다. 기간을 바꿔도 이 기준은 고정됩니다. 안전 인출률은 매년 말 물가에 맞춰 정액을 인출해 만기에 잔액이 0이 되는 최초 원금 대비 비율입니다. 영구 인출률은 매년 말 일정 비율을 인출해 만기에 실질 원금을 유지하는 비율입니다.</p>
@@ -111,6 +113,9 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  const cached=rebalance&&mode!=='month'?new Float64Array(rows.length):null
  const withdrawals=['withdraw','percent'].includes(flow)
  const spending=withdrawals?Array.from({length:years},()=>[new Float64Array(count),new Float64Array(count)]):[]
+ // Only one of the two contribution series varies with each simulated CPI path.
+ const depositing=flow==='deposit'&&amount>0
+ const variablePaid=depositing?Array.from({length:years},()=>new Float64Array(count)):[]
  const depleted=[]
  const factors=new Float64Array(12*years),inflations=new Float64Array(12*years)
  function stressPath(){
@@ -150,7 +155,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
   let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0
   const assets=weights.slice(),order=historical?null:stressPath()
-  let exhausted=false
+  let invested=initial,exhausted=false
   if(!historical)series[0][0][id]=series[0][1][id]=initial
   for(let y=0;y<(historical?blocks:years);y++){
    const start=growth
@@ -172,7 +177,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     balance*=factor
     if(!historical&&m%frequency===0){
      const cash=amount*(adjust?price:1)
-     if(flow==='deposit')balance+=cash
+     if(flow==='deposit'){balance+=cash;invested+=adjust?cash:cash/price}
      if(withdrawals&&balance>0){
       const desired=flow==='withdraw'?cash:balance*rate
       const actual=Math.min(desired,balance)
@@ -195,6 +200,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
      spending[y][0][id]=paid
      spending[y][1][id]=realPaid
     }
+    if(depositing)variablePaid[y][id]=invested
     const s=series[y+1]
     s[0][id]=balance;s[1][id]=balance/price
     s[2][id]=growth**(1/(y+1))-1;s[3][id]=(growth/price)**(1/(y+1))-1
@@ -216,7 +222,13 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  depleted.sort((a,b)=>a-b)
  const mid=Math.floor(depleted.length/2)
  const depletionMonth=depleted.length?(depleted[mid]+depleted[Math.floor((depleted.length-1)/2)])/2:null
- return {history,series,metrics,spending,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
+ const fixed=Array.from({length:years+1},(_,i)=>initial+(depositing?amount*i*(12/frequency):0))
+ const varying=depositing?[initial,...variablePaid.map(a=>{
+  a.sort()
+  return (a[Math.floor((count-1)/2)]+a[Math.floor(count/2)])/2
+ })]:fixed
+ const principal=adjust?[varying,fixed]:[fixed,varying]
+ return {history,series,metrics,spending,principal,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
 }
 if(typeof module!=='undefined')module.exports=simulate
 
@@ -283,14 +295,14 @@ $('config').oninput=()=>{
 }
 $('config').oninput()
 const pct=v=>(100*v).toFixed(2)+'%',usd=v=>v>0&&v<.005?'$0.01 미만':'$'+v.toLocaleString('en-US',{maximumFractionDigits:v<1?2:0})
-const glossary={"샤프 지수": ["전체 변동성에 비해 기준보다 얼마나 더 벌었는지 보여 줍니다. 수익률이 평균보다 크게 오르거나 떨어진 달을 모두 변동성에 반영합니다.", "이 앱은 월 수익률의 산술평균에 12를 곱하고 연 1.59%를 뺀 뒤 연환산 변동성으로 나눕니다. 예를 들어 연환산 평균이 11.59%, 변동성이 20%라면 (11.59% − 1.59%) ÷ 20% = 0.50입니다.", "같은 기간과 기준에서 양수끼리 비교하면 높은 쪽이 위험 대비 수익이 큽니다. 0.50은 50% 수익을 뜻하지 않습니다. 음수면 평균 수익이 기준에 못 미쳤다는 뜻이고, 변동성이 0이면 계산할 수 없습니다."], "소르티노 지수": ["목표에 못 미친 정도에 비해 얼마나 더 벌었는지 보여 줍니다. 크게 오른 달에는 하방 위험을 0으로 봅니다.", "분자는 샤프 지수와 같습니다. 분모는 월 기준 0.1325%(연 1.59% ÷ 12)에 못 미친 차이를 제곱한 뒤 전체 개월 수로 나눈 값에 12를 곱하고 제곱근을 취한 값입니다. 연환산 평균 11.59%, 하방 편차 8%라면 10% ÷ 8% = 1.25입니다.", "월 수익이 +0.10%여도 기준보다 0.0325%포인트 낮아 위험에 반영됩니다. 기준 미달이 한 번도 없으면 지수는 정의되지 않습니다. 샤프보다 숫자가 크다고 성과가 더 좋다는 뜻은 아닙니다."], "무위험 수익률과 초과수익률": ["비교 기준으로 삼는 수익률과 그 기준을 넘어선 수익률입니다.", "이 앱은 원본 보고서의 연 1.59%를 고정해 씁니다. 연 5%를 벌었다면 초과수익률은 3.41%포인트입니다.", "현재 예금 금리나 보장 수익률이 아닙니다. 비교하는 두 상품에 같은 기준을 적용하세요."], "연환산 변동성": ["수익률이 평균에서 얼마나 크게 흔들렸는지를 1년 단위로 바꾼 수치입니다.", "월 수익률의 표본 표준편차에 √12를 곱합니다. 월 표준편차가 5%면 연환산 변동성은 약 17.32%입니다.", "최대 손실이나 손실 확률을 알려 주는 값은 아닙니다. 크게 오른 달도 변동성을 키웁니다."], "최대 낙폭": ["이전 최고점에서 이후 최저점까지 가장 크게 떨어진 비율입니다. 이 앱은 월말마다 계산합니다.", "잔액이 1억 원에서 3천만 원이 되면 −70%입니다. 다시 1억 원이 되려면 3천만 원에서 약 233% 올라야 합니다.", "입출금을 포함하면 추가 납입으로 하락이 작아 보이거나 인출로 커 보일 수 있습니다. 월중 저점은 놓칠 수 있습니다."], "최대 낙폭 (입출금 제외)": ["납입과 인출의 영향을 빼고 투자 자체의 고점 대비 하락을 봅니다.", "1억 원이 8천만 원으로 하락한 뒤 2천만 원을 넣으면 월말 잔액은 1억 원이어도 투자 성과는 −20%입니다.", "원금보다 높아도 낙폭은 클 수 있습니다. 1억 원이 3억 원이 됐다가 1억 5천만 원으로 떨어지면 낙폭은 −50%입니다."], "연평균 수익률 (명목)": ["각 해의 수익률을 더해 연수로 나눈 산술평균입니다.", "첫해 +50%, 다음 해 −50%이면 평균은 0%입니다. 하지만 100만 원은 150만 원을 거쳐 75만 원이 됩니다.", "실제로 돈이 늘어난 속도를 보려면 연복리 수익률도 확인하세요."], "연복리 수익률": ["처음부터 끝까지 매년 일정하게 얼마씩 변했으면 같은 결과가 되는지 보여 줍니다.", "입출금 없이 100만 원이 2년 만에 75만 원이 됐다면 √0.75 − 1로 계산해 연 −13.40%입니다.", "중간에 얼마나 크게 흔들렸는지는 알 수 없으므로 최대 낙폭과 함께 보세요."], "시간가중수익률 (명목)": ["입출금을 제외하고 투자 자체의 성장률을 측정합니다.", "월별 수익률에 각각 1을 더해 모두 곱한 뒤 연복리로 환산합니다. 월말에 돈을 더 넣어도 그 자체는 수익으로 잡히지 않습니다.", "내가 언제 얼마를 투자했는지에 따른 개인의 실제 수익률과 다를 수 있습니다."], "시간가중수익률 (실질)": ["입출금과 물가 변동을 모두 제외한 구매력의 연간 성장률입니다.", "명목수익률이 10%, 물가상승률이 5%라면 1.10 ÷ 1.05 − 1로 계산해 약 4.76%입니다.", "물가가 더 빨리 오르면 명목수익률이 양수여도 실질수익률은 음수가 됩니다."], "최종 잔액 (명목)": ["모의 투자 마지막 날의 달러 잔액입니다.", "초기 투자금과 납입금, 인출금, 투자 손익이 모두 반영됩니다.", "납입한 돈도 포함되므로 잔액 전체를 수익으로 보면 안 됩니다."], "최종 잔액 (실질)": ["마지막 잔액을 투자 시작 시점의 구매력으로 환산한 값입니다.", "최종 잔액이 12만 달러이고 누적 물가가 20% 올랐다면 시작 시점의 10만 달러와 같은 구매력입니다.", "미국 소비자물가지수를 사용합니다. 원화 환율과 한국 물가는 반영하지 않습니다."], "안전 인출률": ["해마다 물가에 맞춰 인출액을 조정하며 정해진 기간까지 자금을 쓸 때, 첫 인출액을 정하는 기준입니다.", "원금 1억 원에 4%라면 시작 시점 구매력으로 연 400만 원입니다. 첫해 물가가 3% 올랐다면 이 앱의 첫 연말 인출액은 412만 원입니다.", "경로별로 만기에 잔액이 0이 되는 한도를 계산합니다. 50백분위는 절반가량의 경로에서 한도가 그보다 낮다는 뜻입니다. 안전을 보장하지 않습니다."], "영구 인출률": ["매년 말 그때의 잔액에서 일정 비율을 꺼내고도 모의기간 말에 원금의 구매력을 유지할 수 있는 비율입니다.", "4%라면 인출 직전 잔액이 1억 원일 때 400만 원, 8천만 원일 때 320만 원을 꺼냅니다.", "모의기간 이후까지 보장하지 않습니다. 음수라면 해당 경로에서는 원금의 구매력을 유지하려면 오히려 추가 납입이 필요합니다."], "백분위와 중앙값": ["결과를 작은 값부터 줄 세웠을 때의 위치입니다. 50백분위는 중앙값입니다.", "10,000개 경로에서 5백분위 잔액이 2만 달러라면 약 500개 경로의 잔액이 그 이하였습니다.", "지표별로 따로 정렬합니다. 같은 열의 수익률과 낙폭이 한 경로에서 동시에 발생했다고 볼 수 없습니다. 낙폭은 −80%가 −30%보다 나쁩니다."], "부트스트랩과 복원추출": ["과거 자료를 다시 뽑아 여러 미래 시나리오를 만드는 방식입니다.", "한 해씩 뽑으면 8개 자산과 물가의 같은 해 12개월을 함께 사용합니다. 같은 해가 여러 번 나올 수 있습니다. 여러 해씩 뽑을 때 순환을 허용하면 마지막 해 뒤에 첫해가 이어집니다.", "과거에 없었던 시장 상황을 충분히 반영하지 못합니다. 10,000회는 계산 횟수이며 서로 다른 과거 자료가 10,000개라는 뜻은 아닙니다."], "리밸런싱": ["가격 움직임으로 달라진 투자 비중을 정해진 주기마다 목표 비중으로 되돌립니다.", "목표가 60 대 40인데 분기 말에 70 대 30이 되었다면 전체 잔액의 10%를 첫 자산에서 두 번째로 옮깁니다.", "매매 비용과 세금은 이 앱에서 제외합니다."], "손실 확률": ["초기 잔액을 기준으로 일정 비율 이상 하락한 경로의 비율입니다.", "기간 중 손실은 월말에 한 번이라도 기준을 넘었는지, 만기 손실은 마지막 잔액이 기준을 넘게 하락했는지 봅니다.", "고점 기준인 최대 낙폭과 다릅니다. 입출금 포함 수치는 인출 자체로도 손실처럼 보일 수 있습니다."], "로그 눈금": ["금액의 비율이 같은 변화를 같은 높이로 그립니다.", "1만 달러에서 2만 달러까지와 2만 달러에서 4만 달러까지는 모두 두 배입니다.", "양수 잔액 범위에 맞춰 축을 조정합니다. 잔액이 0이면 별도의 하단 눈금에 표시합니다. 그래프 표시만 바뀝니다."]}
+const glossary={"샤프 지수": ["전체 변동성에 비해 기준보다 얼마나 더 벌었는지 보여 줍니다. 수익률이 평균보다 크게 오르거나 떨어진 달을 모두 변동성에 반영합니다.", "이 앱은 월 수익률의 산술평균에 12를 곱하고 연 1.59%를 뺀 뒤 연환산 변동성으로 나눕니다. 예를 들어 연환산 평균이 11.59%, 변동성이 20%라면 (11.59% − 1.59%) ÷ 20% = 0.50입니다.", "같은 기간과 기준에서 양수끼리 비교하면 높은 쪽이 위험 대비 수익이 큽니다. 0.50은 50% 수익을 뜻하지 않습니다. 음수면 평균 수익이 기준에 못 미쳤다는 뜻이고, 변동성이 0이면 계산할 수 없습니다."], "소르티노 지수": ["목표에 못 미친 정도에 비해 얼마나 더 벌었는지 보여 줍니다. 크게 오른 달에는 하방 위험을 0으로 봅니다.", "분자는 샤프 지수와 같습니다. 분모는 월 기준 0.1325%(연 1.59% ÷ 12)에 못 미친 차이를 제곱한 뒤 전체 개월 수로 나눈 값에 12를 곱하고 제곱근을 취한 값입니다. 연환산 평균 11.59%, 하방 편차 8%라면 10% ÷ 8% = 1.25입니다.", "월 수익이 +0.10%여도 기준보다 0.0325%포인트 낮아 위험에 반영됩니다. 기준 미달이 한 번도 없으면 지수는 정의되지 않습니다. 샤프보다 숫자가 크다고 성과가 더 좋다는 뜻은 아닙니다."], "무위험 수익률과 초과수익률": ["비교 기준으로 삼는 수익률과 그 기준을 넘어선 수익률입니다.", "이 앱은 원본 보고서의 연 1.59%를 고정해 씁니다. 연 5%를 벌었다면 초과수익률은 3.41%포인트입니다.", "현재 예금 금리나 보장 수익률이 아닙니다. 비교하는 두 상품에 같은 기준을 적용하세요."], "연환산 변동성": ["수익률이 평균에서 얼마나 크게 흔들렸는지를 1년 단위로 바꾼 수치입니다.", "월 수익률의 표본 표준편차에 √12를 곱합니다. 월 표준편차가 5%면 연환산 변동성은 약 17.32%입니다.", "최대 손실이나 손실 확률을 알려 주는 값은 아닙니다. 크게 오른 달도 변동성을 키웁니다."], "최대 낙폭": ["이전 최고점에서 이후 최저점까지 가장 크게 떨어진 비율입니다. 이 앱은 월말마다 계산합니다.", "잔액이 1억 원에서 3천만 원이 되면 −70%입니다. 다시 1억 원이 되려면 3천만 원에서 약 233% 올라야 합니다.", "입출금을 포함하면 추가 납입으로 하락이 작아 보이거나 인출로 커 보일 수 있습니다. 월중 저점은 놓칠 수 있습니다."], "최대 낙폭 (입출금 제외)": ["납입과 인출의 영향을 빼고 투자 자체의 고점 대비 하락을 봅니다.", "1억 원이 8천만 원으로 하락한 뒤 2천만 원을 넣으면 월말 잔액은 1억 원이어도 투자 성과는 −20%입니다.", "원금보다 높아도 낙폭은 클 수 있습니다. 1억 원이 3억 원이 됐다가 1억 5천만 원으로 떨어지면 낙폭은 −50%입니다."], "연평균 수익률 (명목)": ["각 해의 수익률을 더해 연수로 나눈 산술평균입니다.", "첫해 +50%, 다음 해 −50%이면 평균은 0%입니다. 하지만 100만 원은 150만 원을 거쳐 75만 원이 됩니다.", "실제로 돈이 늘어난 속도를 보려면 연복리 수익률도 확인하세요."], "연복리 수익률": ["처음부터 끝까지 매년 일정하게 얼마씩 변했으면 같은 결과가 되는지 보여 줍니다.", "입출금 없이 100만 원이 2년 만에 75만 원이 됐다면 √0.75 − 1로 계산해 연 −13.40%입니다.", "중간에 얼마나 크게 흔들렸는지는 알 수 없으므로 최대 낙폭과 함께 보세요."], "시간가중수익률 (명목)": ["입출금을 제외하고 투자 자체의 성장률을 측정합니다.", "월별 수익률에 각각 1을 더해 모두 곱한 뒤 연복리로 환산합니다. 월말에 돈을 더 넣어도 그 자체는 수익으로 잡히지 않습니다.", "내가 언제 얼마를 투자했는지에 따른 개인의 실제 수익률과 다를 수 있습니다."], "시간가중수익률 (실질)": ["입출금과 물가 변동을 모두 제외한 구매력의 연간 성장률입니다.", "명목수익률이 10%, 물가상승률이 5%라면 1.10 ÷ 1.05 − 1로 계산해 약 4.76%입니다.", "물가가 더 빨리 오르면 명목수익률이 양수여도 실질수익률은 음수가 됩니다."], "최종 잔액 (명목)": ["모의 투자 마지막 날의 달러 잔액입니다.", "초기 투자금과 납입금, 인출금, 투자 손익이 모두 반영됩니다.", "납입한 돈도 포함되므로 잔액 전체를 수익으로 보면 안 됩니다."], "최종 잔액 (실질)": ["마지막 잔액을 투자 시작 시점의 구매력으로 환산한 값입니다.", "최종 잔액이 12만 달러이고 누적 물가가 20% 올랐다면 시작 시점의 10만 달러와 같은 구매력입니다.", "미국 소비자물가지수를 사용합니다. 원화 환율과 한국 물가는 반영하지 않습니다."], "안전 인출률": ["해마다 물가에 맞춰 인출액을 조정하며 정해진 기간까지 자금을 쓸 때, 첫 인출액을 정하는 기준입니다.", "원금 1억 원에 4%라면 시작 시점 구매력으로 연 400만 원입니다. 첫해 물가가 3% 올랐다면 이 앱의 첫 연말 인출액은 412만 원입니다.", "경로별로 만기에 잔액이 0이 되는 한도를 계산합니다. 50백분위는 절반가량의 경로에서 한도가 그보다 낮다는 뜻입니다. 안전을 보장하지 않습니다."], "영구 인출률": ["매년 말 그때의 잔액에서 일정 비율을 꺼내고도 모의기간 말에 원금의 구매력을 유지할 수 있는 비율입니다.", "4%라면 인출 직전 잔액이 1억 원일 때 400만 원, 8천만 원일 때 320만 원을 꺼냅니다.", "모의기간 이후까지 보장하지 않습니다. 음수라면 해당 경로에서는 원금의 구매력을 유지하려면 오히려 추가 납입이 필요합니다."], "백분위와 중앙값": ["결과를 작은 값부터 줄 세웠을 때의 위치입니다. 50백분위는 중앙값입니다.", "10,000개 경로에서 5백분위 잔액이 2만 달러라면 약 500개 경로의 잔액이 그 이하였습니다.", "지표별로 따로 정렬합니다. 같은 열의 수익률과 낙폭이 한 경로에서 동시에 발생했다고 볼 수 없습니다. 낙폭은 −80%가 −30%보다 나쁩니다."], "부트스트랩과 복원추출": ["과거 수익률을 무작위로 뽑아 가상의 투자 경로를 만듭니다. 뽑은 자료를 다시 뽑을 수 있어 복원추출이라고 합니다.", "원본의 기본값인 ‘한 해씩’은 모든 종목과 물가의 같은 해 12개월을 묶어서 뽑습니다. 예를 들어 2022년 → 2019년 → 2022년처럼 같은 해가 반복될 수 있습니다. ‘한 달씩’은 매달 따로 뽑고, ‘여러 해씩’은 연속된 해를 묶어 상승장과 하락장의 흐름을 더 오래 유지합니다.", "과거에 없었던 시장 상황을 충분히 반영하지 못합니다. 5만 회는 가상의 경로 수이며 과거 자료가 5만 년이라는 뜻은 아닙니다."], "리밸런싱": ["가격 움직임으로 달라진 투자 비중을 정해진 주기마다 목표 비중으로 되돌립니다.", "목표가 60 대 40인데 분기 말에 70 대 30이 되었다면 전체 잔액의 10%를 첫 자산에서 두 번째로 옮깁니다.", "매매 비용과 세금은 이 앱에서 제외합니다."], "손실 확률": ["초기 잔액을 기준으로 일정 비율 이상 하락한 경로의 비율입니다.", "기간 중 손실은 월말에 한 번이라도 기준을 넘었는지, 만기 손실은 마지막 잔액이 기준을 넘게 하락했는지 봅니다.", "고점 기준인 최대 낙폭과 다릅니다. 입출금 포함 수치는 인출 자체로도 손실처럼 보일 수 있습니다."], "로그 눈금": ["금액의 비율이 같은 변화를 같은 높이로 그립니다.", "1만 달러에서 2만 달러까지와 2만 달러에서 4만 달러까지는 모두 두 배입니다.", "양수 잔액 범위에 맞춰 축을 조정합니다. 잔액이 0이면 별도의 하단 눈금에 표시합니다. 그래프 표시만 바뀝니다."]}
 function term(c){
  return Object.hasOwn(glossary,c)?'<button type="button" class="term" aria-haspopup="dialog">'+c+'</button>':c
 }
 $('terms').innerHTML=Object.keys(glossary).map(term).join('')
 document.addEventListener('click',e=>{
  if(!e.target.matches('.term'))return
- const k=e.target.textContent
+ const k=e.target.id==='bootHelp'?'부트스트랩과 복원추출':e.target.textContent
  $('heading').textContent=k
  $('definition').innerHTML=glossary[k].map((t,i)=>'<b>'+['뜻','계산과 예시','해석할 때 주의할 점'][i]+'</b><p>'+t+'</p>').join('')
  $('help').showModal()
@@ -415,7 +427,8 @@ $('config').onsubmit=async e=>{
  function plot(){
  const real=+$('real').checked,log=$('log').checked
  const lines=ps.map(p=>series.map(a=>percentile(a[real],p)))
- const values=lines.flat(),positive=values.filter(v=>v>0),hasZero=positive.length<values.length
+ const capital=res.principal[real]
+ const values=lines.flat().concat(capital),positive=values.filter(v=>v>0),hasZero=positive.length<values.length
  const useLog=log&&positive.length>0
  const f=v=>useLog?Math.log10(v):v
  const maxValue=values.reduce((a,b)=>Math.max(a,b),0)
@@ -467,7 +480,8 @@ $('config').onsubmit=async e=>{
   svg+='<text x="'+x(j)+'" text-anchor="middle" y="'+(base+26)+'">'+(j?j+'년':'시작')+'</text>'
  }
  lines.forEach((line,i)=>svg+='<polyline fill="none" stroke="var(--c'+(i%6)+')" stroke-linejoin="round" stroke-width="2.5" points="'+line.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>')
- $('chart').innerHTML=svg+'</svg><div class="legend">'+lines.map((l,i)=>'<span><b style="--series:var(--c'+(i%6)+')">'+ps[i]+'백분위</b>'+usd(l[years])+'</span>').join('')+'</div>'
+ svg+='<polyline id="principal" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="7 5" points="'+capital.map((v,j)=>x(j)+','+y(v)).join(' ')+'"><title>누적 투자금</title></polyline>'
+ $('chart').innerHTML=svg+'</svg><div class="legend">'+lines.map((l,i)=>'<span><b style="--series:var(--c'+(i%6)+')">'+ps[i]+'백분위</b>'+usd(l[years])+'</span>').join('')+'<span class="capital"><b>누적 투자금</b>'+usd(capital[years])+'</span></div><p>점선은 초기 투자금과 추가 납입액의 합계입니다. 인출액과 투자 손익은 제외합니다. '+(real?'각 납입액을 투자 시작 시점의 구매력으로 환산합니다.':'납입 당시 금액을 그대로 더합니다.')+' 경로마다 금액이 다르면 연도별 중앙값을 표시합니다.</p>'
 
  }
  window.onresize=plot

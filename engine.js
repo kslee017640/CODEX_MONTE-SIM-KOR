@@ -14,6 +14,9 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  const cached=rebalance&&mode!=='month'?new Float64Array(rows.length):null
  const withdrawals=['withdraw','percent'].includes(flow)
  const spending=withdrawals?Array.from({length:years},()=>[new Float64Array(count),new Float64Array(count)]):[]
+ // Only one of the two contribution series varies with each simulated CPI path.
+ const depositing=flow==='deposit'&&amount>0
+ const variablePaid=depositing?Array.from({length:years},()=>new Float64Array(count)):[]
  const depleted=[]
  const factors=new Float64Array(12*years),inflations=new Float64Array(12*years)
  function stressPath(){
@@ -53,7 +56,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
   let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0
   const assets=weights.slice(),order=historical?null:stressPath()
-  let exhausted=false
+  let invested=initial,exhausted=false
   if(!historical)series[0][0][id]=series[0][1][id]=initial
   for(let y=0;y<(historical?blocks:years);y++){
    const start=growth
@@ -75,7 +78,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     balance*=factor
     if(!historical&&m%frequency===0){
      const cash=amount*(adjust?price:1)
-     if(flow==='deposit')balance+=cash
+     if(flow==='deposit'){balance+=cash;invested+=adjust?cash:cash/price}
      if(withdrawals&&balance>0){
       const desired=flow==='withdraw'?cash:balance*rate
       const actual=Math.min(desired,balance)
@@ -98,6 +101,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
      spending[y][0][id]=paid
      spending[y][1][id]=realPaid
     }
+    if(depositing)variablePaid[y][id]=invested
     const s=series[y+1]
     s[0][id]=balance;s[1][id]=balance/price
     s[2][id]=growth**(1/(y+1))-1;s[3][id]=(growth/price)**(1/(y+1))-1
@@ -119,7 +123,13 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  depleted.sort((a,b)=>a-b)
  const mid=Math.floor(depleted.length/2)
  const depletionMonth=depleted.length?(depleted[mid]+depleted[Math.floor((depleted.length-1)/2)])/2:null
- return {history,series,metrics,spending,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
+ const fixed=Array.from({length:years+1},(_,i)=>initial+(depositing?amount*i*(12/frequency):0))
+ const varying=depositing?[initial,...variablePaid.map(a=>{
+  a.sort()
+  return (a[Math.floor((count-1)/2)]+a[Math.floor(count/2)])/2
+ })]:fixed
+ const principal=adjust?[varying,fixed]:[fixed,varying]
+ return {history,series,metrics,spending,principal,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
 }
 if(typeof module!=='undefined')module.exports=simulate
 
