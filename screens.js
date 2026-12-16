@@ -1,4 +1,4 @@
-const sim=require('./engine'),rows=require('./months.json'),weights=[.45,.25,.1,.05,.05,.05,.025,.025]
+const sim=require('./engine'),rows=require('./months.json').slice(0,168),weights=[.45,.25,.1,.05,.05,.05,.025,.025]
 const out=[]
 function add(name,ref,fn){out.push({name,ref,fn,values:[]})}
 const labels=['명목 수익률','실질 수익률','명목 잔액 $','실질 잔액 $','최대 낙폭','입출금 제외 낙폭','연평균','변동성','샤프','소르티노','안전 인출률','영구 인출률']

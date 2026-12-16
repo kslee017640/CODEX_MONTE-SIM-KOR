@@ -1,0 +1,96 @@
+"""Append complete months only. Existing historical reference data stays fixed."""
+import time
+import base64, calendar, datetime as dt, itertools, json, math, re, struct, subprocess
+from pathlib import Path
+
+BASE = 'TQQQ SOXL BTC TSLA AAPL SCHD QQQ SOXX'.split()
+EXTRA = 'QLD USD BULZ FNGU BITU BITX'.split()
+CPI = 'https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/'
+CM = 'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD&frequency=1d&start_time=2025-12-31&page_size=10000'
+
+def fetch(url):
+    return subprocess.check_output(['curl','-fsSL','--retry','3','--max-time','65',url]).decode()
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def month(i):
+    return f'{2012+i//12}-{i%12+1:02}'
+
+def equity(ticker):
+    html = fetch('https://totalrealreturns.com/n/'+ticker)
+    require('<title>'+ticker+' ' in html, ticker+' wrong symbol')
+    dates = json.loads(re.search(r'sharedDatesColumnInput = (\[.*?\])', html)[1])
+    raw = base64.b64decode(re.search(r'decodeFloat32Column\("([^"]+)',html)[1],validate=True)
+    require(len(raw)==4*len(dates),ticker+' missing values')
+    result = {}
+    for n,(price,) in zip(itertools.accumulate(dates),struct.iter_unpack('<f',raw)):
+        date = dt.date(1970,1,1)+dt.timedelta(days=n)
+        if date.year < 2025:
+            continue
+        require(math.isfinite(price) and price>0, ticker+' bad price')
+        result[date]=price
+    return result
+
+def refresh():
+    rows=json.loads(Path('months.json').read_text())
+    extra=json.loads(Path('extra.json').read_text())
+    start=len(rows)
+    require(list(extra)==EXTRA and all(len(v)==start for v in extra.values()),'column mismatch')
+    today=dt.datetime.now(dt.timezone.utc).date()
+    end=(today.year-2012)*12+today.month-1
+    cpi={}
+    for year,body in re.findall(r'<strong>(20\d\d)</strong>(.*?)</tr>',fetch(CPI),re.S):
+        for j,cell in enumerate(re.findall(r'<td[^>]*>(.*?)</td>',body,re.S)[:12]):
+            if re.fullmatch(r'\d+\.\d+',cell.strip()):
+                cpi[f'{year}-{j+1:02}']=float(cell)
+    end=min(end,max(i for i in range(167,end) if month(i) in cpi)+1)
+    require(end>=start,'CPI feed older than stored data')
+    if end==start:
+        print('No new published month after',month(start-1))
+        return
+    btc={r['time'][:10]:float(r['PriceUSD']) for r in json.loads(fetch(CM))['data'] if r.get('PriceUSD')}
+    prices={'CPI':cpi,'BTC':{}}
+    for i in range(start-1,end):
+        k=month(i)
+        day=calendar.monthrange(2012+i//12,i%12+1)[1]
+        prices['BTC'][k]=btc[f'{k}-{day}']
+    sessions=None
+    for ticker in BASE+EXTRA:
+        if ticker=='BTC':
+            continue
+        daily=equity(ticker)
+        time.sleep(5)
+        dates=sorted(d for d in daily if month(start-1)<=str(d)[:7]<month(end))
+        if sessions is None:
+            sessions=dates
+        require(dates==sessions,ticker+' missing trading days')
+        monthly={}
+        for day in dates:
+            key=str(day)[:7]
+            if key in monthly:
+                require(.35<daily[day]/monthly[key]<2.7,ticker+' check split or extreme daily return '+str(day))
+            elif monthly and key>=month(start):
+                require(.35<daily[day]/monthly[max(monthly)]<2.7,ticker+' check split '+str(day))
+            monthly[key]=daily[day]
+        prices[ticker]=monthly
+    for i in range(start,end):
+        k=month(i)
+        days=[d.day for d in sessions if str(d)[:7]==k]
+        require(len(days)>=17 and min(days)<=5 and max(days)>=calendar.monthrange(2012+i//12,i%12+1)[1]-3,k+' incomplete month')
+        factors={}
+        for t,p in prices.items():
+            v=p[k]/p[month(i-1)]
+            lo,hi=(.95,1.05) if t=='CPI' else (.1,5)
+            require(lo<v<hi,t+' unusual monthly factor '+str(v))
+            factors[t]=round(v,10)
+        rows.append([factors[t] for t in BASE+['CPI']])
+        for t in EXTRA:
+            extra[t].append(factors[t])
+        print(k,'validated',len(days),'trading days')
+    for name,value in [('months',rows),('extra',extra)]:
+        Path(name+'.json').write_text(json.dumps(value,allow_nan=False))
+
+if __name__=='__main__':
+    refresh()

@@ -13,7 +13,8 @@ assert.ok(Math.abs(sim(b,{...opts,amount:10}).metrics[2][0]-440)<1e-8)
 assert.equal(sim([...a,...b],{...opts,random:()=>.99}).metrics[2][0],200)
 assert.throws(()=>sim(a,{...opts,weights:[.4,.4]}))
 let seed=9
-const r=sim(rows,{weights:[.45,.25,.1,.05,.05,.05,.025,.025],random:()=> (seed=seed*16807%2147483647)/2147483647})
+const referenceRows=rows.slice(0,168)
+const r=sim(referenceRows,{weights:[.45,.25,.1,.05,.05,.05,.025,.025],random:()=> (seed=seed*16807%2147483647)/2147483647})
 assert.ok(Math.abs(r.history.cagr-.5744)<.001)
 assert.ok(Math.abs(r.metrics[0][5000]-.5882)<.02)
 console.log(r.metrics.map(a=>a[5000]))
@@ -53,7 +54,7 @@ assert.equal(sim.probability([0, .3-.2],.1),.5)
 assert.throws(()=>sim(flat,{...opts,worst:2}))
 assert.throws(()=>sim(flat,{...opts,frequency:0}))
 assert.ok(Math.abs(sim.expectedAnnual(.01)-.12682503)<1e-7)
-const btcMean=rows.reduce((s,r)=>s+r[2]-1,0)/rows.length
+const btcMean=referenceRows.reduce((s,r)=>s+r[2]-1,0)/referenceRows.length
 assert.equal((sim.expectedAnnual(btcMean)*100).toFixed(2),'222.77')
 const draw={...opts,years:3,frequency:12,rate:.1}
 const regular=sim(flat,{...draw,flow:'percent'})
@@ -82,3 +83,10 @@ const linked=require('./extra.json').FNGU
 assert.equal(linked.findIndex(Number.isFinite),73)
 assert.ok(Math.abs(linked.slice(73,158).reduce((a,b)=>a*b,1)-523.5/58.2)<1e-7)
 assert.equal(linked[158],0.6836720306)
+
+for(const mode of ['month','year','block']){
+ const sample=mode==='month'?rows:rows.slice(0,Math.floor(rows.length/12)*12)
+ const result=sim(sample,{mode,weights:[.45,.25,.1,.05,.05,.05,.025,.025],count:100})
+ assert.equal(result.history.monthly.length,sample.length)
+ assert.ok(result.metrics[2].every(Number.isFinite))
+}
