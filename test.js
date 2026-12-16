@@ -90,3 +90,16 @@ for(const mode of ['month','year','block']){
  assert.equal(result.history.monthly.length,sample.length)
  assert.ok(result.metrics[2].every(Number.isFinite))
 }
+
+// The first and last windows each retain paired monthly CPI and asset factors.
+const windows=Array.from({length:13},()=>[1,1,1])
+windows[0]=[3,3,1]
+windows[12]=[2,2,4]
+for(const rebalance of [0,3,12]){
+ const pick=random=>sim(windows,{...opts,mode:'rolling',random,rebalance})
+ assert.equal(pick(()=>0).metrics[2][0],300)
+ const last=pick(()=>.999999)
+ assert.equal(last.metrics[2][0],200)
+ assert.equal(last.metrics[3][0],50)
+}
+assert.throws(()=>sim(windows.slice(0,11),{...opts,mode:'rolling'}))
