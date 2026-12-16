@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 연구소<small>v1.7 · <time datetime="2026-12-16" title="업데이트 날짜 (한국 시간)">2026.12.16</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 연구소<small>v1.8 · <time datetime="2026-12-16" title="업데이트 날짜 (한국 시간)">2026.12.16</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><h1>몬테카를로 시뮬레이션<span class="english-title" lang="en">Monte Carlo Simulation</span></h1>
 <style>
 .term{color:#075e61;background:#e5f4f2;margin:3px;padding:7px 10px}
@@ -66,9 +66,24 @@ header :focus-visible{outline-color:#8ff9e4!important}
 .english-title{display:block;margin-top:3px;font:500 14px/1.4 Arial,sans-serif;color:#204aba;word-break:normal;overflow-wrap:anywhere}
 .dark .english-title{color:#99c4ff}
 #results .row>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-html body button.question,#bootHelp{border:1px solid currentColor;border-radius:50%;padding:0;margin:2px 4px;vertical-align:middle;font:bold 15px/1 Arial;width:29px;height:29px;text-decoration:none;color:var(--accent)}
-html body button.question:hover{box-shadow:0 0 0 2px var(--accent)}
-#bootHelp{border-radius:50%;padding:0;width:29px;height:29px;margin:0 0 4px 4px;font-weight:bold;border:1px solid currentColor}
+html body button:is(.question,#bootHelp){
+ display:inline-grid;place-items:center;vertical-align:middle;position:relative;isolation:isolate;
+ width:30px;height:30px;flex:none;margin:0;padding:0;border:0;border-radius:50%;
+ background:transparent;box-shadow:none;color:#266066;font:600 12px/1 Arial,sans-serif;text-decoration:none;
+}
+html body button:is(.question,#bootHelp)::before{
+ content:"";position:absolute;inset:6px;z-index:-1;border-radius:50%;
+ background:linear-gradient(#f8fcfd,#e1eef1);
+ box-shadow:inset 0 0 0 1px #235a691f,inset 0 2px 1px #ffffffb3,0 1px 3px #15394b24;
+}
+html.dark body button:is(.question,#bootHelp){color:#b4f1e6}
+html.dark body button:is(.question,#bootHelp)::before{
+ background:linear-gradient(#304b62,#1e354b);
+ box-shadow:inset 0 0 0 1px #a4dbef26,inset 0 2px 1px #ffffff0d,0 2px 4px #0004;
+}
+html body button:is(.question,#bootHelp):is(:hover,:focus-visible)::before{outline:1px solid currentColor}
+html body button:is(.question,#bootHelp):active::before{filter:brightness(.92)}
+
 #chart .legend .krw,.krw{display:block;font-size:.91em;color:var(--accent);font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}
 td .krw{white-space:nowrap}
 #fxBox{margin:12px 0;color:var(--muted);font-size:14px}
