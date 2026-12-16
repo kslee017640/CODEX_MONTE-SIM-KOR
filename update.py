@@ -47,9 +47,7 @@ def refresh():
                 cpi[f'{year}-{j+1:02}']=float(cell)
     end=min(end,max(i for i in range(167,end) if month(i) in cpi)+1)
     require(end>=start,'CPI feed older than stored data')
-    if end==start:
-        print('No new published month after',month(start-1))
-        return
+    quotes={}
     btc={r['time'][:10]:float(r['PriceUSD']) for r in json.loads(fetch(CM))['data'] if r.get('PriceUSD')}
     prices={'CPI':cpi,'BTC':{}}
     for i in range(start-1,end):
@@ -61,6 +59,7 @@ def refresh():
         if ticker=='BTC':
             continue
         daily=equity(ticker)
+        quotes[ticker]=daily
         time.sleep(5)
         dates=sorted(d for d in daily if month(start-1)<=str(d)[:7]<month(end))
         if sessions is None:
@@ -89,6 +88,30 @@ def refresh():
         for t in EXTRA:
             extra[t].append(factors[t])
         print(k,'validated',len(days),'trading days')
+    # Only finished sessions. PriceUSD is a UTC daily observation.
+    days=set.intersection(*(set(series) for series in quotes.values()))
+    close=max(d for d in days if d<today and str(d) in btc)
+    first=close.replace(day=1)
+    prior=first-dt.timedelta(days=1)
+    base=max(d for d in days if d<first)
+    require((prior-base).days<=4 and (today-close).days<=7,'stale daily feed')
+    dest=Path('daily.json')
+    if dest.exists():
+        require(str(close)>=json.loads(dest.read_text())['date'],'daily feed moved backwards')
+    factors={'BTC':btc[str(close)]/btc[str(prior)]}
+    for ticker,series in quotes.items():
+        require(max(d for d in series if d<first)==base,ticker+' inconsistent month end')
+        last=series[base]
+        for d in sorted(d for d in series if first<=d<=close):
+            require(.35<series[d]/last<2.7,ticker+' unusual change '+str(d))
+            last=series[d]
+        factors[ticker]=series[close]/series[base]
+    require(all(.1<x<5 for x in factors.values()),'unusual month to date return')
+    snapshot=dict(date=str(close),base=str(prior),session=str(base),
+                  cpiMonth=month(end-1),cpi=cpi[month(end-1)],
+                  factors=[round(factors[t],10) for t in BASE+EXTRA])
+    print(snapshot)
+    dest.write_text(json.dumps(snapshot,allow_nan=False))
     for name,value in [('months',rows),('extra',extra)]:
         Path(name+'.json').write_text(json.dumps(value,allow_nan=False))
 

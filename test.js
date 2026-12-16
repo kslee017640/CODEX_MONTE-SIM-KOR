@@ -103,3 +103,11 @@ for(const rebalance of [0,3,12]){
  assert.equal(last.metrics[3][0],50)
 }
 assert.throws(()=>sim(windows.slice(0,11),{...opts,mode:'rolling'}))
+
+const quote=require('./daily.json')
+assert.equal(quote.factors.length,14)
+assert.ok(quote.factors.every(x=>Number.isFinite(x)&&x>.1&&x<5))
+assert.ok(quote.session<=quote.base&&quote.base<quote.date)
+assert.equal(new Date(quote.base+'T00:00Z').getTime()+86400000,Date.parse(quote.date.slice(0,7)+'-01T00:00Z'))
+assert.equal(quote.cpiMonth,new Date(Date.UTC(2012,rows.length-1,1)).toISOString().slice(0,7))
+assert.ok(quote.cpi>0)

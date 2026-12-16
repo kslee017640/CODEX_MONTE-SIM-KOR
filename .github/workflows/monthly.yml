@@ -1,7 +1,7 @@
-name: Monthly market data
+name: Daily close and monthly market data
 on:
   schedule:
-    - cron: '37 3 17,24 * *'
+    - cron: '37 2 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,11 +24,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add months.json extra.json index.html
+          git add daily.json months.json extra.json index.html
           if ! git diff --cached --quiet; then
             git config user.name github-actions[bot]
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Refresh monthly returns and CPI'
+            git commit -m 'Refresh closing prices, monthly returns and CPI'
             git push origin HEAD:main
           fi
           if ! curl -fsSL "https://kslee017640.github.io/CODEX_MONTE-SIM-KOR/index.html?v=$GITHUB_RUN_ID" | cmp -s index.html -; then
