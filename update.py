@@ -117,3 +117,11 @@ def refresh():
 
 if __name__=='__main__':
     refresh()
+    try:
+        x=json.loads(fetch('https://open.er-api.com/v6/latest/USD'))
+        quote={'rate':float(x['rates']['KRW']),'time':int(x['time_last_update_unix'])}
+        require(x['base_code']=='USD' and 100<quote['rate']<10000 and
+                json.loads(Path('fx.json').read_text())['time']<=quote['time']<=time.time()+300,'invalid rate')
+        Path('fx.json').write_text(json.dumps(quote))
+    except (KeyError,ValueError,TypeError,subprocess.SubprocessError) as err:
+        print('::warning::Keeping saved USD/KRW rate',err)
