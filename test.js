@@ -111,3 +111,16 @@ assert.ok(quote.session<=quote.base&&quote.base<quote.date)
 assert.equal(new Date(quote.base+'T00:00Z').getTime()+86400000,Date.parse(quote.date.slice(0,7)+'-01T00:00Z'))
 assert.equal(quote.cpiMonth,new Date(Date.UTC(2012,rows.length-1,1)).toISOString().slice(0,7))
 assert.ok(quote.cpi>0)
+
+const archive=require('./stress.json')
+assert.equal(archive.length,120)
+assert.ok(archive.every(r=>r.length===15&&r.every(v=>v>0&&Number.isFinite(v))))
+const shock=flat.map((r,i)=>i===0?[.25,.75,1.25]:r)
+for(const mode of ['year','month','block','rolling']){
+ const forced=sim(flat,{...opts,mode,crisis:shock,years:2})
+ assert.equal(forced.metrics[2][0],50)
+ assert.equal(forced.metrics[3][0],40)
+ assert.equal(forced.history.cagr,0)
+ assert.ok(Math.abs(sim(flat,{...opts,mode,drag:.2}).metrics[2][0]-80)<1e-8)
+}
+assert.throws(()=>sim(flat,{...opts,crisis:shock,worst:1}))

@@ -18,7 +18,7 @@ def require(ok, message):
 def month(i):
     return f'{2012+i//12}-{i%12+1:02}'
 
-def equity(ticker):
+def equity(ticker, first_year=2025):
     html = fetch('https://totalrealreturns.com/n/'+ticker)
     require('<title>'+ticker+' ' in html, ticker+' wrong symbol')
     dates = json.loads(re.search(r'sharedDatesColumnInput = (\[.*?\])', html)[1])
@@ -27,7 +27,7 @@ def equity(ticker):
     result = {}
     for n,(price,) in zip(itertools.accumulate(dates),struct.iter_unpack('<f',raw)):
         date = dt.date(1970,1,1)+dt.timedelta(days=n)
-        if date.year < 2025:
+        if date.year < first_year:
             continue
         require(math.isfinite(price) and price>0, ticker+' bad price')
         result[date]=price
