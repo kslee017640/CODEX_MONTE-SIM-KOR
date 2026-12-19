@@ -165,7 +165,7 @@ $('btPreset').onclick=e=>{
  taps.push(now)
  if(taps.length<3)return
  taps=[]
- $('btCapital').value=3500
+ $('btCapital').value=35000
  $('btCash').value=400
  $('btAdjust').value=0
  $('btReb').value=3

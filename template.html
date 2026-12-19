@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v2.5 · <time datetime="2026-12-19" title="업데이트 날짜 (한국 시간)">2026.12.19</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v2.6 · <time datetime="2026-12-19" title="업데이트 날짜 (한국 시간)">2026.12.19</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><div class=hero><svg viewBox="0 0 540 180" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="fan"><stop stop-color="#5edcce" stop-opacity="0"/><stop offset="1" stop-color="#5edcce" stop-opacity=".23"/></linearGradient><pattern id="marks" width="27" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#cef9f8" opacity=".23"/></pattern></defs>
 <rect width="540" height="180" fill="url(#marks)"/>
@@ -503,7 +503,7 @@ function applyMontePreset(event){
  initialTaps.push(now)
  if(initialTaps.length<3)return
  initialTaps=[]
- const preset={initial:70000,amount:400,flow:'deposit',latest:0,count:50000,adjust:1,freq:1,years:15}
+ const preset={initial:35000,amount:400,flow:'deposit',latest:0,count:50000,adjust:1,freq:1,years:15}
  for(const [id,value] of Object.entries(preset))$(id).value=value
  $('initial').dispatchEvent(new Event('input',{bubbles:true}))
 }
