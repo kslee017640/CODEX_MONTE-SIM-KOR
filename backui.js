@@ -1,7 +1,14 @@
 ;(()=>{
-const data=__BTDATA__
+let data=__BTDATA__
 data.CPI.push(...rows.map(r=>r[8]))
 names.forEach((n,i)=>{if(!data[n])data[n]=Array(324).fill(null).concat(i<8?rows.map(r=>r[i]):extra[n])})
+const [early,synthetic]=__HISTORY__
+for(const [t,[offset,values]] of Object.entries(early))data[t].splice(offset,values.length,...values)
+const actual=data, extended={...actual}
+for(const [t,[offset,values]] of Object.entries(synthetic)){
+ extended[t]=actual[t].slice()
+ extended[t].splice(offset,values.length,...values)
+}
 const tickers=Object.keys(data).filter(n=>n!=='CPI')
 const date=t=>Math.floor(t/12)+1985+'-'+String(t%12+1).padStart(2,'0')
 const idx=s=>(Number(s.slice(0,4))-1985)*12+Number(s.slice(5))-1
@@ -41,8 +48,18 @@ function read(){
  const months=Number(period)*12
  const from=months?Math.max(0,latest-months+1):period==='link'?384:period==='all'?0:idx($('btStart').value)
  const end=months?latest:period==='link'?502:period==='all'?latest:idx($('btEnd').value)
- const start=Math.max(from,...symbols.map(s=>data[s].findIndex(x=>x>0)))
- return {portfolios,symbols,start,end,from}
+ data=num('btEstimate')?extended:actual
+ const first=t=>data[t].findIndex(x=>x>0)
+ const real=t=>actual[t].findIndex(x=>x>0)
+ const common=Math.max(...symbols.map(first))
+ const start=Math.max(from,common)
+ const limiting=symbols.filter(t=>first(t)===common).join(', ')
+ const simulated=symbols.filter(t=>start<real(t)&&start<=end)
+ const until=Math.min(end+1,Math.max(start,...simulated.map(real)))
+ const note=simulated.length?'추정 포함 · '+simulated.map(t=>t+' '+date(start)+' ~ '+date(Math.min(end,real(t)-1))).join(' / '):'실제 자료만 사용'
+ const span=start<=end?date(start)+' ~ '+date(end)+' · '+(end-start+1)+'개월':'공통 기간이 없습니다'
+ const reason='공통 시작 '+date(common)+' · '+limiting
+ return {portfolios,symbols,start,end,from,common,span,reason,note,until,first,real}
 }
 function sync(){
  $('btOut').hidden=true
@@ -54,9 +71,15 @@ function sync(){
   row.cells[j].firstChild.disabled=j>n
  }
  for(const key of ['btStart','btEnd'])$(key).parentElement.hidden=$(key).disabled=$('btPeriod').value!=='custom'
- const {start,end,from,portfolios}=read()
+ const {start,end,from,portfolios,common,span,reason,note,symbols,first,real}=read()
+ for(const o of $('btPeriod').options){
+  const n=Number(o.value)
+  if(n)o.textContent='최근 '+n+'년'+(latest+1-12*n<common?' · 제한 '+date(common)+'부터':'')
+ }
+ $('btSources').textContent=symbols.map(t=>t+' '+date(real(t))+(first(t)<real(t)?' (추정 '+date(first(t))+'부터)':'')).join(' · ')
+ $('btCoverage').textContent=(start>from&&$('btPeriod').value!=='all'?'기간 단축 · ':'')+reason+' / '+note
  $('btSum').textContent=portfolios.map((p,i)=>'배분 '+(i+1)+' 합계 '+(Object.values(p).reduce((a,b)=>a+b,0)*100).toFixed(2)+'%').join(' · ')
- $('btHint').textContent=start<=end?'적용 기간 '+date(start)+' ~ '+date(end)+' · '+(end-start+1)+'개월'+(start>from?' · 선택 자산의 공통 시작 월로 조정했습니다.':''):'공통 기간이 없습니다. 분석 기간을 확인해 주세요.'
+ $('btHint').textContent='적용 기간 '+span+' · '+reason+' / '+note
 }
 function load(w){
  $('btBody').replaceChildren()
@@ -84,9 +107,10 @@ function corr(a,b){
  const norm=Math.sqrt(sum(a.map(v=>(v-x)**2))*sum(b.map(v=>(v-y)**2)))
  return norm? (sum(a.map((v,i)=>(v-x)*(b[i]-y)))/norm).toFixed(2):'—'
 }
-function draw(results,labels,initial,start,end){
+function draw(results,labels,initial,start,end,until,note){
  const root=$('btGraph')
  root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> 물가 반영</label><label><input id=btLog type=checkbox checked> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div>'
+ if(until>start)$('btLines').insertAdjacentHTML('beforebegin','<p class="btNote">음영 구간은 상장 전 '+note+'</p>')
  function plot(){
   const dd=$('btDD').checked,real=$('btReal').checked,log=!dd&&$('btLog').checked
   $('btReal').disabled=$('btLog').disabled=dd
@@ -96,6 +120,7 @@ function draw(results,labels,initial,start,end){
   const W=Math.max(180,$('btLines').clientWidth),L=W<500?69:97,N=end-start+1
   const x=i=>L+(W-L-12)*i/N,y=v=>269-246*(f(v)-lo)/(hi-lo||1)
   let svg='<svg role="img" aria-label="월별 성과 비교">'
+  if(until>start)svg+='<rect x="'+L+'" y="23" width="'+(x(until-start)-L)+'" height="246" fill="var(--sea)" opacity=".16"/>'
   for(let j=0;j<=(hi===lo?0:5);j++){
    const z=lo+(hi-lo)*j/5,v=log?Math.exp(z):z,Y=y(v)
    svg+='<path stroke="var(--grid)" d="M'+L+' '+Y+'H'+(W-12)+'"/><text text-anchor="end" x="'+(L-7)+'" y="'+(Y+4)+'">'+(dd?(v*100).toFixed(1)+'%':'$'+v.toLocaleString('ko-KR',{notation:'compact',maximumSignificantDigits:3}))+'</text>'
@@ -110,7 +135,7 @@ function draw(results,labels,initial,start,end){
   function show(){
    const i=num('btCursor')
    $('btMark').setAttribute('d','M'+x(i+1)+' 16V270')
-   $('btValue').innerHTML='<b>'+date(start+i)+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong></div>').join('')+'</div>'
+   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong></div>').join('')+'</div>'
   }
   $('btCursor').oninput=show
   show()
@@ -121,7 +146,7 @@ function draw(results,labels,initial,start,end){
 }
 function run(scroll){
  sync()
- const {portfolios,start,end,symbols}=read()
+ const {portfolios,start,end,symbols,span,reason,note,until}=read()
  const initial=num('btCapital'),bench=$('btBench').value
  try{
   if(!(start<=end&&end<=latest))throw Error('분석 기간을 확인해 주세요.')
@@ -129,7 +154,7 @@ function run(scroll){
   const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,num('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100))
   const ref=results.at(-1)
   const summary=[['최종 잔액 (명목)',r=>usd(r.balance)],['최종 잔액 (실질)',r=>usd(r.real)],['연복리 수익률',r=>pct(r.cagr)],['연환산 변동성',r=>r.returns.length>1?pct(r.vol):'—'],['최대 낙폭 (입출금 제외)',r=>pct(r.mdd)],['샤프 지수',r=>r.sharpe?.toFixed(2)??'—'],['소르티노 지수',r=>r.sortino?.toFixed(2)??'—'],['벤치마크 상관계수',r=>corr(r.returns,ref.returns)]]
-  $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+date(start)+' ~ '+date(end)+' · '+(end-start+1)+'개월 · 세전 총수익</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
+  $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+span+' · 세전 총수익<br>'+reason+'<br>'+note+'</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
   const annual=results[0].years.map((y,i)=>[y.year+'년'+(y.months===12?'':' ('+y.months+'개월)'),...results.flatMap(r=>[pct(r.years[i].factor-1),usd(r.years[i].balance)])]).reverse()
   const monthly=results[0].history.map((h,i)=>[date(h.t),...results.flatMap(r=>[pct(r.history[i].r),usd(r.history[i].balance)]),...symbols.filter(t=>t!==bench).map(t=>pct(data[t][h.t]-1))]).reverse()
   const cols=['기간',...labels.flatMap(n=>[n+' 수익률',n+' 잔액'])]
@@ -150,7 +175,7 @@ function run(scroll){
    results.map((r,i)=>tab(labels[i]+' 주요 낙폭','Drawdowns',['하락 시작','저점','회복','낙폭'],r.drawdowns.slice(0,10).map(d=>[date(d.start),date(d.trough),d.recovered?date(d.recovered):'미회복',pct(d.dd)]))).join('')+
    tab('자산 간 상관관계','Asset Correlations',['종목',...symbols],ret.map((a,i)=>[symbols[i],...ret.map(b=>corr(a,b))]))
   $('btOut').hidden=false
-  draw(results,labels,initial,start,end)
+  draw(results,labels,initial,start,end,until,note)
   if(scroll)$('btOut').scrollIntoView()
  }catch(e){$('btError').textContent=e.message}
 }
