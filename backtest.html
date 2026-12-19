@@ -1,0 +1,51 @@
+<div id=bt hidden>
+<style>
+#bt h2{margin-bottom:14px}#bt .english-title{color:var(--sea)}
+#bt .inputs{align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+#bt input,#bt select{background:var(--surface);color:var(--ink);border:1px solid var(--rim);border-radius:10px;min-height:44px}
+#bt label{font-weight:600}#bt label span{margin-bottom:6px;font-size:12px}
+#bt th,#bt td{padding:8px}#bt td input{min-width:69px;text-align:right}
+#bt .row{flex-wrap:wrap}#bt .active{padding:13px 18px}
+#bt .btNote{background:var(--tint);color:var(--sea);padding:14px;border-radius:12px}
+#btError{color:var(--c0);font-weight:bold}
+#btGraph svg{display:block;width:100%;height:310px;overflow:visible}
+#btGraph text{fill:var(--muted);font:12px Arial}
+#btGraph .row{justify-content:flex-start;margin:10px 0}
+#btGraph input[type=checkbox]{display:inline;width:auto;min-height:0}
+#bt .btColor{width:14px;height:4px;display:inline-block;vertical-align:middle;margin-right:5px}
+#bt select{max-width:100%}
+#bt .btSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:16px 0}
+#bt .btSummary>div{padding:16px;border:1px solid var(--rim);border-radius:14px;background:var(--surface)}
+#bt .btSummary strong{color:var(--ink);font-size:21px;overflow-wrap:anywhere}
+#bt .scroll{max-height:520px}#bt thead{position:sticky;top:0;z-index:2}
+@media(max-width:620px){#tabs .switcher{display:grid;grid-template-columns:1fr 1fr}#bt td,#bt th{font-size:13px;padding:6px}}
+</style>
+<section><form id=btForm>
+<h2>백테스트 설정<span class="english-title" lang=en>Backtest Portfolio Asset Allocation</span></h2>
+<p>월별 총수익률을 실제 발생 순서대로 적용해 포트폴리오와 벤치마크를 비교합니다. 배당과 분배금은 재투자하며 세금과 거래비용은 제외합니다.</p>
+<div class=inputs>
+<label>분석 기간<span lang=en class="english-title">Time Period</span><select id=btPeriod><option value=link>공유 링크 · 2017.01~2026.11</option><option value=all>공통 자료 전체</option><option value=custom>직접 지정</option></select></label>
+<label>시작 월<span lang=en class="english-title">Start Month</span><input type=month required id=btStart value="1985-01" min="1985-01"></label>
+<label>종료 월<span lang=en class="english-title">End Month</span><input type=month required id=btEnd min="1985-01"></label>
+<label>초기 투자금 ($)<span lang=en class="english-title">Initial Amount</span><input type=number required id=btCapital value=10000 min=1 max=10000000000 step=any></label>
+<label>월말 순납입액 ($)<span lang=en class="english-title">Monthly Cash Flow · 인출은 음수</span><input type=number required id=btCash value=0 step=any></label>
+<label>납입·인출액 물가 조정<span class="english-title" lang=en>Inflation Adjusted</span><select id=btAdjust><option value=0>아니요</option><option value=1>예</option></select></label>
+<label>리밸런싱<span class="english-title" lang=en>Rebalancing</span><select id=btReb><option value=12>매년 말</option><option value=6>반기 말</option><option value=3>분기 말</option><option value=1>매월 말</option><option value=0>하지 않음</option></select></label>
+<label>벤치마크<span class="english-title" lang=en>Benchmark</span><select id=btBench></select></label>
+<label>연 무위험 수익률 (%)<span class="english-title" lang=en>Risk-Free Rate · 고정 가정</span><input type=number required id=btRf value=0 min=0 max=100 step=any></label>
+<label>비교 포트폴리오 수<span lang=en class="english-title">Portfolios</span><select id=btN><option>1</option><option>2</option><option>3</option></select></label>
+</div>
+<h3>자산 배분<span class="english-title" lang=en>Portfolio Assets and Allocation</span></h3>
+<div class=scroll><table><thead id=btHead></thead><tbody id=btBody></tbody></table></div>
+<div class=row><button type=button id=btAdd>+ 종목 추가</button><button type=button id=btCopy>몬테카를로 비중 가져오기</button><button type=button id=btReset>공유 링크 설정 복원</button></div>
+<p id=btHint class=btNote></p>
+<div class=row><output id=btSum></output><button class=active>백테스트 실행</button></div>
+<p id=btError role=alert></p>
+</form></section>
+<div id=btOut hidden><section id=btOverview></section><section id=btGraph></section><section id=btReport></section></div>
+<section><details><summary>자료와 계산 기준<span lang=en class="english-title">Data and Methodology</span></summary>
+<p>원본의 요청 시작 연도는 1985년이며 원본 무료 결과는 2017년 1월부터 2026년 11월까지입니다. 전체 기간은 선택한 모든 자산과 벤치마크의 공통 자료로 제한됩니다. QQQ는 1999년 4월부터, 기존 앱의 추가 종목은 최대 2012년 1월부터입니다. FNGU는 구·신 상품을 연결합니다.</p>
+<p>초기 비중으로 매수한 뒤 매월 수익을 반영하고 현재 비중대로 입출금합니다. 선택한 달력 주기 말에만 목표 비중으로 되돌립니다. 벤치마크에도 같은 금액을 입출금합니다. 연복리·낙폭은 입출금을 제외한 월말 시간가중 성과이며 변동성은 월 표본표준편차를 연환산합니다. 샤프·소르티노는 입력한 고정 무위험 수익률을 월환산해 계산합니다. 원본의 월별 무위험 금리와 다를 수 있습니다.</p>
+<p>실질 잔액은 미국 소비자물가지수로 조정합니다. 2025년 10월 CPI는 전후 월 평균입니다. 원화는 화면 상단의 환율을 적용합니다. 과거 성과는 미래를 보장하지 않습니다.</p>
+<a class=source href="https://totalrealreturns.com/n/QQQ">Total Real Returns</a> · <a class=source href="https://www.portfoliovisualizer.com/backtest-portfolio?s=y&amp;allocation4_1=30&amp;initialAmount=10000&amp;showYield=true&amp;allocation1_1=40&amp;allocation3_1=10&amp;allocation2_1=20&amp;symbol4=VBMFX&amp;startYear=1985&amp;symbol1=QQQ&amp;symbol2=VGTSX&amp;symbol3=VGSIX&amp;benchmark=-1&amp;benchmarkSymbol=VFINX" target="_blank" rel=noopener>원본 백테스트 ↗</a></details></section>
+</div>

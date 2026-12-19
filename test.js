@@ -124,3 +124,16 @@ for(const mode of ['year','month','block','rolling']){
  assert.ok(Math.abs(sim(flat,{...opts,mode,drag:.2}).metrics[2][0]-80)<1e-8)
 }
 assert.throws(()=>sim(flat,{...opts,crisis:shock,worst:1}))
+
+const bt=require('./backtest'),btData=require('./backdata.json')
+btData.CPI.push(...rows.map(r=>r[8]))
+for(const x of Object.values(btData))assert.equal(x.length,324+rows.length)
+const linkedBt=bt(btData,384,502,{QQQ:.4,VGTSX:.2,VGSIX:.1,VBMFX:.3},10000)
+assert.ok(Math.abs(linkedBt.balance-28388)<2)
+assert.ok(Math.abs(linkedBt.mdd+.2569)<.0001)
+assert.ok(Math.abs(bt(btData,384,502,{VFINX:1},10000).balance-38043)<150)
+const twoMonths={a:[2,1],b:[1,2],CPI:[1,1.2]}
+assert.equal(bt(twoMonths,0,1,{a:.5,b:.5},100,0,0).balance,200)
+assert.equal(bt(twoMonths,0,1,{a:.5,b:.5},100,0,1).balance,225)
+assert.equal(bt(twoMonths,0,1,{a:1},100,10,1,true).balance,222)
+assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
