@@ -6,11 +6,14 @@ base=Path(__file__).resolve().parent
 s=(base/'template.html').read_text().replace('__REFERENCE__',(base/'reference.json').read_text()).replace('__STRESS__',(base/'stress.json').read_text()).replace('__FX__',(base/'fx.json').read_text()).replace('__DAILY__',(base/'daily.json').read_text()).replace('__EXTRA__',(base/'extra.json').read_text()).replace('__DATA__',(base/'months.json').read_text()).replace('__ENGINE__',(base/'engine.js').read_text())
 s=s.replace('__BTHTML__',(base/'backtest.html').read_text()).replace('__BTCODE__',(base/'backtest.js').read_text()+'\n'+(base/'backui.js').read_text()).replace('__BTDATA__',(base/'backdata.json').read_text())
 early,simulated=json.loads((base/'history.json').read_text())
+back=json.loads((base/'backdata.json').read_text())
 extra=json.loads((base/'extra.json').read_text())
 for ticker,(offset,values) in early.items():
  assert offset>=0 and offset+len(values)==324 and all(0<v<100 for v in values),ticker
 for ticker,(offset,values) in simulated.items():
- first=early[ticker][0] if ticker in early else 324+next(i for i,v in enumerate(extra[ticker]) if v)
+ if ticker in back:first=next(i for i,v in enumerate(back[ticker]) if v)
+ elif ticker in early:first=early[ticker][0]
+ else:first=324+next(i for i,v in enumerate(extra[ticker]) if v)
  assert offset>=0 and offset+len(values)==first and all(0<v<100 for v in values),ticker
 s=s.replace('__HISTORY__',(base/'history.json').read_text())
 year,offset=divmod(len(json.loads((base/'months.json').read_text()))-1,12)
@@ -19,7 +22,7 @@ month=offset+1
 last=calendar.monthrange(year,month)[1]
 s=s.replace('__CUTOFF__',f'{year}.{month:02}.{last:02}').replace('__YEAR__',str(year)).replace('__MONTH__',str(month))
 (base/'index.html').write_text(s)
-s=s.replace('<link rel="manifest" href="manifest.webmanifest?v=v211">','')
+s=s.replace('<link rel="manifest" href="manifest.webmanifest?v=v212">','')
 for size in (32,180,192):
  icon=f'icons/{size}.png'
  s=s.replace(icon+'?v=m1','data:image/png;base64,'+base64.b64encode((base/icon).read_bytes()).decode())
