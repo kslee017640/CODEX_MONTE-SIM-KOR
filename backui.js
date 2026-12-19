@@ -86,7 +86,7 @@ function corr(a,b){
 }
 function draw(results,labels,initial,start,end){
  const root=$('btGraph')
- root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox> 물가 반영</label><label><input id=btLog type=checkbox> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div>'
+ root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> 물가 반영</label><label><input id=btLog type=checkbox checked> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div>'
  function plot(){
   const dd=$('btDD').checked,real=$('btReal').checked,log=!dd&&$('btLog').checked
   $('btReal').disabled=$('btLog').disabled=dd
@@ -157,14 +157,7 @@ function run(scroll){
 form.onsubmit=e=>{e.preventDefault();run(true)}
 $('btBench').value='QQQ'
 $('btEnd').value=date(latest)
-let taps=[], backQuick=false
-onAppExit(()=>{
- taps=[]
- if(!backQuick)return
- backQuick=false
- for(const id of ['btCapital','btCash'])$(id).value=$(id).defaultValue
- sync()
-})
+let taps=[]
 $('btPreset').onclick=e=>{
  e.preventDefault()
  const now=performance.now()
@@ -172,7 +165,6 @@ $('btPreset').onclick=e=>{
  taps.push(now)
  if(taps.length<3)return
  taps=[]
- backQuick=true
  $('btCapital').value=quickCapital
  $('btCash').value=400
  $('btAdjust').value=0
