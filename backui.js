@@ -9,7 +9,7 @@ const latest=data.CPI.length-1
 const heading=(ko,en)=>'<h3>'+ko+'<span class="english-title" lang="en">'+en+'</span></h3>'
 const tab=(ko,en,cols,body)=>heading(ko,en)+table('',cols,body).replace('<h3></h3>','')
 const opts=tickers.map(t=>'<option>'+t+'</option>').join('')
-const defaults={QQQ:40,VGTSX:20,VGSIX:10,VBMFX:30}
+const linkWeights={QQQ:40,VGTSX:20,VGSIX:10,VBMFX:30}
 const palette=['var(--c3)','var(--c2)','var(--c0)','var(--c4)']
 const form=$('btForm')
 $('btBench').innerHTML=opts
@@ -67,10 +67,11 @@ function reset(){
  form.reset()
  $('btBench').value='VFINX'
  $('btEnd').value=date(latest)
- load(defaults)
+ load(linkWeights)
 }
 $('btAdd').onclick=()=>{add(tickers.find(t=>![...$('btBody').querySelectorAll('select')].some(el=>el.value===t))||'QQQ');sync()}
-$('btCopy').onclick=()=>{load(Object.fromEntries(names.map((t,i)=>[t,num('w'+i)])));$('btPeriod').value='all';sync()}
+function loadMonte(){load(Object.fromEntries(names.map((t,i)=>[t,num('w'+i)])))}
+$('btCopy').onclick=()=>{loadMonte();$('btPeriod').value='all';sync()}
 $('btReset').onclick=reset
 form.oninput=sync
 const sum=a=>a.reduce((s,x)=>s+x,0)
@@ -133,7 +134,7 @@ function run(scroll){
    return [sum(a)/a.length,Math.min(...a),Math.max(...a)].map(pct).join(' / ')
   })])
   const ret=symbols.map(t=>data[t].slice(start,end+1).map(v=>v-1))
-  const match=start===384&&end===502&&num('btReb')===12&&initial===10000&&!num('btCash')&&Object.keys(defaults).every(t=>Math.abs((portfolios[0][t]||0)-defaults[t]/100)<1e-9)
+  const match=start===384&&end===502&&num('btReb')===12&&initial===10000&&!num('btCash')&&Object.keys(linkWeights).every(t=>Math.abs((portfolios[0][t]||0)-linkWeights[t]/100)<1e-9)
   if(match&&bench==='VFINX'){
    $('btOverview').innerHTML+=tab('공유 원본과 비교 · 최종 잔액','Original Report Comparison',['구분','원본','앱 계산'],[['포트폴리오 1',usd(28388),usd(results[0].balance)],['VFINX',usd(38043),usd(ref.balance)]])+'<p>시세 출처와 수익률 정밀도에 따라 결과가 다를 수 있습니다. 원본 금액은 공유 링크 조회 당시 수치입니다.</p>'
   }
@@ -166,7 +167,7 @@ function openBT(open){
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
  hero.innerHTML=open?'포트폴리오 백테스트<span class="english-title" lang="en">Backtest Portfolio</span>':oldHero
  if(open){
-  if(first){run(false);first=false}
+  if(first){loadMonte();run(false);first=false}
   else window.onresize?.()
  }
 }

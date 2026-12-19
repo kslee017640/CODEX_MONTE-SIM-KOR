@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 연구소<small>v2.1 · <time datetime="2026-12-19" title="업데이트 날짜 (한국 시간)">2026.12.19</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 연구소<small>v2.2 · <time datetime="2026-12-19" title="업데이트 날짜 (한국 시간)">2026.12.19</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><div class=hero><svg viewBox="0 0 540 180" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="fan"><stop stop-color="#5edcce" stop-opacity="0"/><stop offset="1" stop-color="#5edcce" stop-opacity=".23"/></linearGradient><pattern id="marks" width="27" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#cef9f8" opacity=".23"/></pattern></defs>
 <rect width="540" height="180" fill="url(#marks)"/>
@@ -1010,7 +1010,7 @@ const latest=data.CPI.length-1
 const heading=(ko,en)=>'<h3>'+ko+'<span class="english-title" lang="en">'+en+'</span></h3>'
 const tab=(ko,en,cols,body)=>heading(ko,en)+table('',cols,body).replace('<h3></h3>','')
 const opts=tickers.map(t=>'<option>'+t+'</option>').join('')
-const defaults={QQQ:40,VGTSX:20,VGSIX:10,VBMFX:30}
+const linkWeights={QQQ:40,VGTSX:20,VGSIX:10,VBMFX:30}
 const palette=['var(--c3)','var(--c2)','var(--c0)','var(--c4)']
 const form=$('btForm')
 $('btBench').innerHTML=opts
@@ -1068,10 +1068,11 @@ function reset(){
  form.reset()
  $('btBench').value='VFINX'
  $('btEnd').value=date(latest)
- load(defaults)
+ load(linkWeights)
 }
 $('btAdd').onclick=()=>{add(tickers.find(t=>![...$('btBody').querySelectorAll('select')].some(el=>el.value===t))||'QQQ');sync()}
-$('btCopy').onclick=()=>{load(Object.fromEntries(names.map((t,i)=>[t,num('w'+i)])));$('btPeriod').value='all';sync()}
+function loadMonte(){load(Object.fromEntries(names.map((t,i)=>[t,num('w'+i)])))}
+$('btCopy').onclick=()=>{loadMonte();$('btPeriod').value='all';sync()}
 $('btReset').onclick=reset
 form.oninput=sync
 const sum=a=>a.reduce((s,x)=>s+x,0)
@@ -1134,7 +1135,7 @@ function run(scroll){
    return [sum(a)/a.length,Math.min(...a),Math.max(...a)].map(pct).join(' / ')
   })])
   const ret=symbols.map(t=>data[t].slice(start,end+1).map(v=>v-1))
-  const match=start===384&&end===502&&num('btReb')===12&&initial===10000&&!num('btCash')&&Object.keys(defaults).every(t=>Math.abs((portfolios[0][t]||0)-defaults[t]/100)<1e-9)
+  const match=start===384&&end===502&&num('btReb')===12&&initial===10000&&!num('btCash')&&Object.keys(linkWeights).every(t=>Math.abs((portfolios[0][t]||0)-linkWeights[t]/100)<1e-9)
   if(match&&bench==='VFINX'){
    $('btOverview').innerHTML+=tab('공유 원본과 비교 · 최종 잔액','Original Report Comparison',['구분','원본','앱 계산'],[['포트폴리오 1',usd(28388),usd(results[0].balance)],['VFINX',usd(38043),usd(ref.balance)]])+'<p>시세 출처와 수익률 정밀도에 따라 결과가 다를 수 있습니다. 원본 금액은 공유 링크 조회 당시 수치입니다.</p>'
   }
@@ -1167,7 +1168,7 @@ function openBT(open){
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
  hero.innerHTML=open?'포트폴리오 백테스트<span class="english-title" lang="en">Backtest Portfolio</span>':oldHero
  if(open){
-  if(first){run(false);first=false}
+  if(first){loadMonte();run(false);first=false}
   else window.onresize?.()
  }
 }
