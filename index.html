@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v2.4 · <time datetime="2026-12-19" title="업데이트 날짜 (한국 시간)">2026.12.19</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v2.5 · <time datetime="2026-12-19" title="업데이트 날짜 (한국 시간)">2026.12.19</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><div class=hero><svg viewBox="0 0 540 180" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="fan"><stop stop-color="#5edcce" stop-opacity="0"/><stop offset="1" stop-color="#5edcce" stop-opacity=".23"/></linearGradient><pattern id="marks" width="27" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#cef9f8" opacity=".23"/></pattern></defs>
 <rect width="540" height="180" fill="url(#marks)"/>
@@ -175,6 +175,7 @@ html.dark body .switcher button.active,html.dark #config button.active,html.dark
 #config #quoteInfo,#coverage,#stats{border-radius:12px;padding:13px 16px;color:var(--sea);background:var(--tint);margin-bottom:10px}
 #stats{margin-top:16px;line-height:1.9}
 #config .inputs{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px 20px;margin:18px 0;align-items:end}
+#initialLabel,#initialEn{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 #config .inputs>*{min-width:0;font-size:14px;font-weight:600}
 #config .inputs .english-title,#fnguSourceEn{font-size:12px;color:var(--muted);margin:1px 0 7px;letter-spacing:0}
 #config :is(input,select),#fxInput{background:var(--surface);border:1px solid var(--rim);border-radius:10px;min-height:45px;font-size:15px;font-weight:500;padding:10px 12px;box-shadow:inset 0 1px 2px #0b2b4806}
@@ -314,10 +315,10 @@ tbody tr:hover{background:var(--surface)}
 <p id=quoteInfo></p><p id=valuation aria-live=polite></p>
 <div class=inputs>
 <label>시뮬레이션 횟수<select id=count><option value=10000>1만 회</option><option value=50000 selected>5만 회</option><option value=100000>10만 회</option></select></label>
-<label><span id=initialLabel>초기 투자금 ($)</span><input type=number min=1 max=1000000000 required id=initial value=70000></label>
+<label><span id=initialLabel>초기 투자금 ($)</span><input type=number min=1 max=1000000000 required id=initial value=200></label>
 <label>최신 종가 반영<select id=latest><option value=0>끄기 · 입력 금액 유지</option><option value=1>켜기 · 전월 말부터 반영</option></select></label>
 <label>현금 흐름<select id=flow><option value=deposit>정액 납입</option><option value=withdraw>정액 인출 ($)</option><option value=percent>정률 인출 (%)</option><option value=none>납입 및 인출 없음</option></select></label>
-<label>회당 인출 비율 (%)<input type=number min=0 max=100 step=any required id=rate value=4></label><label>납입 금액 ($)<input type=number min=0 max=100000000 required id=amount value=400></label>
+<label>회당 인출 비율 (%)<input type=number min=0 max=100 step=any required id=rate value=4></label><label>납입 금액 ($)<input type=number min=0 max=100000000 required id=amount value=200></label>
 <label>물가 반영<select id=adjust><option value=1>예</option><option value=0>아니요</option></select></label>
 <label>납입 주기<select id=freq><option value=1>매월</option><option value=3>분기별</option><option value=12>매년</option></select></label>
 <label>시뮬레이션 기간 (년)<input type=number min=1 max=60 required id=years value=15></label>
@@ -707,6 +708,19 @@ for(const [id,title] of Object.entries(inputTitles)){
  el.id=id+'En';el.lang='en';el.className='english-title';el.textContent=title
  $(id).before(el)
 }
+let initialTaps=[]
+function applyMontePreset(event){
+ event.preventDefault()
+ const now=performance.now()
+ initialTaps=initialTaps.filter(t=>now-t<=1500)
+ initialTaps.push(now)
+ if(initialTaps.length<3)return
+ initialTaps=[]
+ const preset={initial:70000,amount:400,flow:'deposit',latest:0,count:50000,adjust:1,freq:1,years:15}
+ for(const [id,value] of Object.entries(preset))$(id).value=value
+ $('initial').dispatchEvent(new Event('input',{bubbles:true}))
+}
+$('initialLabel').onclick=$('initialEn').onclick=applyMontePreset
 const topics={'성과 요약':'백분위와 중앙값','기대 연수익률':'백분위와 중앙값','연수익률 달성 확률':'수익률 구간','초기 잔액 대비 손실 확률':'손실 확률','자산별 상관관계와 수익률':'자산 간 상관관계','연간 합계':'납입·인출 주기','포트폴리오 잔액':'백분위와 중앙값'}
 function term(c){
  return Object.hasOwn(glossary,c)?'<button type="button" class="term" aria-haspopup="dialog">'+c+'</button>':c
