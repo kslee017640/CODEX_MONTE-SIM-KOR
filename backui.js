@@ -155,7 +155,6 @@ reset()
 let first=true,mcResize
 const subtitle=document.querySelector('.hero p'),oldSub=subtitle.textContent
 const originalLink=document.querySelector('header a'),mcLink=originalLink.href
-const hero=document.querySelector('.hero h1'),oldHero=hero.innerHTML
 function openBT(open){
  if(open===$('bt').hidden){
   if(open)mcResize=window.onresize
@@ -165,7 +164,6 @@ function openBT(open){
  $('btTab').classList.toggle('active',open)
  subtitle.textContent=open?'월별 과거 실적 · 세전 · 분배금 재투자 · '+date(latest)+'까지':oldSub
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
- hero.innerHTML=open?'포트폴리오 백테스트<span class="english-title" lang="en">Backtest Portfolio</span>':oldHero
  if(open){
   if(first){loadMonte();run(false);first=false}
   else window.onresize?.()

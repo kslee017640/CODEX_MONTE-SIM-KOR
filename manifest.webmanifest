@@ -1,6 +1,6 @@
 {
-  "name": "포트폴리오 연구소 · 몬테카를로 시뮬레이션",
-  "short_name": "몬테카를로",
+  "name": "포트폴리오 시뮬레이터",
+  "short_name": "포트폴리오 시뮬레이터",
   "lang": "ko",
   "display": "standalone",
   "start_url": "./index.html",
