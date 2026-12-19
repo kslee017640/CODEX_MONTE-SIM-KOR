@@ -83,7 +83,7 @@ function sync(){
 }
 function load(w){
  $('btBody').replaceChildren()
- for(const [t,v] of Object.entries(w))if(v>0||t==='SCHD')add(t,Number(v.toFixed(6)))
+ for(const [t,v] of Object.entries(w))if(v>0||names.slice(0,8).includes(t))add(t,Number(v.toFixed(6)))
  $('btN').value=1
  sync()
 }
