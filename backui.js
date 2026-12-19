@@ -157,7 +157,14 @@ function run(scroll){
 form.onsubmit=e=>{e.preventDefault();run(true)}
 $('btBench').value='QQQ'
 $('btEnd').value=date(latest)
-let taps=[]
+let taps=[], backQuick=false
+onAppExit(()=>{
+ taps=[]
+ if(!backQuick)return
+ backQuick=false
+ for(const id of ['btCapital','btCash'])$(id).value=$(id).defaultValue
+ sync()
+})
 $('btPreset').onclick=e=>{
  e.preventDefault()
  const now=performance.now()
@@ -165,7 +172,8 @@ $('btPreset').onclick=e=>{
  taps.push(now)
  if(taps.length<3)return
  taps=[]
- $('btCapital').value=35000
+ backQuick=true
+ $('btCapital').value=quickCapital
  $('btCash').value=400
  $('btAdjust').value=0
  $('btReb').value=3
