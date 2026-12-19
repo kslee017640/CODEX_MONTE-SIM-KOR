@@ -19,7 +19,7 @@ month=offset+1
 last=calendar.monthrange(year,month)[1]
 s=s.replace('__CUTOFF__',f'{year}.{month:02}.{last:02}').replace('__YEAR__',str(year)).replace('__MONTH__',str(month))
 (base/'index.html').write_text(s)
-s=s.replace('<link rel="manifest" href="manifest.webmanifest?v=v29">','')
+s=s.replace('<link rel="manifest" href="manifest.webmanifest?v=v210">','')
 for size in (32,180,192):
  icon=f'icons/{size}.png'
  s=s.replace(icon+'?v=m1','data:image/png;base64,'+base64.b64encode((base/icon).read_bytes()).decode())
