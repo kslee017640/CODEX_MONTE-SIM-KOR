@@ -41,9 +41,10 @@ def refresh():
     today=dt.datetime.now(dt.timezone.utc).date()
     end=(today.year-2012)*12+today.month-1
     cpi={}
-    for year,body in re.findall(r'<strong>(20\d\d)</strong>(.*?)</tr>',fetch(CPI),re.S):
+    for year,body in re.findall(r'<th scope="row">(20\d\d)</th>(.*?)</tr>',fetch(CPI),re.S):
         for j,cell in enumerate(re.findall(r'<td[^>]*>(.*?)</td>',body,re.S)[:12]):
-            if re.fullmatch(r'\d+\.\d+',cell.strip()):
+            cell=re.sub(r'<[^>]+>','',cell).strip()
+            if re.fullmatch(r'\d+\.\d+',cell):
                 cpi[f'{year}-{j+1:02}']=float(cell)
     end=min(end,max(i for i in range(167,end) if month(i) in cpi)+1)
     require(end>=start,'CPI feed older than stored data')
