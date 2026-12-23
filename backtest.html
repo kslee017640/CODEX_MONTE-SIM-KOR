@@ -20,6 +20,26 @@
 #bt .btSummary strong{color:var(--ink);font-size:21px;overflow-wrap:anywhere}
 #bt .scroll{max-height:520px}#bt thead{position:sticky;top:0;z-index:2}
 @media(max-width:620px){#tabs .switcher{display:grid;grid-template-columns:1fr 1fr}#bt td,#bt th{font-size:13px;padding:6px}}
+#btBody td:first-child{min-width:142px}
+@media(max-width:680px){
+ #bt .allocations{max-height:none;overflow:visible;border:0}
+ #bt .allocations table,#btBody{display:block;width:100%;min-width:0}
+ #btHead{display:none}
+ #btBody tr{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--rim);border-radius:14px;background:var(--panel);margin-bottom:10px}
+ #btBody td{padding:0;border:0;background:transparent;text-align:left;min-width:0;flex:1 1 0}
+ #btBody td[hidden]{display:none}
+ #btBody td:first-child{position:static;flex:1 1 calc(100% - 54px);min-width:0}
+ #btBody td:last-child{order:1;flex:0 0 44px}
+ #btBody td:last-child button{width:44px;height:44px;padding:0}
+ #btBody td:not(:first-child):not(:last-child){order:2}
+ #btBody td:nth-child(2)::before{content:"배분 1 (%)"}
+ #btBody td:nth-child(3)::before{content:"배분 2 (%)"}
+ #btBody td:nth-child(4)::before{content:"배분 3 (%)"}
+ #btBody td::before{display:block;color:var(--sea);font-size:12px;font-weight:600;margin-bottom:4px}
+ #btBody td input,#btBody td select{width:100%;min-width:0;font-size:16px;margin:0}
+ #btBody td input{padding:6px 4px;text-align:center;appearance:textfield}
+ #btBody td input::-webkit-inner-spin-button{appearance:none}
+}
 </style>
 <section><form id=btForm>
 <h2>백테스트 설정<span class="english-title" lang=en>Backtest Portfolio Asset Allocation</span></h2>
@@ -44,7 +64,7 @@
 <label>비교 포트폴리오 수<span lang=en class="english-title">Portfolios</span><select id=btN><option>1</option><option>2</option><option>3</option></select></label>
 </div>
 <h3>자산 배분<span class="english-title" lang=en>Portfolio Assets and Allocation</span></h3>
-<div class=scroll><table><thead id=btHead></thead><tbody id=btBody></tbody></table></div>
+<div class="scroll allocations"><table><thead id=btHead></thead><tbody id=btBody></tbody></table></div>
 <div class=row><button type=button id=btAdd>+ 종목 추가</button><button type=button id=btCopy>몬테카를로 비중 가져오기</button><button type=button id=btReset>공유 링크 설정 복원</button></div>
 <p id=btHint class=btNote></p>
 <div class=row><output id=btSum></output><button class=active>백테스트 실행</button></div>

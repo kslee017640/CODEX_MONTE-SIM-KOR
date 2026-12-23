@@ -4,7 +4,7 @@
   "lang": "ko",
   "display": "standalone",
   "id": "./index.html",
-  "start_url": "./index.html?v=2.12",
+  "start_url": "./index.html?v=2.13",
   "scope": "./",
   "background_color": "#091e39",
   "theme_color": "#091e39",
