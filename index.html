@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v214"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v215"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172a43;font:15px/1.6 Arial,"Malgun Gothic",sans-serif;word-break:keep-all}main,header div{max-width:1200px;margin:auto;padding:0 4%}header{background:#102740;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{height:68px;font-size:18px}a{color:#cdddea;text-decoration:none;font-size:14px}header img{height:auto;border-radius:23%;vertical-align:middle;margin-right:10px}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.6px;margin:34px 0 2px}p,small,footer{color:#576d83}p{margin:4px 0 18px}section,article{background:white;border:1px solid #dee6ed;border-radius:16px;padding:22px;min-width:0}section{margin-bottom:18px}.grid,.cards{display:grid;grid-template-columns:2.1fr 1fr;gap:18px}.cards{grid-template-columns:repeat(3,1fr);margin:20px 0 18px}article{padding:17px 22px;color:#52687c}strong{display:block;color:#112b48;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.6px}article:first-child strong{color:#008578}article:last-child strong{color:#c14852}h2{margin:0;font-size:19px;letter-spacing:-.6px}button,select{font:inherit;font-size:14px;background:#eff4f8;color:#425970;border:none;border-radius:8px;padding:8px 13px;cursor:pointer}button.active{background:#106b66;color:white}button:hover{box-shadow:inset 0 0 0 1px #10998b}nav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.ring{margin:22px auto;width:148px;height:148px;border-radius:50%;display:grid;place-items:center}.ring b{background:white;border-radius:50%;width:102px;line-height:102px;text-align:center;font-size:19px}#assets{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;font-size:13px}#assets div{display:flex;justify-content:space-between}#chart{display:block;width:100%;height:260px;margin-top:14px}input{width:100%;accent-color:#098879}#readout{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:8px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px 13px;text-align:right;border-bottom:1px solid #e8edf3}th{background:#eff4f8;color:#415a72}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f6f9fb}details{margin:14px 0}summary{cursor:pointer;font-weight:bold}footer{padding-bottom:40px;font-size:14px}#info{background:#e7f3f2;color:#22615e;padding:12px;border-radius:9px} @media(max-width:850px){.grid{display:block}.cards{gap:6px}article{padding:10px;font-size:12px}strong{font-size:16px}section{padding:15px}}@media(max-width:550px){.cards{display:block}article{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:5px}strong{font-size:19px}header div{font-size:16px}h2{font-size:16px}button{padding:7px 9px}#chart{height:224px}}
 header b{display:flex;align-items:center;line-height:1.35}header b small{display:block;color:#c7deef;font-size:12px;font-weight:500;white-space:nowrap;margin-top:2px}</style>
 <style>
@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v2.14 · <time datetime="2026-12-23" title="업데이트 날짜 (한국 시간)">2026.12.23</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v2.15 · <time datetime="2026-12-23" title="업데이트 날짜 (한국 시간)">2026.12.23</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><div class=hero><svg viewBox="0 0 540 180" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="fan"><stop stop-color="#5edcce" stop-opacity="0"/><stop offset="1" stop-color="#5edcce" stop-opacity=".23"/></linearGradient><pattern id="marks" width="27" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#cef9f8" opacity=".23"/></pattern></defs>
 <rect width="540" height="180" fill="url(#marks)"/>
@@ -279,6 +279,7 @@ tbody tr:hover{background:var(--surface)}
 #bt .btSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:16px 0}
 #bt .btSummary>div{padding:16px;border:1px solid var(--rim);border-radius:14px;background:var(--surface)}
 #bt .btSummary strong{color:var(--ink);font-size:21px;overflow-wrap:anywhere}
+#bt .btMdd{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid var(--rim);padding-top:9px;margin-top:10px;font-size:14px;color:var(--ink)}#bt .btMdd b{color:var(--sea);font-variant-numeric:tabular-nums}
 #bt .scroll{max-height:520px}#bt thead{position:sticky;top:0;z-index:2}
 @media(max-width:620px){#tabs .switcher{display:grid;grid-template-columns:1fr 1fr}#bt td,#bt th{font-size:13px;padding:6px}}
 #btBody td:first-child{min-width:142px}
@@ -317,7 +318,7 @@ tbody tr:hover{background:var(--surface)}
 <label>리밸런싱<span class="english-title" lang=en>Rebalancing</span><select id=btReb><option value=12>매년 말</option><option value=6>반기 말</option><option value=3>분기 말</option><option value=1>매월 말</option><option value=0>하지 않음</option></select></label>
 <label>벤치마크<span class="english-title" lang=en>Benchmark</span><select id=btBench></select></label>
 <label>연 무위험 수익률 (%)<span class="english-title" lang=en>Risk-Free Rate · 고정 가정</span><input type=number required id=btRf value=0 min=0 max=100 step=any></label>
-<label>비교 포트폴리오 수<span lang=en class="english-title">Portfolios</span><select id=btN><option>1</option><option>2</option><option>3</option></select></label>
+<label>비교 포트폴리오 수<span lang=en class="english-title">Portfolios</span><select id=btN><option>1</option><option>2</option><option selected>3</option></select></label>
 </div>
 <h3>자산 배분<span class="english-title" lang=en>Portfolio Assets and Allocation</span></h3>
 <div class="scroll allocations"><table><thead id=btHead></thead><tbody id=btBody></tbody></table></div>
@@ -1060,13 +1061,21 @@ const palette=['var(--c3)','var(--c2)','var(--c0)','var(--c4)']
 const form=$('btForm')
 $('btBench').innerHTML=opts
 $('btStart').max=$('btEnd').max=date(latest)
-function add(ticker,weight=0){
+function loadDefaults(){
+ const allocations={TQQQ:[50,80,0],SOXL:[20,20,0],'^BTC':[0,0,5],TSLA:[0,0,5],AAPL:[0,0,5],SCHD:[0,0,5],QQQ:[20,0,70],SOXX:[10,0,10]}
+ $('btBody').replaceChildren()
+ $('btN').value=3
+ for(const [ticker,weights] of Object.entries(allocations))add(ticker,...weights)
+ sync()
+}
+function add(ticker,weight=0,second=0,third=0){
+ const allocation=[weight,second,third]
  const tr=$('btBody').insertRow()
  const list=tr.insertCell()
  list.innerHTML='<select aria-label="종목">'+opts+'</select>'
  list.firstChild.value=ticker
  for(let j=1;j<=3;j++){
-  tr.insertCell().innerHTML='<input type=number min=0 max=100 step=any aria-label="포트폴리오 '+j+' 비중" value="'+(j===1?weight:0)+'">'
+  tr.insertCell().innerHTML='<input type=number min=0 max=100 step=any aria-label="포트폴리오 '+j+' 비중" value="'+allocation[j-1]+'">'
  }
  const del=document.createElement('button')
  del.type='button';del.textContent='×';del.setAttribute('aria-label','종목 삭제')
@@ -1148,7 +1157,11 @@ function corr(a,b){
 }
 function draw(results,labels,initial,start,end,until,note){
  const root=$('btGraph')
- root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> 물가 반영</label><label><input id=btLog type=checkbox checked> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div>'
+ const mdd=results.map(r=>{
+  let worst=0
+  return r.history.map(h=>worst=Math.min(worst,h.dd))
+ })
+ root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> 물가 반영</label><label><input id=btLog type=checkbox checked> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div><small>최대 낙폭(MDD)은 시작부터 선택한 월까지 월말 기준으로 고점에서 가장 크게 하락한 비율입니다. 입출금과 물가 조정은 제외합니다.</small>'
  if(until>start)$('btLines').insertAdjacentHTML('beforebegin','<p class="btNote">음영 구간은 상장 전 '+note+'</p>')
  function plot(){
   const dd=$('btDD').checked,real=$('btReal').checked,log=!dd&&$('btLog').checked
@@ -1174,7 +1187,7 @@ function draw(results,labels,initial,start,end,until,note){
   function show(){
    const i=num('btCursor')
    $('btMark').setAttribute('d','M'+x(i+1)+' 16V270')
-   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong></div>').join('')+'</div>'
+   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong><div class=btMdd>최대 낙폭 (MDD)<b>'+pct(mdd[k][i])+'</b></div></div>').join('')+'</div>'
   }
   $('btCursor').oninput=show
   show()
@@ -1235,7 +1248,6 @@ $('btPreset').onclick=e=>{
  $('btReb').value=3
  $('btBench').value='QQQ'
  $('btRf').value=0
- $('btN').value=1
  sync()
 }
 let first=true,mcResize
@@ -1251,7 +1263,7 @@ function openBT(open){
  subtitle.textContent=open?'월별 과거 실적 · 세전 · 분배금 재투자 · '+date(latest)+'까지':oldSub
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
  if(open){
-  if(first){loadMonte();run(false);first=false}
+  if(first){loadDefaults();run(false);first=false}
   else window.onresize?.()
  }
 }

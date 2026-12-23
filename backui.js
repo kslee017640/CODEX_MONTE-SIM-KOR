@@ -21,13 +21,21 @@ const palette=['var(--c3)','var(--c2)','var(--c0)','var(--c4)']
 const form=$('btForm')
 $('btBench').innerHTML=opts
 $('btStart').max=$('btEnd').max=date(latest)
-function add(ticker,weight=0){
+function loadDefaults(){
+ const allocations={TQQQ:[50,80,0],SOXL:[20,20,0],'^BTC':[0,0,5],TSLA:[0,0,5],AAPL:[0,0,5],SCHD:[0,0,5],QQQ:[20,0,70],SOXX:[10,0,10]}
+ $('btBody').replaceChildren()
+ $('btN').value=3
+ for(const [ticker,weights] of Object.entries(allocations))add(ticker,...weights)
+ sync()
+}
+function add(ticker,weight=0,second=0,third=0){
+ const allocation=[weight,second,third]
  const tr=$('btBody').insertRow()
  const list=tr.insertCell()
  list.innerHTML='<select aria-label="종목">'+opts+'</select>'
  list.firstChild.value=ticker
  for(let j=1;j<=3;j++){
-  tr.insertCell().innerHTML='<input type=number min=0 max=100 step=any aria-label="포트폴리오 '+j+' 비중" value="'+(j===1?weight:0)+'">'
+  tr.insertCell().innerHTML='<input type=number min=0 max=100 step=any aria-label="포트폴리오 '+j+' 비중" value="'+allocation[j-1]+'">'
  }
  const del=document.createElement('button')
  del.type='button';del.textContent='×';del.setAttribute('aria-label','종목 삭제')
@@ -109,7 +117,11 @@ function corr(a,b){
 }
 function draw(results,labels,initial,start,end,until,note){
  const root=$('btGraph')
- root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> 물가 반영</label><label><input id=btLog type=checkbox checked> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div>'
+ const mdd=results.map(r=>{
+  let worst=0
+  return r.history.map(h=>worst=Math.min(worst,h.dd))
+ })
+ root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> 물가 반영</label><label><input id=btLog type=checkbox checked> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div><small>최대 낙폭(MDD)은 시작부터 선택한 월까지 월말 기준으로 고점에서 가장 크게 하락한 비율입니다. 입출금과 물가 조정은 제외합니다.</small>'
  if(until>start)$('btLines').insertAdjacentHTML('beforebegin','<p class="btNote">음영 구간은 상장 전 '+note+'</p>')
  function plot(){
   const dd=$('btDD').checked,real=$('btReal').checked,log=!dd&&$('btLog').checked
@@ -135,7 +147,7 @@ function draw(results,labels,initial,start,end,until,note){
   function show(){
    const i=num('btCursor')
    $('btMark').setAttribute('d','M'+x(i+1)+' 16V270')
-   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong></div>').join('')+'</div>'
+   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong><div class=btMdd>최대 낙폭 (MDD)<b>'+pct(mdd[k][i])+'</b></div></div>').join('')+'</div>'
   }
   $('btCursor').oninput=show
   show()
@@ -196,7 +208,6 @@ $('btPreset').onclick=e=>{
  $('btReb').value=3
  $('btBench').value='QQQ'
  $('btRf').value=0
- $('btN').value=1
  sync()
 }
 let first=true,mcResize
@@ -212,7 +223,7 @@ function openBT(open){
  subtitle.textContent=open?'월별 과거 실적 · 세전 · 분배금 재투자 · '+date(latest)+'까지':oldSub
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
  if(open){
-  if(first){loadMonte();run(false);first=false}
+  if(first){loadDefaults();run(false);first=false}
   else window.onresize?.()
  }
 }
