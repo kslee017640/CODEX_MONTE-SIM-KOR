@@ -22,24 +22,19 @@
 @media(max-width:620px){#tabs .switcher{display:grid;grid-template-columns:1fr 1fr}#bt td,#bt th{font-size:13px;padding:6px}}
 #btBody td:first-child{min-width:142px}
 @media(max-width:680px){
- #bt .allocations{max-height:none;overflow:visible;border:0}
- #bt .allocations table,#btBody{display:block;width:100%;min-width:0}
- #btHead{display:none}
- #btBody tr{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--rim);border-radius:14px;background:var(--panel);margin-bottom:10px}
- #btBody td{padding:0;border:0;background:transparent;text-align:left;min-width:0;flex:1 1 0}
- #btBody td[hidden]{display:none}
- #btBody td:first-child{position:static;flex:1 1 calc(100% - 54px);min-width:0}
- #btBody td:last-child{order:1;flex:0 0 44px}
- #btBody td:last-child button{width:44px;height:44px;padding:0}
- #btBody td:not(:first-child):not(:last-child){order:2}
- #btBody td:nth-child(2)::before{content:"배분 1 (%)"}
- #btBody td:nth-child(3)::before{content:"배분 2 (%)"}
- #btBody td:nth-child(4)::before{content:"배분 3 (%)"}
- #btBody td::before{display:block;color:var(--sea);font-size:12px;font-weight:600;margin-bottom:4px}
- #btBody td input,#btBody td select{width:100%;min-width:0;font-size:16px;margin:0}
- #btBody td input{padding:6px 4px;text-align:center;appearance:textfield}
+ #bt .allocations table{table-layout:fixed;width:100%;min-width:246px}
+ #bt .allocations :is(th,td){padding:4px 2px;text-align:center;min-width:0}
+ #btHead th{font-variant-numeric:tabular-nums;white-space:normal;font-size:12px;line-height:1.35}
+ #btHead th:first-child{width:clamp(88px,25vw,128px)}
+ #btHead th:last-child{width:36px}
+ #btHead th .unit{display:block;font-size:11px}
+ #btBody td input,#btBody td select{width:100%;min-width:0;padding:5px 2px;font-size:16px;margin:0}
+ #btBody td select{font-size:14px;padding-left:4px}
+ #btBody td input{appearance:textfield;text-align:center}
  #btBody td input::-webkit-inner-spin-button{appearance:none}
+ #btBody td button{margin:0;min-width:0;padding:0;width:30px;height:40px}
 }
+@media(max-width:360px){#bt .allocations{margin-inline:-10px;width:auto}}
 </style>
 <section><form id=btForm>
 <h2>백테스트 설정<span class="english-title" lang=en>Backtest Portfolio Asset Allocation</span></h2>

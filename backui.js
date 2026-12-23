@@ -65,7 +65,7 @@ function sync(){
  $('btOut').hidden=true
  $('btError').textContent=''
  const n=num('btN')
- $('btHead').innerHTML='<tr><th>종목</th>'+Array.from({length:n},(_,i)=>'<th>배분 '+(i+1)+' (%)</th>').join('')+'<th>삭제</th></tr>'
+ $('btHead').innerHTML='<tr><th>종목</th>'+Array.from({length:n},(_,i)=>'<th>배분 '+(i+1)+' <span class=unit>(%)</span></th>').join('')+'<th>삭제</th></tr>'
  for(const row of $('btBody').rows)for(let j=1;j<=3;j++){
   row.cells[j].hidden=j>n
   row.cells[j].firstChild.disabled=j>n
