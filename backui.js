@@ -17,7 +17,7 @@ const heading=(ko,en)=>'<h3>'+ko+'<span class="english-title" lang="en">'+en+'</
 const tab=(ko,en,cols,body)=>heading(ko,en)+table('',cols,body).replace('<h3></h3>','')
 const opts=tickers.map(t=>'<option>'+t+'</option>').join('')
 const linkWeights={QQQ:40,VGTSX:20,VGSIX:10,VBMFX:30}
-const palette=['var(--c3)','var(--c2)','var(--c0)','var(--c4)']
+const palette=[0,1,2,3].map(seriesColor)
 const form=$('btForm')
 $('btBench').innerHTML=opts
 $('btStart').max=$('btEnd').max=date(latest)
@@ -86,7 +86,7 @@ function sync(){
  }
  $('btSources').textContent=symbols.map(t=>t+' '+date(real(t))+(first(t)<real(t)?' (추정 '+date(first(t))+'부터)':'')).join(' · ')
  $('btCoverage').textContent=(start>from&&$('btPeriod').value!=='all'?'기간 단축 · ':'')+reason+' / '+note
- $('btSum').textContent=portfolios.map((p,i)=>'배분 '+(i+1)+' 합계 '+(Object.values(p).reduce((a,b)=>a+b,0)*100).toFixed(2)+'%').join(' · ')
+ $('btSum').innerHTML=allocationTotals(portfolios.map(p=>Object.values(p).reduce((a,b)=>a+b,0)))
  $('btHint').textContent='적용 기간 '+span+' · '+reason+' / '+note
 }
 function load(w){
@@ -171,6 +171,8 @@ function run(scroll){
  const initial=num('btCapital'),bench=$('btBench').value
  try{
   if(!(start<=end&&end<=latest))throw Error('분석 기간을 확인해 주세요.')
+  palette[portfolios.length]=seriesColor(3)
+  for(let j=0;j<portfolios.length;j++)palette[j]=seriesColor(j)
   const labels=portfolios.map((_,i)=>'포트폴리오 '+(i+1)).concat(bench)
   const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,num('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100))
   const ref=results.at(-1)
@@ -195,6 +197,10 @@ function run(scroll){
    (roll.length?tab('보유 기간별 연복리 수익률','Rolling Returns',['평균 / 최저 / 최고',...labels],roll):'')+
    results.map((r,i)=>tab(labels[i]+' 주요 낙폭','Drawdowns',['하락 시작','저점','회복','낙폭'],r.drawdowns.slice(0,10).map(d=>[date(d.start),date(d.trough),d.recovered?date(d.recovered):'미회복',pct(d.dd)]))).join('')+
    tab('자산 간 상관관계','Asset Correlations',['종목',...symbols],ret.map((a,i)=>[symbols[i],...ret.map(b=>corr(a,b))]))
+  const box=$('btOverview')
+  const full=fold('상세 성과 및 벤치마크 비교',[...box.children].slice(2))
+  full.insertAdjacentHTML('beforebegin','<div id="btDash"></div>')
+  dashboard($('btDash'),results.slice(0,-1).map(r=>({balance:r.real,growth:r.cagr,mdd:r.mdd,vol:r.vol,sharpe:r.sharpe})))
   $('btOut').hidden=false
   draw(results,labels,initial,start,end,until,note)
   if(scroll)$('btOut').scrollIntoView()
