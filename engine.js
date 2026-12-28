@@ -1,5 +1,12 @@
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0}) {
+ // Mulberry32: replay the same sample draws across allocations and detail views.
+ if(seed!==undefined)random=()=>{
+  let z=seed=(seed+0x6D2B79F5)|0
+  z=Math.imul(z^(z>>>15),z|1)
+  z^=z+Math.imul(z^(z>>>7),z|61)
+  return ((z^(z>>>14))>>>0)/4294967296
+ }
  if(!Number.isInteger(years)||years<1||years>60||!Number.isInteger(count)||count<1||count>100000)throw Error('계산 기간 또는 횟수를 확인하세요.')
  if(!Number.isInteger(worst)||worst<0||worst>years)throw Error('앞으로 옮길 연수는 투자 기간 이내로 설정하세요.')
  if(!['deposit','withdraw','percent','none'].includes(flow)||![1,3,12].includes(frequency)||![0,1,3,6,12].includes(rebalance)||!['month','year','block','rolling'].includes(mode))throw Error('계산 설정을 확인하세요.')

@@ -22,7 +22,7 @@ const form=$('btForm')
 $('btBench').innerHTML=opts
 $('btStart').max=$('btEnd').max=date(latest)
 function loadDefaults(){
- const allocations={TQQQ:[50,80,0],SOXL:[20,20,0],'^BTC':[0,0,5],TSLA:[0,0,5],AAPL:[0,0,5],SCHD:[0,0,5],QQQ:[20,0,70],SOXX:[10,0,10]}
+ const allocations=defaultMix
  $('btBody').replaceChildren()
  $('btN').value=3
  for(const [ticker,weights] of Object.entries(allocations))add(ticker,...weights)
@@ -105,7 +105,16 @@ function reset(){
  load(linkWeights)
 }
 $('btAdd').onclick=()=>{add(tickers.find(t=>![...$('btBody').querySelectorAll('select')].some(el=>el.value===t))||'QQQ');sync()}
-function loadMonte(){load(Object.fromEntries(names.map((t,i)=>[t,num('w'+i)])))}
+function loadMonte(){
+ const sets=groups()
+ $('btBody').replaceChildren()
+ names.forEach((t,i)=>{
+  const values=sets.map(w=>Number((w[i]*100).toFixed(6)))
+  if(i<8||values.some(v=>v>0))add(t,...values)
+ })
+ $('btN').value=sets.length
+ sync()
+}
 $('btCopy').onclick=loadMonte
 $('btReset').onclick=reset
 form.oninput=sync
