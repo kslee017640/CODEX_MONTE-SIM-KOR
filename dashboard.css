@@ -69,3 +69,10 @@ html.dark{--p0:#86c4ff;--p1:#c6adff;--p2:#58e2bd;--p3:#ffce70;--negative:#ffa6a6
 #config>h2:first-child{margin-bottom:12px}
 #bt .basicGrid .btNote{margin:0}
 #btForm .row:has(#btSum),#config .row:has(#sum){padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.quickGrid{grid-template-columns:minmax(80px,1.2fr) repeat(var(--cols),minmax(0,1fr))}
+.quickGrid>span{justify-content:space-between}
+html body .quickGrid button.question{width:24px;height:28px}
+html body .quickGrid button.question::before{inset:6px 4px}
+.curves .toggles,#btGraph .row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:3px;align-items:center}
+#btGraph .btMdd{align-items:center;justify-content:flex-start;gap:2px}
+#btGraph .btMdd b{margin-left:auto}

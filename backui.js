@@ -13,7 +13,8 @@ const tickers=Object.keys(data).filter(n=>n!=='CPI')
 const date=t=>Math.floor(t/12)+1985+'-'+String(t%12+1).padStart(2,'0')
 const idx=s=>(Number(s.slice(0,4))-1985)*12+Number(s.slice(5))-1
 const latest=data.CPI.length-1
-const heading=(ko,en)=>'<h3>'+ko+'<span class="english-title" lang="en">'+en+'</span></h3>'
+const headingHelp={'자산 간 상관관계':'자산 간 상관관계','보유 기간별 연복리 수익률':'보유 기간별 연복리 수익률'}
+const heading=(ko,en)=>'<h3>'+ko+(headingHelp[ko]?question(headingHelp[ko]):ko.endsWith('주요 낙폭')?question('현재 낙폭과 최대 낙폭'):'')+'<span class="english-title" lang="en">'+en+'</span></h3>'
 const tab=(ko,en,cols,body)=>heading(ko,en)+table('',cols,body).replace('<h3></h3>','')
 const opts=tickers.map(t=>'<option>'+t+'</option>').join('')
 const linkWeights={QQQ:40,VGTSX:20,VGSIX:10,VBMFX:30}
@@ -130,7 +131,7 @@ function draw(results,labels,initial,start,end,until,note){
   let worst=0
   return r.history.map(h=>worst=Math.min(worst,h.dd))
  })
- root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> 물가 반영</label><label><input id=btLog type=checkbox checked> 로그 눈금</label><label><input id=btDD type=checkbox> 낙폭 보기</label></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div><small>최대 낙폭(MDD)은 시작부터 선택한 월까지 월말 기준으로 고점에서 가장 크게 하락한 비율입니다. 입출금과 물가 조정은 제외합니다.</small>'
+ root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> <span>물가 반영</span></label>'+question('그래프의 물가 반영')+'<label><input id=btLog type=checkbox checked> <span>로그 눈금</span></label>'+question('로그 눈금')+'<label><input id=btDD type=checkbox> <span>낙폭 보기</span></label>'+question('현재 낙폭과 최대 낙폭')+'</div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div><small>최대 낙폭(MDD)은 시작부터 선택한 월까지 월말 기준으로 고점에서 가장 크게 하락한 비율입니다. 입출금과 물가 조정은 제외합니다.</small>'
  if(until>start)$('btLines').insertAdjacentHTML('beforebegin','<p class="btNote">음영 구간은 상장 전 '+note+'</p>')
  function plot(){
   const dd=$('btDD').checked,real=$('btReal').checked,log=!dd&&$('btLog').checked
@@ -156,7 +157,7 @@ function draw(results,labels,initial,start,end,until,note){
   function show(){
    const i=num('btCursor')
    $('btMark').setAttribute('d','M'+x(i+1)+' 16V270')
-   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong><div class=btMdd>최대 낙폭 (MDD)<b>'+pct(mdd[k][i])+'</b></div></div>').join('')+'</div>'
+   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong><div class=btMdd>최대 낙폭 (MDD)'+question('현재 낙폭과 최대 낙폭')+'<b>'+pct(mdd[k][i])+'</b></div></div>').join('')+'</div>'
   }
   $('btCursor').oninput=show
   show()

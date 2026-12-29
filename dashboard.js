@@ -20,7 +20,8 @@ function dashboard(root,items,mc=false){
   const cell=(key,label,fmt,dir=1)=>{
    const raw=items.map(a=>a[key]),valid=raw.filter(Number.isFinite)
    const best=dir===1?Math.max(...valid):Math.min(...valid)
-   return '<span>'+label+'</span>'+raw.map(v=>'<b class="'+(v<0?'negative ':'')+(v===best&&valid.length>1&&valid.some(x=>x!==best)?'winner':'')+'">'+(Number.isFinite(v)?fmt(v):'—')+'</b>').join('')
+   const topic={balance:'비교 잔액',growth:'연복리 수익률',mdd:'현재 낙폭과 최대 낙폭',vol:'연환산 변동성',sharpe:'샤프 지수'}[key]
+   return '<span>'+label+question(topic)+'</span>'+raw.map(v=>'<b class="'+(v<0?'negative ':'')+(v===best&&valid.length>1&&valid.some(x=>x!==best)?'winner':'')+'">'+(Number.isFinite(v)?fmt(v):'—')+'</b>').join('')
   }
   const pc=x=>(x*100).toFixed(1)+'%'
   matrix.innerHTML='<span>지표</span>'+items.map((a,i)=>'<strong style="color:'+seriesColor(i)+'">P'+(i+1)+'</strong>').join('')+
@@ -57,8 +58,8 @@ function dashboard(root,items,mc=false){
   cursor()
  }
  if(mc){
-  chart.innerHTML='<h3>전체 성장 비교<span class="english-title">Portfolio Growth</span></h3><div class="segments"><button>하위 10%</button><button>중앙값</button><button>상위 10%</button></div><div class="picture"></div><input type="range" aria-label="비교 시점" min="0" max="'+year+'" value="'+year+'"><output></output><div class="toggles"><label><input type="checkbox" checked> 물가 반영</label><label><input type="checkbox" checked> 로그 눈금</label></div><p class="explain">연도별 백분위를 연결한 선입니다. 시작 평가액이 다르면 투자금은 개별 그래프에서 확인하세요.</p>'
-  const buttons=chart.querySelectorAll('button')
+  chart.innerHTML='<h3>전체 성장 비교'+question('백분위와 중앙값')+'<span class="english-title">Portfolio Growth</span></h3><div class="segments"><button>하위 10%</button><button>중앙값</button><button>상위 10%</button></div><div class="picture"></div><input type="range" aria-label="비교 시점" min="0" max="'+year+'" value="'+year+'"><output></output><div class="toggles"><label><input type="checkbox" checked> 물가 반영</label>'+question('그래프의 물가 반영')+'<label><input type="checkbox" checked> 로그 눈금</label>'+question('로그 눈금')+'</div><p class="explain">연도별 백분위를 연결한 선입니다. 시작 평가액이 다르면 투자금은 개별 그래프에서 확인하세요.</p>'
+  const buttons=chart.querySelectorAll('.segments button')
   const mark=()=>buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===q))
   mark()
   buttons.forEach((b,i)=>b.onclick=()=>{q=i;mark();plot()})
@@ -79,6 +80,13 @@ function fold(title,nodes,where=nodes[0]){
  return d
 }
 function arrange(){
+ const hints={btPeriod:'백테스트 분석 기간',btCash:'월말 순납입액',btEstimate:'상장 전 지수·레버리지 추정',btAdjust:'납입·인출액의 물가 반영',btReb:'리밸런싱',btBench:'벤치마크',btRf:'무위험 수익률과 초과수익률',latest:'최신 종가 반영',stress:'스트레스 테스트',drag:'연간 성장배수 차감률'}
+ for(const [id,key] of Object.entries(hints)){
+  const field=$(id),label=field.parentElement
+  const title=label.querySelector('.english-title')||field
+  title.insertAdjacentHTML('beforebegin',question(key))
+ }
+
  const tools=fold('환율 · 용어 · 원본 자료',[$('fxBox'),$('guide'),$('photo'),$('linkData')],$('tabs'))
  $('tabs').after(tools)
  for(const id of ['photo','linkData','btTab','calc'])$(id).addEventListener('click',()=>tools.open=false)
