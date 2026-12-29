@@ -76,3 +76,9 @@ html body .quickGrid button.question::before{inset:6px 4px}
 .curves .toggles,#btGraph .row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:3px;align-items:center}
 #btGraph .btMdd{align-items:center;justify-content:flex-start;gap:2px}
 #btGraph .btMdd b{margin-left:auto}
+.library :is(input,select){display:block;width:100%;margin:6px 0}
+.library button{min-height:42px;margin:4px 6px 4px 0}
+.library p,.goalRow{font-size:13px}
+.library [role=status]{font-weight:600;color:var(--sea)}
+.analysisPanel .quickGrid,.targets .quickGrid{grid-template-columns:86px repeat(var(--cols),minmax(0,1fr));font-size:clamp(12px,3.2vw,16px)}
+.targets input{width:100%;margin:6px 0;font-size:16px}

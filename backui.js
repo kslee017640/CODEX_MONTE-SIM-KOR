@@ -117,6 +117,12 @@ function loadMonte(){
  sync()
 }
 $('btCopy').onclick=loadMonte
+allocationLibrary(document.querySelector('#btForm .allocations'),tickers,()=>read().portfolios,sets=>{
+ $('btN').value=sets.length
+ $('btBody').replaceChildren()
+ for(const t of new Set(sets.flatMap(Object.keys)))add(t,...sets.map(p=>Number(((p[t]||0)*100).toFixed(10))))
+ sync()
+})
 $('btReset').onclick=reset
 form.oninput=sync
 const sum=a=>a.reduce((s,x)=>s+x,0)
@@ -201,7 +207,14 @@ function run(scroll){
   const box=$('btOverview')
   const full=fold('상세 성과 및 벤치마크 비교',[...box.children].slice(2))
   full.insertAdjacentHTML('beforebegin','<div id="btDash"></div>')
-  dashboard($('btDash'),results.slice(0,-1).map(r=>({balance:r.real,growth:r.cagr,mdd:r.mdd,vol:r.vol,sharpe:r.sharpe})))
+  dashboard($('btDash'),results.slice(0,-1).map((r,i)=>{
+   const principal=initial+sum(r.history.map(h=>Math.max(0,h.cash)))
+   const profit=r.balance+sum(r.history.map(h=>Math.max(0,-h.cash)))-principal
+   const d=r.drawdowns[0],weights=portfolios[i]
+   return {balance:r.real,growth:r.cagr,mdd:r.mdd,vol:r.vol,sharpe:r.sharpe,sortino:r.sortino,
+    calmar:r.mdd<0?r.cagr/-r.mdd:NaN,exposure:exposure(Object.keys(weights),Object.values(weights)),
+    principal,profit,recovery:d?d.recovered-d.trough:0}
+  }))
   $('btOut').hidden=false
   draw(results,labels,initial,start,end,until,note)
   if(scroll)$('btOut').scrollIntoView()

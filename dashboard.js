@@ -15,6 +15,7 @@ function dashboard(root,items,mc=false){
  const matrix=root.querySelector('.quickGrid'),chart=root.querySelector('.curves')
  matrix.style.setProperty('--cols',n)
  root.querySelector('.explain').textContent=(mc?'각 지표는 50백분위입니다. ':'')+'잔액은 물가 반영, 수익률은 명목 기준입니다. MDD는 입출금을 제외한 월말 최대 낙폭입니다.'
+ const updateAnalysis=analysisPanel(root,items,mc)
  function draw(){
   root.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.fx)===+local))
   const cell=(key,label,fmt,dir=1)=>{
@@ -27,6 +28,7 @@ function dashboard(root,items,mc=false){
   matrix.innerHTML='<span>지표</span>'+items.map((a,i)=>'<strong style="color:'+seriesColor(i)+'">P'+(i+1)+'</strong>').join('')+
    cell('balance',local?'잔액(원)':'잔액($)',v=>compactAmount(v,local))+
    cell('growth','연복리',pc)+cell('mdd','MDD',pc)+cell('vol','변동성',pc,-1)+cell('sharpe','샤프',v=>v.toFixed(2))
+  updateAnalysis(local)
   if(mc)plot()
  }
  root.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{local=!!+b.dataset.fx;draw()})
@@ -80,6 +82,11 @@ function fold(title,nodes,where=nodes[0]){
  return d
 }
 function arrange(){
+ allocationLibrary($('weights'),names,()=>groups().map(w=>Object.fromEntries(names.flatMap((t,i)=>w[i]?[[t,w[i]]]:[]))),sets=>{
+  $('mcN').value=sets.length
+  names.forEach((t,i)=>sets.forEach((p,j)=>$(weightId(i,j)).value=Number(((p[t]||0)*100).toFixed(10))))
+  $('mcN').dispatchEvent(new Event('input',{bubbles:true}))
+ })
  const hints={btPeriod:'백테스트 분석 기간',btCash:'월말 순납입액',btEstimate:'상장 전 지수·레버리지 추정',btAdjust:'납입·인출액의 물가 반영',btReb:'리밸런싱',btBench:'벤치마크',btRf:'무위험 수익률과 초과수익률',latest:'최신 종가 반영',stress:'스트레스 테스트',drag:'연간 성장배수 차감률'}
  for(const [id,key] of Object.entries(hints)){
   const field=$(id),label=field.parentElement
@@ -144,4 +151,92 @@ function arrange(){
   $(id).append(back.cloneNode(true))
   $(id).lastElementChild.onclick=back.onclick
  }
+}
+
+function exposure(symbols,weights){
+ const leverage={TQQQ:3,SOXL:3,BULZ:3,FNGU:3,USD:2,QLD:2,BITX:2,BITU:2}
+ return symbols.reduce((a,t,i)=>a+weights[i]*(leverage[t]||1),0)
+}
+function analysisPanel(root,items,mc){
+ const panel=document.createElement('details')
+ panel.className='fold analysisPanel'
+ panel.innerHTML='<summary>원금 · 순수익 · 회복 기간 · 위험 지표</summary><div class="quickGrid"></div><p class="explain"></p>'
+ root.querySelector('.curves').before(panel)
+ const grid=panel.querySelector('.quickGrid')
+ grid.style.setProperty('--cols',items.length)
+ const head='<span>지표</span>'+items.map((_,i)=>'<strong style="color:'+seriesColor(i)+'">P'+(i+1)+'</strong>').join('')
+ const row=(label,key,fmt,topic)=>'<span>'+label+(topic?question(topic):'')+'</span>'+items.map(a=>'<b class="'+(a[key]<0?'negative':'')+'">'+(Number.isFinite(a[key])?fmt(a[key]):key==='recovery'?'미회복':'—')+'</b>').join('')
+ const ratio=v=>v.toFixed(2),percent=v=>(v*100).toFixed(1)+'%'
+ function money(local){
+  panel.querySelector('p').textContent=(mc?'원금·순수익·지수는 경로별 중앙값입니다. 미회복 경로는 회복 기간 중앙값에서 제외합니다. ':'')+(local?'원화':'달러')+' 명목 기준이며 순수익은 인출액을 포함합니다. 목표 노출은 설정 비중 기준입니다.'
+  const amount=v=>(v<0?'−':'')+compactAmount(Math.abs(v),local)
+  grid.innerHTML=head+row('납입 원금','principal',amount,'납입 원금과 순수익')+row('순수익','profit',amount,'납입 원금과 순수익')+
+   (mc?row('원금 손실','loss',pct,'원금 손실 확률'):'')+
+   row('회복 기간','recovery',v=>v+'개월','최대 낙폭 회복 기간')+(mc?row('미회복','unrecovered',percent,'최대 낙폭 회복 기간'):'')+
+   row('소르티노','sortino',ratio,'소르티노 지수')+row('칼마','calmar',ratio,'칼마 지수')+row('목표 노출','exposure',v=>ratio(v)+'배','목표 노출 배수')
+ }
+ if(!mc)return money
+ const goals=document.createElement('details')
+ goals.className='fold targets'
+ goals.innerHTML='<summary>목표 자산 달성 확률</summary><div class="goalRow">투자 만기 기준 '+question('목표 달성 확률')+'</div><div class="segments"><button type="button">실질 · 현재 가치</button><button type="button">명목 · 미래 가치</button></div><label>목표 금액 (억 원)<input type="number" min="0.0001" step="any" placeholder="직접 입력 · 예시 5"></label><div class="quickGrid"></div><p class="explain"></p>'
+ panel.before(goals)
+ const field=goals.querySelector('input'),output=goals.querySelector('.quickGrid')
+ output.style.setProperty('--cols',items.length)
+ let real=1
+ function update(){
+  const targets=[10,30,50,100],fxRate=manualRate||fx.rate
+  if(field.valueAsNumber>0&&!targets.includes(field.valueAsNumber))targets.unshift(field.valueAsNumber)
+  goals.querySelectorAll('.segments button').forEach((b,i)=>b.setAttribute('aria-pressed',i!==real))
+  output.innerHTML=head.replace('지표','목표')+targets.map(t=>'<span>'+t+'억</span>'+items.map(a=>'<b>'+pct(probability(a.terminal[real],t*1e8/fxRate))+'</b>').join('')).join('')
+  goals.querySelector('p').textContent=(field.value&&!field.validity.valid?'0.0001억 원 이상으로 입력하세요. ':'')+'환율 '+fxRate.toLocaleString('ko-KR')+'원 고정 · 만기 잔액 기준이며 인출액은 제외합니다.'
+ }
+ goals.querySelectorAll('.segments button').forEach((b,i)=>b.onclick=()=>{real=1-i;update()})
+ field.oninput=update
+ return local=>{money(local);update()}
+}
+
+// Save only weights, never balances or cash flow settings.
+function allocationLibrary(anchor,symbols,readWeights,restore){
+ const box=document.createElement('details')
+ box.className='fold library'
+ box.innerHTML='<summary>배분 저장 · 불러오기</summary><p>이 브라우저에 종목과 비중만 저장합니다. 투자금과 납입금은 저장하지 않습니다.</p><label>저장 이름<input maxlength="40" placeholder="예시 · 장기 투자"></label><button type="button">현재 배분 저장</button><select aria-label="저장한 배분"></select><button type="button">불러오기</button><button type="button">삭제</button><p role="status"></p>'
+ anchor.before(box)
+ const [save,load,del]=box.querySelectorAll('button'),field=box.querySelector('input'),list=box.querySelector('select'),msg=box.querySelector('[role=status]')
+ const key='portfolio.allocations.v1'
+ function entries(){
+  const arr=JSON.parse(localStorage.getItem(key)||'[]')
+  if(!Array.isArray(arr))throw Error()
+  return arr
+ }
+ function refresh(id=list.value){
+  list.replaceChildren(...entries().map(o=>new Option(o.name,o.id)))
+  list.value=id
+  if(list.selectedIndex<0)list.selectedIndex=0
+  load.disabled=del.disabled=!list.length
+ }
+ function safe(fn){
+  try{fn()}catch{msg.textContent='브라우저 저장 공간을 확인해 주세요. 기존 배분은 그대로 유지됩니다.'}
+ }
+ box.ontoggle=()=>{if(box.open)safe(()=>refresh())}
+ field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click()}}
+ save.onclick=()=>safe(()=>{
+  const name=field.value.trim(),sets=readWeights()
+  if(!name)return msg.textContent='저장 이름을 입력해 주세요.'
+  if(sets.some(p=>Object.values(p).some(x=>!Number.isFinite(x)||x<0)||Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-1)>1e-8))return msg.textContent='각 배분의 합계를 100%로 맞춰 주세요.'
+  const arr=entries()
+  if(arr.some(o=>o.name===name))return msg.textContent='이미 있는 이름입니다. 다른 이름을 입력해 주세요.'
+  const id=String(Date.now())
+  localStorage.setItem(key,JSON.stringify([...arr,{name,sets,id}]))
+  refresh(id);field.value='';msg.textContent='저장했습니다.'
+ })
+ load.onclick=()=>safe(()=>{
+  const {sets}=entries().find(o=>o.id===list.value)
+  if(!Array.isArray(sets)||!sets.length||sets.length>3||sets.some(p=>Object.entries(p).some(([t,x])=>!symbols.includes(t)||!Number.isFinite(x)||x<0)||Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-1)>1e-8))return msg.textContent='이 탭에서 지원하지 않는 종목이나 잘못된 비중이 있습니다.'
+  restore(sets);msg.textContent='저장한 배분을 적용했습니다.'
+ })
+ del.onclick=()=>safe(()=>{
+  if(!confirm('선택한 저장 배분을 삭제하시겠습니까?'))return
+  localStorage.setItem(key,JSON.stringify(entries().filter(o=>o.id!==list.value)))
+  refresh();msg.textContent='삭제했습니다.'
+ })
 }

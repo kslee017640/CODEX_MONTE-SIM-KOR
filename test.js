@@ -137,3 +137,25 @@ assert.equal(bt(twoMonths,0,1,{a:.5,b:.5},100,0,0).balance,200)
 assert.equal(bt(twoMonths,0,1,{a:.5,b:.5},100,0,1).balance,225)
 assert.equal(bt(twoMonths,0,1,{a:1},100,10,1,true).balance,222)
 assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
+
+// Monthly path tests for principal, net profit, recovery and Calmar.
+{
+ const path=(f,settings={})=>sim(Array.from({length:12},(_,i)=>[f[i]??1,1]),{...opts,weights:[1],adjust:false,...settings}).metrics.map(m=>m[0])
+ const recovered=path([1.25,.5,1,2,1.2])
+ assert.equal(recovered[18],2)
+ assert.equal(recovered[19],1)
+ assert.equal(recovered[17],50)
+ const open=path([.5,2,.25])
+ assert.ok(Number.isNaN(open[18]))
+ assert.equal(open[17],-75)
+ const deposits=path([],{amount:10,flow:'deposit'})
+ assert.equal(deposits[16],220)
+ assert.equal(deposits[17],0)
+ assert.equal(deposits[18],0)
+ assert.ok(Number.isNaN(deposits[19]))
+ assert.equal(path([.5],{amount:40,flow:'withdraw'})[17],-50)
+ assert.equal(path([],{amount:15,flow:'withdraw'})[17],0)
+ const projected=sim(Array.from({length:12},()=>[1,2]),{...opts,weights:[1],amount:1,adjust:true}).metrics
+ assert.equal(projected[16][0],8290)
+ assert.equal(projected[17][0],0)
+}
