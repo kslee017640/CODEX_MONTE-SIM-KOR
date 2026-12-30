@@ -109,6 +109,13 @@ def refresh():
                   factors=[round(factors[t],10) for t in BASE+EXTRA])
     print(snapshot)
     update_bills(snapshot)
+    import won_history
+    try:
+        snapshot['won']=won_history.refresh(won_history.download('https://data.bis.org/static/bulk/WS_XRU_csv_col.zip'),len(rows))
+    except Exception as err:
+        print('::warning::Keeping prior BIS history',err)
+        snapshot['won']=json.loads(dest.read_text())['won']
+        require(len(snapshot['won'])>=325+len(rows),'Incomplete BIS history')
     dest.write_text(json.dumps(snapshot,allow_nan=False))
     for name,value in [('months',rows),('extra',extra)]:
         Path(name+'.json').write_text(json.dumps(value,allow_nan=False))

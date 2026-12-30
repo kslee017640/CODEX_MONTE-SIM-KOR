@@ -195,3 +195,36 @@ assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
   assert.deepEqual(result[2],sim(input,{...p,rates:null}).metrics[2])
  }
 }
+
+// Moving-average KRW basis, tax on sales only, and transaction expenses.
+{
+ const account=require('./ledger'),bt=require('./backtest')
+ const c={fx:1000,fee:0,spread:0,exchange:0,reb:0,gain:.22,free:0,div:0,exit:false,taxable:[true],yields:[0]}
+ const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,x+' vs '+y)
+ function finish(changes={},factor=1,spot=1000){
+  const a=account({...c,...changes},[1],100)
+  a.step([factor],1,spot,0,0,false,true,true)
+  return a
+ }
+ close(finish({},2).value,200)
+ close(finish({exit:true},2).value,178)
+ close(finish({exit:true,free:50000},2).value,189)
+ close(finish({exit:true},1,1250).value,95.6)
+ close(finish({exit:true,fee:.01,spread:.01,exchange:.01}).value,100*.99**2*.98/1.02)
+ close(finish({div:.15,yields:[.12]}).value,99.85)
+ const a=account({...c,exit:true},[1],100)
+ a.step([1.5],1,1000,-75,0,false,false,false)
+ a.step([1/3],1,1000,0,0,false,true,true)
+ close(a.report()[3],0)
+ const two={...c,taxable:[true,true],yields:[0,0],reb:.01,gain:0}
+ const r=account(two,[.5,.5],100)
+ r.step([2,1],1,1000,0,0,true,true,true)
+ close(r.report()[0],.5)
+ const data=Array.from({length:12},(_,i)=>[i%2?1.2:.92,1,1])
+ const cost={...two,fee:.001,exchange:.001,gain:.22,exit:true,moves:data.map(()=>1.01),history:Array.from({length:13},(_,i)=>1000*1.01**i)}
+ const mc=sim(data,{...opts,cost,amount:20,rebalance:3})
+ const result=bt({X:data.map(r=>r[0]),Y:data.map(()=>1),CPI:data.map(()=>1)},0,11,{X:.5,Y:.5},100,20,3,false,0,cost)
+ close(mc.metrics[2][0],result.balance)
+ close(mc.metrics[0][0],result.cagr)
+ mc.expenses.forEach((v,i)=>close(v,result.expenses[i]))
+}

@@ -99,6 +99,7 @@ function load(w){
 }
 function reset(){
  form.reset()
+ if($('btCost')){$('btCost').value='0';$('btCost').onchange()}
  $('btPeriod').value='link'
  resetCurrency('bt')
  $('btCapital').value=10000
@@ -166,7 +167,7 @@ function draw(results,labels,initial,start,end,until,note){
   function show(){
    const i=num('btCursor')
    $('btMark').setAttribute('d','M'+x(i+1)+' 16V270')
-   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):usd(a[i+1]))+'</strong><div class=btMdd>최대 낙폭 (MDD)'+question('현재 낙폭과 최대 낙폭')+'<b>'+pct(mdd[k][i])+'</b></div></div>').join('')+'</div>'
+   $('btValue').innerHTML='<b>'+date(start+i)+(start+i<until?' · 추정 포함':'')+'</b><div class=btSummary>'+series.map((a,k)=>'<div><i class=btColor style="background:'+palette[k]+'"></i>'+labels[k]+'<strong>'+(dd?pct(a[i+1]):results[k].expenses?dollar(a[i+1])+'<span class="krw">당시 환율 · '+won(a[i+1],wonRates[start+i+1])+'</span>':usd(a[i+1]))+'</strong><div class=btMdd>최대 낙폭 (MDD)'+question('현재 낙폭과 최대 낙폭')+'<b>'+pct(mdd[k][i])+'</b></div></div>').join('')+'</div>'
   }
   $('btCursor').oninput=show
   show()
@@ -184,10 +185,10 @@ function run(scroll){
   palette[portfolios.length]=seriesColor(3)
   for(let j=0;j<portfolios.length;j++)palette[j]=seriesColor(j)
   const labels=portfolios.map((_,i)=>'포트폴리오 '+(i+1)).concat(bench)
-  const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100))
+  const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100,costConfig('bt',Object.keys(p).filter(t=>p[t]>0),wonRates[start])))
   const ref=results.at(-1)
   const summary=[['최종 잔액 (명목)',r=>usd(r.balance)],['최종 잔액 (실질)',r=>usd(r.real)],['연복리 수익률',r=>pct(r.cagr)],['연환산 변동성',r=>r.returns.length>1?pct(r.vol):'—'],['최대 낙폭 (입출금 제외)',r=>pct(r.mdd)],['샤프 지수',r=>r.sharpe?.toFixed(2)??'—'],['소르티노 지수',r=>r.sortino?.toFixed(2)??'—'],['벤치마크 상관계수',r=>corr(r.returns,ref.returns)]]
-  $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+span+' · 세전 총수익<br>'+reason+'<br>'+note+'</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
+  $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+span+(ref.expenses?' · 비용·세금 적용':' · 세전 총수익')+'<br>'+reason+'<br>'+note+'</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
   const annual=results[0].years.map((y,i)=>[y.year+'년'+(y.months===12?'':' ('+y.months+'개월)'),...results.flatMap(r=>[pct(r.years[i].factor-1),usd(r.years[i].balance)])]).reverse()
   const monthly=results[0].history.map((h,i)=>[date(h.t),...results.flatMap(r=>[pct(r.history[i].r),usd(r.history[i].balance)]),...symbols.filter(t=>t!==bench).map(t=>pct(data[t][h.t]-1))]).reverse()
   const cols=['기간',...labels.flatMap(n=>[n+' 수익률',n+' 잔액'])]
@@ -196,7 +197,7 @@ function run(scroll){
    return [sum(a)/a.length,Math.min(...a),Math.max(...a)].map(pct).join(' / ')
   })])
   const ret=symbols.map(t=>data[t].slice(start,end+1).map(v=>v-1))
-  const match=start===384&&end===502&&num('btReb')===12&&initial===10000&&!cashValue('btCash')&&Object.keys(linkWeights).every(t=>Math.abs((portfolios[0][t]||0)-linkWeights[t]/100)<1e-9)
+  const match=!ref.expenses&&start===384&&end===502&&num('btReb')===12&&initial===10000&&!cashValue('btCash')&&Object.keys(linkWeights).every(t=>Math.abs((portfolios[0][t]||0)-linkWeights[t]/100)<1e-9)
   if(match&&bench==='VFINX'){
    $('btOverview').innerHTML+=tab('공유 원본과 비교 · 최종 잔액','Original Report Comparison',['구분','원본','앱 계산'],[['포트폴리오 1',usd(28388),usd(results[0].balance)],['VFINX',usd(38043),usd(ref.balance)]])+'<p>시세 출처와 수익률 정밀도에 따라 결과가 다를 수 있습니다. 원본 금액은 공유 링크 조회 당시 수치입니다.</p>'
   }
@@ -220,6 +221,7 @@ function run(scroll){
     calmar:r.mdd<0?r.cagr/-r.mdd:NaN,exposure:exposure(Object.keys(weights),Object.values(weights)),
     principal,profit,recovery:d?d.recovered-d.trough:0}
   }))
+  if(ref.expenses)full.insertAdjacentHTML('beforebegin',costReport(results,false,bench,start,end))
   $('btOut').hidden=false
   draw(results,labels,initial,start,end,until,note)
   if(scroll)$('btOut').scrollIntoView()
@@ -255,7 +257,7 @@ function openBT(open){
  }
  $('bt').hidden=!open
  $('btTab').classList.toggle('active',open)
- subtitle.textContent=open?'월별 과거 실적 · 세전 · 분배금 재투자 · '+date(latest)+'까지':oldSub
+ subtitle.textContent=open?'월별 과거 실적 · 분배금 재투자 · '+date(latest)+'까지':oldSub
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
  if(open){
   if(first){loadDefaults();run(false);first=false}

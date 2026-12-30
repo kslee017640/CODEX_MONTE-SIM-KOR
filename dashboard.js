@@ -127,6 +127,7 @@ function arrange(){
  })
  const bt=$('btForm'),btBase=bt.querySelector('.inputs')
  const btAdvanced=fold('고급 설정 <small></small>',[bt.querySelector('p'),row('btEstimate'),row('btAdjust'),row('btRf'),$('btSources').closest('details')],btBase.nextElementSibling)
+ addCosts('mc',advanced);addCosts('bt',btAdvanced)
  btBase.classList.add('basicGrid')
  btBase.append($('btCoverage').parentElement)
  allocationTools('mc',$('weights'))
