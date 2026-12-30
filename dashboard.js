@@ -15,6 +15,13 @@ function dashboard(root,items,mc=false){
  const matrix=root.querySelector('.quickGrid'),chart=root.querySelector('.curves')
  matrix.style.setProperty('--cols',n)
  root.querySelector('.explain').textContent=(mc?'각 지표는 50백분위입니다. ':'')+'잔액은 물가 반영, 수익률은 명목 기준입니다. MDD는 입출금을 제외한 월말 최대 낙폭입니다.'
+ const tags=aliases(mc?'mc':'bt').slice(0,n)
+ if(tags.some((t,i)=>t!=='P'+(i+1))){
+  const legend=document.createElement('div')
+  legend.className='aliasKey'
+  legend.textContent=tags.map((t,i)=>t==='P'+(i+1)?t:'P'+(i+1)+' '+t).join(' · ')
+  root.prepend(legend)
+ }
  const updateAnalysis=analysisPanel(root,items,mc)
  function draw(){
   root.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.fx)===+local))
@@ -87,9 +94,10 @@ function arrange(){
   names.forEach((t,i)=>sets.forEach((p,j)=>$(weightId(i,j)).value=Number(((p[t]||0)*100).toFixed(10))))
   $('mcN').dispatchEvent(new Event('input',{bubbles:true}))
  })
- const hints={btPeriod:'백테스트 분석 기간',btCash:'월말 순납입액',btEstimate:'상장 전 지수·레버리지 추정',btAdjust:'납입·인출액의 물가 반영',btReb:'리밸런싱',btBench:'벤치마크',btRf:'무위험 수익률과 초과수익률',latest:'최신 종가 반영',stress:'스트레스 테스트',drag:'연간 성장배수 차감률'}
+ const hints={archive:'장기 자료',btPeriod:'백테스트 분석 기간',btCash:'월말 순납입액',btEstimate:'상장 전 지수·레버리지 추정',btAdjust:'납입·인출액의 물가 반영',btReb:'리밸런싱',btBench:'벤치마크',btRf:'무위험 수익률과 초과수익률',latest:'최신 종가 반영',stress:'스트레스 테스트',drag:'연간 성장배수 차감률'}
  for(const [id,key] of Object.entries(hints)){
   const field=$(id),label=field.parentElement
+  label.htmlFor=id
   const title=label.querySelector('.english-title')||field
   title.insertAdjacentHTML('beforebegin',question(key))
  }
@@ -99,6 +107,7 @@ function arrange(){
  for(const id of ['photo','linkData','btTab','calc'])$(id).addEventListener('click',()=>tools.open=false)
  const form=$('config'),base=form.querySelector('.inputs')
  const advanced=fold('고급 설정 <small></small>',[form.querySelector('p'),$('quoteInfo'),...Array.from(form.children).slice(Array.from(form.children).indexOf(base)+1,Array.from(form.children).indexOf($('intervals'))+1)],base.nextElementSibling)
+ advanced.querySelector('.inputs').insertAdjacentHTML('beforeend','<label>최초 달성 목표 (억 원)<input id="firstTarget" type="number" step="any" min="0.0001" max="1000000" placeholder="추가 목표 · 예시 5"></label>')
  const basics=['initial','amount','rate','years','reb','flow','count','freq']
  const row=id=>$(id).parentElement
  advanced.querySelector('.inputs').prepend(row('latest'),row('adjust'))
@@ -120,6 +129,11 @@ function arrange(){
  const btAdvanced=fold('고급 설정 <small></small>',[bt.querySelector('p'),row('btEstimate'),row('btAdjust'),row('btRf'),$('btSources').closest('details')],btBase.nextElementSibling)
  btBase.classList.add('basicGrid')
  btBase.append($('btCoverage').parentElement)
+ allocationTools('mc',$('weights'))
+ allocationTools('bt',bt.querySelector('.allocations'))
+ currencyTools('mc',base)
+ currencyTools('bt',btBase)
+ $('config').oninput()
  function reflect(){
   $('valuation').hidden=!num('latest')
   presets.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',parseInt(b.textContent)===num('years')))
@@ -173,9 +187,10 @@ function analysisPanel(root,items,mc){
   grid.innerHTML=head+row('납입 원금','principal',amount,'납입 원금과 순수익')+row('순수익','profit',amount,'납입 원금과 순수익')+
    (mc?row('원금 손실','loss',pct,'원금 손실 확률'):'')+
    row('회복 기간','recovery',v=>v+'개월','최대 낙폭 회복 기간')+(mc?row('미회복','unrecovered',percent,'최대 낙폭 회복 기간'):'')+
-   row('소르티노','sortino',ratio,'소르티노 지수')+row('칼마','calmar',ratio,'칼마 지수')+row('목표 노출','exposure',v=>ratio(v)+'배','목표 노출 배수')
+   row('최장 미회복','longest',v=>v+'개월','최장 미회복')+row('소르티노','sortino',ratio,'소르티노 지수')+row('칼마','calmar',ratio,'칼마 지수')+row('목표 노출','exposure',v=>ratio(v)+'배','목표 노출 배수')
  }
  if(!mc)return money
+ pathReport(panel,items,head)
  const goals=document.createElement('details')
  goals.className='fold targets'
  goals.innerHTML='<summary>목표 자산 달성 확률</summary><div class="goalRow">투자 만기 기준 '+question('목표 달성 확률')+'</div><div class="segments"><button type="button">실질 · 현재 가치</button><button type="button">명목 · 미래 가치</button></div><label>목표 금액 (억 원)<input type="number" min="0.0001" step="any" placeholder="직접 입력 · 예시 5"></label><div class="quickGrid"></div><p class="explain"></p>'
@@ -202,6 +217,7 @@ function allocationLibrary(anchor,symbols,readWeights,restore){
  box.innerHTML='<summary>배분 저장 · 불러오기</summary><p>이 브라우저에 종목과 비중만 저장합니다. 투자금과 납입금은 저장하지 않습니다.</p><label>저장 이름<input maxlength="40" placeholder="예시 · 장기 투자"></label><button type="button">현재 배분 저장</button><select aria-label="저장한 배분"></select><button type="button">불러오기</button><button type="button">삭제</button><p role="status"></p>'
  anchor.before(box)
  const [save,load,del]=box.querySelectorAll('button'),field=box.querySelector('input'),list=box.querySelector('select'),msg=box.querySelector('[role=status]')
+ const tab=anchor.id==='weights'?'mc':'bt'
  const key='portfolio.allocations.v1'
  function entries(){
   const arr=JSON.parse(localStorage.getItem(key)||'[]')
@@ -226,17 +242,131 @@ function allocationLibrary(anchor,symbols,readWeights,restore){
   const arr=entries()
   if(arr.some(o=>o.name===name))return msg.textContent='이미 있는 이름입니다. 다른 이름을 입력해 주세요.'
   const id=String(Date.now())
-  localStorage.setItem(key,JSON.stringify([...arr,{name,sets,id}]))
+  localStorage.setItem(key,JSON.stringify([...arr,{name,sets,id,tags:aliases(tab)}]))
   refresh(id);field.value='';msg.textContent='저장했습니다.'
  })
  load.onclick=()=>safe(()=>{
-  const {sets}=entries().find(o=>o.id===list.value)
+  const {sets,tags}=entries().find(o=>o.id===list.value)
   if(!Array.isArray(sets)||!sets.length||sets.length>3||sets.some(p=>Object.entries(p).some(([t,x])=>!symbols.includes(t)||!Number.isFinite(x)||x<0)||Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-1)>1e-8))return msg.textContent='이 탭에서 지원하지 않는 종목이나 잘못된 비중이 있습니다.'
-  restore(sets);msg.textContent='저장한 배분을 적용했습니다.'
+  setAliases(tab,tags);restore(sets);msg.textContent='저장한 배분을 적용했습니다.'
  })
  del.onclick=()=>safe(()=>{
   if(!confirm('선택한 저장 배분을 삭제하시겠습니까?'))return
   localStorage.setItem(key,JSON.stringify(entries().filter(o=>o.id!==list.value)))
   refresh();msg.textContent='삭제했습니다.'
  })
+}
+
+function aliases(tab){
+ return [1,2,3].map(j=>$(tab+'Alias'+j)?.value.trim()||'P'+j)
+}
+function setAliases(tab,values=[]){
+ for(let i=0;i<3;i++)$(tab+'Alias'+(i+1)).value=String(values[i]||'').slice(0,16)
+}
+function allocationTools(tab,anchor){
+ const mc=tab==='mc',box=document.createElement('details')
+ box.className='fold editMix'
+ box.innerHTML='<summary>이름 · 비중 복사 · 100% 조정</summary>'+[1,2,3].map(i=>'<div><label>P'+i+'<input id="'+tab+'Alias'+i+'" maxlength="16" placeholder="이름 입력"></label><button type="button">100% 조정</button></div>').join('')+
+ '<div class="duplicate"><select aria-label="복사 원본"></select> → <select aria-label="복사 대상"></select><button type="button">비중 복사</button></div><small role="status"></small>'
+ anchor.before(box)
+ const size=$(tab+'N'),msg=box.querySelector('small')
+ const fields=i=>Array.from($(mc?'mcRows':'btBody').rows,r=>r.cells[i+1].querySelector('input'))
+ const [source,dest]=box.querySelectorAll('select')
+ function setup(){
+  const n=Number(size.value)
+  box.querySelectorAll('div').forEach((r,i)=>r.hidden=i===3?n<2:i>=n)
+  for(const select of [source,dest])select.replaceChildren(...Array.from({length:n},(_,i)=>new Option('P'+(i+1),i)))
+  dest.selectedIndex=n>1?1:0
+ }
+ box.ontoggle=setup
+ size.addEventListener('input',setup)
+ const update=text=>{size.dispatchEvent(new Event('input',{bubbles:true}));msg.textContent=text}
+ box.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
+  if(i===3){
+   const from=+source.value,to=+dest.value
+   if(from===to)return msg.textContent='다른 포트폴리오를 선택하세요.'
+   const a=fields(from),b=fields(to)
+   if(!confirm('P'+(to+1)+' 비중을 P'+(from+1)+' 비중으로 바꾸시겠습니까?'))return
+   b.forEach((el,k)=>el.value=a[k].value)
+   return update('P'+(to+1)+'에 비중을 복사했습니다.')
+  }
+  const inputs=fields(i),v=inputs.map(el=>+el.value),sum=v.reduce((a,b)=>a+b,0)
+  if(!sum||v.some(x=>x<0))return msg.textContent='양수 비중을 하나 이상 입력하고 음수는 제거해 주세요.'
+  const scaled=v.map(x=>x/sum*10000),units=scaled.map(Math.floor)
+  const order=v.map((_,j)=>j).sort((a,b)=>(scaled[b]-units[b])-(scaled[a]-units[a]))
+  for(let j=0,left=10000-units.reduce((a,b)=>a+b,0);j<left;j++)units[order[j]]++
+  inputs.forEach((el,j)=>el.value=units[j]/100)
+  update('P'+(i+1)+' 비중을 기존 비율에 따라 조정했습니다.')
+ })
+ setup()
+}
+function cashValue(id){return num(id)/Number($(id).dataset.exchange||1)}
+function resetCurrency(tab){$(tab+'Currency')?.convert(false)}
+function currencyTools(tab,base){
+ const ids=tab==='mc'?['initial','amount']:['btCapital','btCash']
+ const bar=document.createElement('div')
+ bar.className='currencyBar'
+ bar.id=tab+'Currency'
+ bar.innerHTML='<span>입력 통화</span><button type="button" aria-pressed="true">달러</button><button type="button" aria-pressed="false">원화</button><small></small>'
+ base.before(bar)
+ const buttons=bar.querySelectorAll('button')
+ for(const id of ids){
+  const el=$(id)
+  el.step='any'
+  el.dataset.max=el.max
+  el.dataset.min=el.min
+ }
+ bar.convert=local=>{
+  const rate=local?manualRate||fx.rate:1
+  for(const id of ids){
+   const el=$(id),value=cashValue(id)
+   el.dataset.exchange=rate
+   if(el.dataset.max)el.max=Number(el.dataset.max)*rate
+   if(el.dataset.min)el.min=Number(el.dataset.min)*rate
+   if(el.value!=='')el.value=Number((value*rate).toFixed(local?2:8))
+  }
+  bar.querySelector('small').textContent=local?'입력 환율 '+rate.toLocaleString('ko-KR')+'원 고정':''
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===+local))
+ }
+ function labels(){
+  const local=buttons[1].getAttribute('aria-pressed')==='true'
+  for(const id of ids){
+   const node=id==='initial'?$('initialLabel').firstChild:id==='btCapital'?$('btPreset').firstChild:($(id).labels[0]||$(id).parentElement).firstChild
+   node.data=node.data.replace(/\((?:\$|원)\)/,local?'(원)':'($)')
+  }
+ }
+ const convert=bar.convert
+ bar.convert=local=>{convert(local);labels()}
+ buttons.forEach((b,i)=>b.onclick=()=>{bar.convert(!!i);$(ids[0]).dispatchEvent(new Event('input',{bubbles:true}))})
+ $(ids[0]).form.addEventListener('input',labels)
+}
+function pathReport(panel,items,head){
+ const d=document.createElement('details')
+ d.className='fold riskReport'
+ panel.after(d)
+ const row=(name,values)=>'<span>'+name+'</span>'+values.map(x=>'<b>'+x+'</b>').join('')
+ const grid=body=>'<div class="quickGrid" style="--cols:'+items.length+'">'+body+'</div>'
+ const section=key=>'<h4>'+key+question(key)+'</h4>'
+ const labels=items[0].goals
+ let html='<summary>하락 위험 · 최초 달성'+(items.length>1?' · 승률':'')+'</summary>'+section('고점 대비 하락 확률')+grid(head+[30,40,50,60,70,80,90].map((v,j)=>row('−'+v+'% 이상',items.map(a=>pct(a.crashes[j])))).join(''))
+ html+=section('최초 달성')+'<p>현재 구매력 기준 · 도달한 경로의 중앙값과 도달 확률입니다. 계산 시 환율 '+items[0].goalRate.toLocaleString('ko-KR')+'원을 적용합니다.</p>'+
+ grid(head+labels.map((v,j)=>row(v+'억',items.map(a=>{
+  const {median:m,rate}=a.hits[j]
+  return (Number.isFinite(m)?(m===0?'시작':m+'개월'):'미달')+'<br>'+pct(rate)
+ }))).join(''))
+ if(items.length>1){
+  html+=section('포트폴리오 승률')+'<p>명목 만기 잔액 기준 · 각 행에서 왼쪽과 오른쪽 조합을 비교합니다.</p>'
+  let body='<span>대결</span><strong>왼쪽 승</strong><strong>동률</strong><strong>오른쪽 승</strong>'
+  items.forEach(({paired:a},i)=>items.slice(i+1).forEach(({paired:b},j)=>{
+   let win=0,tie=0
+   for(let k=0;k<a.length;k++){
+    const delta=a[k]-b[k]
+    if(Math.abs(delta)<=1e-12*Math.max(1,a[k],b[k]))tie++
+    else if(delta>0)win++
+   }
+   body+=row('P'+(i+1)+' : P'+(i+j+2),[win,tie,a.length-win-tie].map(v=>pct(v/a.length)))
+  }))
+  html+='<div class="quickGrid" style="--cols:3">'+body+'</div>'
+ }
+ d.innerHTML=html
 }

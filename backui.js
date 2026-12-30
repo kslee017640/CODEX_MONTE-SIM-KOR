@@ -9,6 +9,7 @@ for(const [t,[offset,values]] of Object.entries(synthetic)){
  extended[t]=actual[t].slice()
  extended[t].splice(offset,values.length,...values)
 }
+mcArchive={actual,extended}
 const tickers=Object.keys(data).filter(n=>n!=='CPI')
 const date=t=>Math.floor(t/12)+1985+'-'+String(t%12+1).padStart(2,'0')
 const idx=s=>(Number(s.slice(0,4))-1985)*12+Number(s.slice(5))-1
@@ -99,6 +100,7 @@ function load(w){
 function reset(){
  form.reset()
  $('btPeriod').value='link'
+ resetCurrency('bt')
  $('btCapital').value=10000
  $('btCash').value=0
  $('btBench').value='VFINX'
@@ -107,6 +109,7 @@ function reset(){
 }
 $('btAdd').onclick=()=>{add(tickers.find(t=>![...$('btBody').querySelectorAll('select')].some(el=>el.value===t))||'QQQ');sync()}
 function loadMonte(){
+ setAliases('bt',aliases('mc'))
  const sets=groups()
  $('btBody').replaceChildren()
  names.forEach((t,i)=>{
@@ -175,13 +178,13 @@ function draw(results,labels,initial,start,end,until,note){
 function run(scroll){
  sync()
  const {portfolios,start,end,symbols,span,reason,note,until}=read()
- const initial=num('btCapital'),bench=$('btBench').value
+ const initial=cashValue('btCapital'),bench=$('btBench').value
  try{
   if(!(start<=end&&end<=latest))throw Error('분석 기간을 확인해 주세요.')
   palette[portfolios.length]=seriesColor(3)
   for(let j=0;j<portfolios.length;j++)palette[j]=seriesColor(j)
   const labels=portfolios.map((_,i)=>'포트폴리오 '+(i+1)).concat(bench)
-  const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,num('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100))
+  const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100))
   const ref=results.at(-1)
   const summary=[['최종 잔액 (명목)',r=>usd(r.balance)],['최종 잔액 (실질)',r=>usd(r.real)],['연복리 수익률',r=>pct(r.cagr)],['연환산 변동성',r=>r.returns.length>1?pct(r.vol):'—'],['최대 낙폭 (입출금 제외)',r=>pct(r.mdd)],['샤프 지수',r=>r.sharpe?.toFixed(2)??'—'],['소르티노 지수',r=>r.sortino?.toFixed(2)??'—'],['벤치마크 상관계수',r=>corr(r.returns,ref.returns)]]
   $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+span+' · 세전 총수익<br>'+reason+'<br>'+note+'</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
@@ -193,7 +196,7 @@ function run(scroll){
    return [sum(a)/a.length,Math.min(...a),Math.max(...a)].map(pct).join(' / ')
   })])
   const ret=symbols.map(t=>data[t].slice(start,end+1).map(v=>v-1))
-  const match=start===384&&end===502&&num('btReb')===12&&initial===10000&&!num('btCash')&&Object.keys(linkWeights).every(t=>Math.abs((portfolios[0][t]||0)-linkWeights[t]/100)<1e-9)
+  const match=start===384&&end===502&&num('btReb')===12&&initial===10000&&!cashValue('btCash')&&Object.keys(linkWeights).every(t=>Math.abs((portfolios[0][t]||0)-linkWeights[t]/100)<1e-9)
   if(match&&bench==='VFINX'){
    $('btOverview').innerHTML+=tab('공유 원본과 비교 · 최종 잔액','Original Report Comparison',['구분','원본','앱 계산'],[['포트폴리오 1',usd(28388),usd(results[0].balance)],['VFINX',usd(38043),usd(ref.balance)]])+'<p>시세 출처와 수익률 정밀도에 따라 결과가 다를 수 있습니다. 원본 금액은 공유 링크 조회 당시 수치입니다.</p>'
   }
@@ -211,7 +214,9 @@ function run(scroll){
    const principal=initial+sum(r.history.map(h=>Math.max(0,h.cash)))
    const profit=r.balance+sum(r.history.map(h=>Math.max(0,-h.cash)))-principal
    const d=r.drawdowns[0],weights=portfolios[i]
-   return {balance:r.real,growth:r.cagr,mdd:r.mdd,vol:r.vol,sharpe:r.sharpe,sortino:r.sortino,
+   let streak=0,longest=0
+   for(const h of r.history){streak=h.dd<0?streak+1:0;longest=Math.max(longest,streak)}
+   return {longest,balance:r.real,growth:r.cagr,mdd:r.mdd,vol:r.vol,sharpe:r.sharpe,sortino:r.sortino,
     calmar:r.mdd<0?r.cagr/-r.mdd:NaN,exposure:exposure(Object.keys(weights),Object.values(weights)),
     principal,profit,recovery:d?d.recovered-d.trough:0}
   }))
@@ -231,6 +236,7 @@ $('btPreset').onclick=e=>{
  taps.push(now)
  if(taps.length<3)return
  taps=[]
+ resetCurrency('bt')
  $('btCapital').value=quickCapital
  $('btCash').value=400
  $('btAdjust').value=0

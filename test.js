@@ -159,3 +159,18 @@ assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
  assert.equal(projected[16][0],8290)
  assert.equal(projected[17][0],0)
 }
+
+// Same draw order, first hits and consecutive months below the prior high.
+{
+ const track=[.5,1,2,2,.5,2,1,1,1,1,1,1].map(x=>[x,1])
+ const r=sim(track,{...opts,weights:[1],targets:[100,150,201],count:2})
+ assert.deepEqual([...r.paired],[200,200])
+ assert.deepEqual(r.hits.map(a=>a[0]),[0,4,NaN])
+ assert.equal(r.metrics[20][0],2)
+ const inflation=sim(Array.from({length:12},()=>[1.02,1.02]),{...opts,weights:[1],targets:[101]})
+ assert.ok(Number.isNaN(inflation.hits[0][0]))
+ const annualRows=track.concat(Array.from({length:12},()=>[1,1]))
+ const paths=sim(annualRows,{...opts,weights:[1],count:50,seed:31})
+ assert.deepEqual([...paths.paired].sort((x,y)=>x-y),[...paths.metrics[2]])
+ assert.notDeepEqual([...paths.paired],[...paths.metrics[2]])
+}

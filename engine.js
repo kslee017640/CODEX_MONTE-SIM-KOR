@@ -1,5 +1,5 @@
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[]}) {
  // Mulberry32: replay the same sample draws across allocations and detail views.
  if(seed!==undefined)random=()=>{
   let z=seed=(seed+0x6D2B79F5)|0
@@ -20,7 +20,9 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  if(mode==='block'&&(!Number.isInteger(minBlock)||!Number.isInteger(maxBlock)||minBlock>maxBlock||minBlock<1||maxBlock>blocks))throw Error('블록 길이는 선택한 자료 기간 이내로 지정하세요.')
  const series=Array.from({length:years+1},()=>Array.from({length:4},()=>new Float64Array(count)))
  // Extra metrics: nominal principal, net gain, trough-to-recovery months, full-period Calmar.
- const metrics=Array.from({length:20},()=>new Float64Array(count))
+ const paired=new Float64Array(count)
+ const hits=targets.map(()=>new Float64Array(count).fill(NaN))
+ const metrics=Array.from({length:21},()=>new Float64Array(count))
  // A complete calendar year always starts at target weights after December rebalancing.
  const cached=!crisis.length&&rebalance&&!rolling&&mode!=='month'?new Float64Array(rows.length):null
  const withdrawals=['withdraw','percent'].includes(flow)
@@ -71,6 +73,8 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
   let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0
   const assets=weights.slice(),order=historical?null:stressPath()
+  let streak=0,longest=0,next=0
+  if(!historical)while(next<targets.length&&initial>=targets[next])hits[next++][id]=0
   let invested=initial,exhausted=false,principalPaid=initial,received=0,trough=0,recovery=0
   if(!historical)series[0][0][id]=series[0][1][id]=initial
   for(let y=0;y<(historical?blocks:years);y++){
@@ -107,6 +111,9 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     peak=Math.max(peak,balance);unitPeak=Math.max(unitPeak,growth)
     low=Math.min(low,growth);lowCash=Math.min(lowCash,balance/initial)
     dd=Math.min(dd,balance/peak-1);const decline=growth/unitPeak-1
+    streak=decline<0?streak+1:0
+    longest=Math.max(longest,streak)
+    if(!historical)while(next<targets.length&&balance>=targets[next]*price)hits[next++][id]=12*y+m
     if(decline<unitDD){
      unitDD=decline
      trough=12*y+m
@@ -134,15 +141,16 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:Number.isInteger(blocks)?annualSum/blocks:null,vol}
 
   const excess=sum/years-.0159
+  paired[id]=balance
   const values=[series[years][2][id],series[years][3][id],balance,balance/price,dd,unitDD,
     annualSum/years,vol,vol?excess/vol:NaN,down?excess/Math.sqrt(down/years):NaN,
     1/pv,1-(price/growth)**(1/years),1-low,1-growth,1-lowCash,1-balance/initial,
-    principalPaid,balance+received-principalPaid,recovery,unitDD<0?series[years][2][id]/(-unitDD):NaN]
+    principalPaid,balance+received-principalPaid,recovery,unitDD<0?series[years][2][id]/(-unitDD):NaN,longest]
   values.forEach((v,i)=>metrics[i][id]=v)
  }
  const history=run(0,true)
  for(let i=0;i<count;i++)run(i,false)
- for(const a of [...series.flat(),...metrics,...spending.flat()])a.sort()
+ for(const a of [...series.flat(),...metrics,...hits,...spending.flat()])a.sort()
  depleted.sort((a,b)=>a-b)
  const mid=Math.floor(depleted.length/2)
  const depletionMonth=depleted.length?(depleted[mid]+depleted[Math.floor((depleted.length-1)/2)])/2:null
@@ -152,7 +160,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   return (a[Math.floor((count-1)/2)]+a[Math.floor(count/2)])/2
  })]:fixed
  const principal=adjust?[varying,fixed]:[fixed,varying]
- return {history,series,metrics,spending,principal,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
+ return {history,series,metrics,paired,hits,spending,principal,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
 }
 if(typeof module!=='undefined')module.exports=simulate
 
