@@ -1,5 +1,5 @@
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[]}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[],rates=null,crisisRates=[]}) {
  // Mulberry32: replay the same sample draws across allocations and detail views.
  if(seed!==undefined)random=()=>{
   let z=seed=(seed+0x6D2B79F5)|0
@@ -12,6 +12,8 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  if(!['deposit','withdraw','percent','none'].includes(flow)||![1,3,12].includes(frequency)||![0,1,3,6,12].includes(rebalance)||!['month','year','block','rolling'].includes(mode))throw Error('계산 설정을 확인하세요.')
  if(!Number.isFinite(initial)||initial<=0||!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>1)throw Error('금액 또는 인출 비율을 확인하세요.')
  if(crisis.length%12||crisis.some(r=>r.length!==weights.length+1||r.some(v=>!Number.isFinite(v)||v<=0))||(crisis.length&&worst)||!Number.isFinite(drag)||drag<0||drag>=1)throw Error('스트레스 설정을 확인하세요.')
+ if(rates&&(rates.length!==rows.length||crisisRates.length!==crisis.length||[...rates,...crisisRates].some(v=>!Number.isFinite(v)||v<=-1)))throw Error('월별 무위험 수익률 자료를 확인하세요.')
+ const hurdles=new Float64Array(12*years)
  const haircut=(1-drag)**(1/12)
  const rolling=mode==="rolling"
  const n=weights.length,blocks=rows.length/12
@@ -60,6 +62,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     gross*=factor
     factors[y*12+m-1]=factor
     inflations[y*12+m-1]=row[n]
+    if(rates)hurdles[y*12+m-1]=forced?crisisRates[ix]:rates[ix]
    }
    if(worst)ranked.push({y,gross})
   }
@@ -71,6 +74,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  function run(id,historical){
   // Track unit NAV separately so withdrawals, including depletion, never affect TWR.
   let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
+  let premium=0,premiumSq=0
   let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0
   const assets=weights.slice(),order=historical?null:stressPath()
   let streak=0,longest=0,next=0
@@ -92,7 +96,10 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     if(historical&&cached)cached[k]=factor
     const ret=factor-1
     if(historical)monthly.push(ret)
-    sum+=ret;squares+=ret*ret;down+=Math.min(0,ret-.0159/12)**2
+    sum+=ret;squares+=ret*ret
+    const delta=ret-(rates&&!historical?hurdles[k]:.0159/12)
+    premium+=delta;premiumSq+=delta*delta
+    down+=Math.min(0,delta)**2
     growth*=factor
     price*=historical?rows[k][n]:inflations[k]
     balance*=factor
@@ -140,10 +147,11 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   const vol=Math.sqrt(Math.max(0,12*(squares-sum*sum/months)/(months-1)))
   if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:Number.isInteger(blocks)?annualSum/blocks:null,vol}
 
-  const excess=sum/years-.0159
+  const excess=rates?premium/years:sum/years-.0159
+  const excessVol=rates?Math.sqrt(Math.max(0,12*(premiumSq-premium*premium/months)/(months-1))):vol
   paired[id]=balance
   const values=[series[years][2][id],series[years][3][id],balance,balance/price,dd,unitDD,
-    annualSum/years,vol,vol?excess/vol:NaN,down?excess/Math.sqrt(down/years):NaN,
+    annualSum/years,vol,excessVol>1e-12?excess/excessVol:NaN,down?excess/Math.sqrt(down/years):NaN,
     1/pv,1-(price/growth)**(1/years),1-low,1-growth,1-lowCash,1-balance/initial,
     principalPaid,balance+received-principalPaid,recovery,unitDD<0?series[years][2][id]/(-unitDD):NaN,longest]
   values.forEach((v,i)=>metrics[i][id]=v)

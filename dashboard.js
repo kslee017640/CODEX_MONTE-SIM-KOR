@@ -94,7 +94,7 @@ function arrange(){
   names.forEach((t,i)=>sets.forEach((p,j)=>$(weightId(i,j)).value=Number(((p[t]||0)*100).toFixed(10))))
   $('mcN').dispatchEvent(new Event('input',{bubbles:true}))
  })
- const hints={archive:'장기 자료',btPeriod:'백테스트 분석 기간',btCash:'월말 순납입액',btEstimate:'상장 전 지수·레버리지 추정',btAdjust:'납입·인출액의 물가 반영',btReb:'리밸런싱',btBench:'벤치마크',btRf:'무위험 수익률과 초과수익률',latest:'최신 종가 반영',stress:'스트레스 테스트',drag:'연간 성장배수 차감률'}
+ const hints={rfModel:'무위험 수익률과 초과수익률',seedInput:'난수 번호',archive:'장기 자료',btPeriod:'백테스트 분석 기간',btCash:'월말 순납입액',btEstimate:'상장 전 지수·레버리지 추정',btAdjust:'납입·인출액의 물가 반영',btReb:'리밸런싱',btBench:'벤치마크',btRf:'무위험 수익률과 초과수익률',latest:'최신 종가 반영',stress:'스트레스 테스트',drag:'연간 성장배수 차감률'}
  for(const [id,key] of Object.entries(hints)){
   const field=$(id),label=field.parentElement
   label.htmlFor=id

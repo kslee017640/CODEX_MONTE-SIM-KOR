@@ -174,3 +174,24 @@ assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
  assert.deepEqual([...paths.paired].sort((x,y)=>x-y),[...paths.metrics[2]])
  assert.notDeepEqual([...paths.paired],[...paths.metrics[2]])
 }
+
+{
+ const data=Array.from({length:12},()=>[1.02,1])
+ const rates=data.map((_,i)=>i%2?.03:0)
+ const settings={...opts,weights:[1],seed:123,rates}
+ const base=sim(data,settings).metrics
+ const forced=sim(data,{...settings,rates:rates.map(()=>0),crisis:data,crisisRates:rates}).metrics
+ for(const result of [base,forced]){
+  assert.ok(Math.abs(result[8][0]-.06/Math.sqrt(144*.015**2/11))<1e-9)
+  assert.ok(Math.abs(result[9][0]-.06/Math.sqrt(.0006))<1e-9)
+ }
+ assert.throws(()=>sim(data,{...settings,rates:[]}))
+ for(const mode of ['year','rolling','month','block']){
+  const input=data.concat(data).map((_,i)=>[1.005+i*.001,1])
+  const p={...settings,mode,worst:1,years:4,count:20,rates:input.map(([x])=>x-1)}
+  const result=sim(input,p).metrics
+  assert.ok(result[9].every(Number.isNaN))
+  assert.deepEqual(result,sim(input,p).metrics)
+  assert.deepEqual(result[2],sim(input,{...p,rates:null}).metrics[2])
+ }
+}

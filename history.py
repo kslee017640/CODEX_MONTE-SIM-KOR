@@ -53,7 +53,15 @@ def nasdaq(symbol):
         if day.weekday()<5:assert day in prices,day
     return prices
 
+# Annualized mean log tracking residuals, first full ETF month through 2019-12.
+RESIDUAL={'TQQQ':.005125273378069084,'QLD':.0033629979072939227,'SOXL':.010601474693677036}
+def adjusted(t,n,i,old,bills):
+    if t not in RESIDUAL:return old
+    # Remove prior flat funding assumption, substitute monthly T-bill proxy and residual.
+    return round(old*math.exp((n-1)*(.03/12-bills[i-138])-RESIDUAL[t]/12),10)
+
 def generate():
+    bills=json.loads(Path('daily.json').read_text())['bills']
     prices={t:equity(t,1984) for t in 'TQQQ SOXL TSLA AAPL SCHD SOXX QLD USD QQQ'.split()}
     raw=fetch('https://raw.githubusercontent.com/coinmetrics/data/master/csv/btc.csv')
     prices['^BTC']={dt.date.fromisoformat(r['time'][:10]):float(r['PriceUSD']) for r in csv.DictReader(raw.splitlines()) if r['PriceUSD']}
@@ -69,6 +77,6 @@ def generate():
         if base in indices:
             assert min(values)==starts[base]
             values.update(monthly(indices[base],starts[base],n))
-        estimates[t]=pack(values)
+        estimates[t]=pack({i:adjusted(t,n,i,v,bills) for i,v in values.items()})
     Path('history.json').write_text(json.dumps([actual,estimates],separators=(',',':'),allow_nan=False))
 if __name__=='__main__':generate()

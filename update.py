@@ -40,12 +40,8 @@ def refresh():
     require(list(extra)==EXTRA and all(len(v)==start for v in extra.values()),'column mismatch')
     today=dt.datetime.now(dt.timezone.utc).date()
     end=(today.year-2012)*12+today.month-1
-    cpi={}
-    for year,body in re.findall(r'<th scope="row">(20\d\d)</th>(.*?)</tr>',fetch(CPI),re.S):
-        for j,cell in enumerate(re.findall(r'<td[^>]*>(.*?)</td>',body,re.S)[:12]):
-            cell=re.sub(r'<[^>]+>','',cell).strip()
-            if re.fullmatch(r'\d+\.\d+',cell):
-                cpi[f'{year}-{j+1:02}']=float(cell)
+    from market_inputs import inflation, update_bills
+    cpi=inflation()
     end=min(end,max(i for i in range(167,end) if month(i) in cpi)+1)
     require(end>=start,'CPI feed older than stored data')
     quotes={}
@@ -112,6 +108,7 @@ def refresh():
                   cpiMonth=month(end-1),cpi=cpi[month(end-1)],
                   factors=[round(factors[t],10) for t in BASE+EXTRA])
     print(snapshot)
+    update_bills(snapshot)
     dest.write_text(json.dumps(snapshot,allow_nan=False))
     for name,value in [('months',rows),('extra',extra)]:
         Path(name+'.json').write_text(json.dumps(value,allow_nan=False))

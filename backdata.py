@@ -26,11 +26,8 @@ def update():
             values.append(round(ratio,10))
         time.sleep(5)
     if not start:
-        cpi={}
-        for y,row in re.findall(r'<strong>(\d{4})</strong>(.*?)</tr>',fetch(CPI),re.S):
-            if 1984<=int(y)<=2011:
-                for i,v in enumerate(re.findall('<td[^>]*>(.*?)</td>',row,re.S)[:12]):
-                    cpi[f'{y}-{i+1:02}']=float(v)
+        from market_inputs import inflation
+        cpi=inflation()
         old['CPI']=[round(cpi[b]/cpi[a],10) for a,b in zip(keys[:324],keys[1:325])]
     path.write_text(json.dumps(old,allow_nan=False,separators=(',',':')))
 if __name__=='__main__':update()

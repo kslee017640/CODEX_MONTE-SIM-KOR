@@ -3,13 +3,20 @@ from update import equity, fetch, CPI
 import datetime as dt, re, math, json
 from pathlib import Path
 
+def align(result):
+    actual,est=json.loads(Path('history.json').read_text())
+    back=json.loads(Path('backdata.json').read_text())
+    for k,row in enumerate(result):
+        i=188+k
+        for col,t in [(0,'TQQQ'),(1,'SOXL'),(7,'SOXX'),(8,'QLD'),(9,'USD')]:
+            start,vals=actual[t] if i>=actual[t][0] else est[t]
+            row[col]=vals[i-start]
+        row[-1]=back['CPI'][i]
+
 def generate():
     data={t:equity(t,1999) for t in ['QQQ','SMH','AAPL','SPY','SOXX','QLD','USD','TQQQ','SOXL']}
-    cpi={}
-    for y,row in re.findall(r'<strong>(20\d\d)</strong>(.*?)</tr>',fetch(CPI),re.S):
-        if 2000<=int(y)<=2010:
-            for j,v in enumerate(re.findall('<td[^>]*>(.*?)</td>',row,re.S)[:12]):
-                cpi[f'{y}-{j+1:02}']=float(v)
+    from market_inputs import inflation
+    cpi=inflation()
     result=[]
     prev=dt.date(2000,8,31)
     for i in range(120):
@@ -29,6 +36,7 @@ def generate():
         usd=gross('USD') if key>='2007-03' else gross(s,2)
         result.append([round(x,10) for x in [gross('TQQQ') if key>='2010-03' else q3,gross('SOXL') if key>='2010-04' else gross(s,3),q,q,gross('AAPL'),gross('SPY'),q,gross(s),q2,usd,q3,q3,gross('QQQ',2),gross('QQQ',2),cpi[key]/cpi[str(prev)[:7]]]])
         prev=dates[-1]
+    align(result)
     Path('stress.json').write_text(json.dumps(result,allow_nan=False))
 
 if __name__=='__main__':
