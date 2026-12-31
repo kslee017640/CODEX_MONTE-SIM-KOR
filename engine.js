@@ -1,6 +1,6 @@
 if(typeof module!=='undefined')var account=require('./ledger')
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[],cost=null,rates=null,crisisRates=[]}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[],progress=null,cost=null,rates=null,crisisRates=[]}) {
  // Mulberry32: replay the same sample draws across allocations and detail views.
  if(seed!==undefined)random=()=>{
   let z=seed=(seed+0x6D2B79F5)|0
@@ -179,7 +179,11 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   values.forEach((v,i)=>metrics[i][id]=v)
  }
  const history=run(0,true)
- for(let i=0;i<count;i++)run(i,false)
+ const interval=Math.ceil(count/100)
+ for(let i=0;i<count;i++){
+  run(i,false)
+  if(progress&&((i+1)%interval===0||i+1===count))progress(i+1)
+ }
  for(const a of [...series.flat(),...metrics,...expenses,...hits,...spending.flat()])a.sort()
  depleted.sort((a,b)=>a-b)
  const mid=Math.floor(depleted.length/2)

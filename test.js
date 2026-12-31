@@ -228,3 +228,12 @@ assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
  close(mc.metrics[0][0],result.cagr)
  mc.expenses.forEach((v,i)=>close(v,result.expenses[i]))
 }
+
+{
+ const progress=[]
+ const settings={...opts,count:250,seed:42}
+ const tracked=sim(a,{...settings,progress:n=>progress.push(n)})
+ assert.equal(progress.at(-1),settings.count)
+ assert.ok(progress.every((v,i)=>v>(progress[i-1]||0)))
+ assert.deepEqual(tracked,sim(a,settings))
+}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v350"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v360"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172a43;font:15px/1.6 Arial,"Malgun Gothic",sans-serif;word-break:keep-all}main,header div{max-width:1200px;margin:auto;padding:0 4%}header{background:#102740;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{height:68px;font-size:18px}a{color:#cdddea;text-decoration:none;font-size:14px}header img{height:auto;border-radius:23%;vertical-align:middle;margin-right:10px}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.6px;margin:34px 0 2px}p,small,footer{color:#576d83}p{margin:4px 0 18px}section,article{background:white;border:1px solid #dee6ed;border-radius:16px;padding:22px;min-width:0}section{margin-bottom:18px}.grid,.cards{display:grid;grid-template-columns:2.1fr 1fr;gap:18px}.cards{grid-template-columns:repeat(3,1fr);margin:20px 0 18px}article{padding:17px 22px;color:#52687c}strong{display:block;color:#112b48;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.6px}article:first-child strong{color:#008578}article:last-child strong{color:#c14852}h2{margin:0;font-size:19px;letter-spacing:-.6px}button,select{font:inherit;font-size:14px;background:#eff4f8;color:#425970;border:none;border-radius:8px;padding:8px 13px;cursor:pointer}button.active{background:#106b66;color:white}button:hover{box-shadow:inset 0 0 0 1px #10998b}nav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.ring{margin:22px auto;width:148px;height:148px;border-radius:50%;display:grid;place-items:center}.ring b{background:white;border-radius:50%;width:102px;line-height:102px;text-align:center;font-size:19px}#assets{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;font-size:13px}#assets div{display:flex;justify-content:space-between}#chart{display:block;width:100%;height:260px;margin-top:14px}input{width:100%;accent-color:#098879}#readout{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:8px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px 13px;text-align:right;border-bottom:1px solid #e8edf3}th{background:#eff4f8;color:#415a72}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f6f9fb}details{margin:14px 0}summary{cursor:pointer;font-weight:bold}footer{padding-bottom:40px;font-size:14px}#info{background:#e7f3f2;color:#22615e;padding:12px;border-radius:9px} @media(max-width:850px){.grid{display:block}.cards{gap:6px}article{padding:10px;font-size:12px}strong{font-size:16px}section{padding:15px}}@media(max-width:550px){.cards{display:block}article{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:5px}strong{font-size:19px}header div{font-size:16px}h2{font-size:16px}button{padding:7px 9px}#chart{height:224px}}
 header b{display:flex;align-items:center;line-height:1.35}header b small{display:block;color:#c7deef;font-size:12px;font-weight:500;white-space:nowrap;margin-top:2px}</style>
 <style>
@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v3.5 · <time datetime="2026-12-31" title="업데이트 날짜 (한국 시간)">2026.12.31</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v3.6 · <time datetime="2026-12-31" title="업데이트 날짜 (한국 시간)">2026.12.31</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><div class=hero><svg viewBox="0 0 540 180" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="fan"><stop stop-color="#5edcce" stop-opacity="0"/><stop offset="1" stop-color="#5edcce" stop-opacity=".23"/></linearGradient><pattern id="marks" width="27" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#cef9f8" opacity=".23"/></pattern></defs>
 <rect width="540" height="180" fill="url(#marks)"/>
@@ -427,6 +427,7 @@ function coverage(){
 }
 $('config').oninput=event=>{
  if(event?.target===$('mode'))delete $('mode').dataset.previous
+ if($('mcDetail'))$('mcDetail').onchange=null
  $('results').hidden=true
  window.onresize=null
  $('real').onchange=$('log').onchange=null
@@ -657,10 +658,30 @@ function showMode(index){
 ;['photo','linkData','calc'].forEach((id,i)=>$(id).onclick=()=>showMode(i))
 showMode(2)
 $('rerun').onclick=()=>$('config').requestSubmit()
-async function calculate(sample,options){
+const busyCard=document.createElement('div')
+busyCard.id='busyCard'
+busyCard.hidden=true
+busyCard.innerHTML='<strong><span role="status"></span><b></b></strong><small></small><div role="progressbar" aria-label="계산 진행률" id="busyTrack"><i></i></div>'
+document.body.append(busyCard)
+function showBusy(title,note,percent){
+ const track=$('busyTrack')
+ busyCard.hidden=false
+ const status=busyCard.querySelector('span')
+ if(status.textContent!==title)status.textContent=title
+ busyCard.querySelector('small').textContent=note
+ busyCard.querySelector('b').textContent=percent==null?'':percent+'%'
+ if(percent==null)track.removeAttribute('aria-valuenow')
+ else track.setAttribute('aria-valuenow',percent)
+ track.firstChild.style.width=percent==null?'':percent+'%'
+}
+function paintBusy(){
+ return new Promise(resolve=>{requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()));setTimeout(resolve,120)})
+}
+async function calculate(sample,options,notify){
  const code=account.toString()+'\n'+simulate.toString()+`
  onmessage=({data})=>{
   try{
+   data[1].progress=done=>postMessage({done})
    const result=simulate(...data)
    postMessage(result,[...result.series.flat(),...result.metrics,result.paired,...result.hits,...result.spending.flat()].map(a=>a.buffer))
   }catch(e){postMessage({error:e.message})}
@@ -670,11 +691,13 @@ async function calculate(sample,options){
   url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
   worker=new Worker(url)
   return await new Promise((resolve,reject)=>{
-   worker.onmessage=({data})=>resolve(data)
+   worker.onmessage=({data})=>data.done?notify(data.done):resolve(data)
    worker.onerror=reject
    worker.postMessage([sample,options])
   })
  }catch{
+  showBusy('시뮬레이션 계산 중','브라우저에서 직접 계산하고 있습니다.')
+  await paintBusy()
   return simulate(sample,options)
  }finally{
   if(worker)worker.terminate()
@@ -683,7 +706,7 @@ async function calculate(sample,options){
 }
 $('config').onsubmit=async e=>{
  e.preventDefault()
- if($('config').inert)return
+ if($('config').inert||$('btForm').inert)return
  const years=num('years'),count=num('count')
  const button=$('results').hidden?$('config').querySelector('button.active'):$('rerun')
  const original=button.textContent
@@ -700,7 +723,23 @@ $('config').onsubmit=async e=>{
  const lag=Math.max(0,186+end-daily.bills.length)
  const basis=variableRF?'미국 1개월 국채 월별 수익률'+(lag?' · 미발표 '+Math.min(lag,end-begin)+'개월은 직전 공표값 적용':''):'연 1.59% 고정'
  const plan=stressPlan()
- async function compute(j){
+ // Retain only this run's detail arrays, bounded for mobile devices.
+ const cache=new Map()
+ let bytes=0
+ async function compute(j,first=false){
+ const name='포트폴리오 '+(j+1)
+ if(cache.has(j)){
+  showBusy(name+' 불러오는 중','저장된 결과로 그래프를 그리고 있습니다.')
+  await paintBusy()
+  return cache.get(j)
+ }
+ const offset=first?j:0,total=first?sets.length:1
+ function report(done){
+  const note=(total>1?(offset+1)+' / '+total+'개 · ':'')+done.toLocaleString('ko-KR')+' / '+count.toLocaleString('ko-KR')+'회'
+  showBusy(name+(done===count?' 결과 정리 중':' 계산 중'),note,Math.min(99,Math.floor(100*(offset+done/count)/total)))
+ }
+ report(0)
+ await paintBusy()
  const w=sets[j]
  const sample=Array.from({length:Math.max(0,end-begin)},(_,j)=>{
   const k=begin+j
@@ -716,14 +755,21 @@ $('config').onsubmit=async e=>{
   cost.moves=input.map((_,i)=>move(324+begin+i))
   cost.forced=crisis.map((_,i)=>move(188+plan.start+i))
  }
- const res=await calculate(input,{cost,rates,crisisRates:crisis.map((_,i)=>monthRate(50+plan.start+i)),targets:goals.map(v=>v*1e8/goalRate),seed,count,crisis,drag:plan.drag,worst:num('worst'),mode,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:active.map(i=>w[i]),initial:opening.initial,amount:cashValue('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years})
+ const res=await calculate(input,{cost,rates,crisisRates:crisis.map((_,i)=>monthRate(50+plan.start+i)),targets:goals.map(v=>v*1e8/goalRate),seed,count,crisis,drag:plan.drag,worst:num('worst'),mode,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:active.map(i=>w[i]),initial:opening.initial,amount:cashValue('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years},report)
  if(res.error)throw Error(res.error)
 
- return {res,w,opening,sample}
+ const item={res,w,opening,sample}
+ const size=[...res.series.flat(),...res.metrics,...res.spending.flat(),...res.hits,res.paired].reduce((sum,a)=>sum+a.byteLength,0)
+ if(bytes+size<=128*1024*1024){cache.set(j,item);bytes+=size}
+ return item
  }
  const summaries=[],overview=[]
- let selected
+ let selected,shown=0
  async function display(index,initialRun){
+ try{await renderDetail(index,initialRun)}
+ finally{busyCard.hidden=true}
+ }
+ async function renderDetail(index,initialRun){
  const chooser=$('mcDetail')
  if(!initialRun)$('mcDetail').parentElement.querySelector('span').textContent='계산 중…'
  if(chooser)chooser.disabled=true
@@ -741,9 +787,9 @@ $('config').onsubmit=async e=>{
  $('real').onchange=$('log').onchange=null
 
  if(initialRun){
-  for(let j=sets.length-1;j>=0;j--){
-   button.textContent=(sets.length-j)+' / '+sets.length+' 계산 중…'
-   const item=await compute(j)
+  for(let j=0;j<sets.length;j++){
+   button.textContent=(j+1)+' / '+sets.length+' 계산 중…'
+   const item=await compute(j,true)
    const m=item.res.metrics
    overview[j]={expenses:item.res.expenses,paired:item.res.paired,goalRate,goals,hits:item.res.hits.map(a=>({median:percentile(a,50),rate:a.reduce((n,v)=>n+Number.isFinite(v),0)/count})),
     longest:percentile(m[20],50),crashes:[30,40,50,60,70,80,90].map(t=>m[5].reduce((n,v)=>n+(v<=-t/100+1e-12),0)/count),terminal:[m[2],m[3]],exposure:exposure(names,sets[j]),principal:percentile(m[16],50),profit:percentile(m[17],50),
@@ -754,8 +800,15 @@ $('config').onsubmit=async e=>{
    if(j===0)selected=item
   }
  }else selected=await compute(index)
+ showBusy('결과 표시 중','포트폴리오 '+(index+1)+' · 그래프와 표를 준비합니다.',100)
+ await paintBusy()
  }
- catch(err){$('error').textContent=err.message;return}
+ catch(err){
+  if(chooser)chooser.value=shown
+  $('error').textContent=err.message
+  $('error').scrollIntoView({block:'center'})
+  return
+ }
  finally{
   if(chooser){chooser.disabled=false;chooser.parentElement.querySelector('span').textContent='Portfolio Details'}
   $('config').inert=false
@@ -763,6 +816,7 @@ $('config').onsubmit=async e=>{
   button.textContent=original
  }
 
+ shown=index
  const {res,w,opening,sample}=selected
  if(initialRun){
   $('mcCompare').innerHTML=sets.length===1?'':table('포트폴리오 비교',['지표',...sets.map((_,j)=>'배분 '+(j+1))],['실질 잔액 중앙값','실질 잔액 하위 5%','명목 잔액 중앙값','명목 연복리 중앙값','MDD 중앙값','MDD 하위 5%','연환산 변동성 중앙값'].map((label,i)=>[label,...summaries.map(a=>a[i])]))+

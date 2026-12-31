@@ -227,7 +227,14 @@ function run(scroll){
   if(scroll)$('btOut').scrollIntoView()
  }catch(e){$('btError').textContent=e.message}
 }
-form.onsubmit=e=>{e.preventDefault();run(true)}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!busyCard.hidden)return
+ form.inert=true
+ showBusy('백테스트 계산 중','과거 수익률과 포트폴리오를 비교합니다.')
+ try{await paintBusy();run(true)}
+ finally{form.inert=false;busyCard.hidden=true}
+}
 $('btBench').value='QQQ'
 $('btEnd').value=date(latest)
 let taps=[]
