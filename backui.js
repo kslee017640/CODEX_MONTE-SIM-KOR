@@ -174,7 +174,7 @@ function draw(results,labels,initial,start,end,until,note){
  }
  for(const id of ['btDD','btLog','btReal'])$(id).onchange=plot
  plot()
- window.onresize=plot
+ chartRedraw.bt=plot
 }
 function run(scroll){
  sync()
@@ -185,7 +185,12 @@ function run(scroll){
   palette[portfolios.length]=seriesColor(3)
   for(let j=0;j<portfolios.length;j++)palette[j]=seriesColor(j)
   const labels=portfolios.map((_,i)=>'포트폴리오 '+(i+1)).concat(bench)
-  const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100,costConfig('bt',Object.keys(p).filter(t=>p[t]>0),wonRates[start])))
+  const unique=new Map()
+  const results=[...portfolios,{[bench]:1}].map(p=>{
+   const key=JSON.stringify(Object.entries(p).filter(([,v])=>v>0).sort(([a],[b])=>a.localeCompare(b)))
+   if(!unique.has(key))unique.set(key,backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100,costConfig('bt',Object.keys(p).filter(t=>p[t]>0),wonRates[start])))
+   return unique.get(key)
+  })
   const ref=results.at(-1)
   const summary=[['최종 잔액 (명목)',r=>usd(r.balance)],['최종 잔액 (실질)',r=>usd(r.real)],['연복리 수익률',r=>pct(r.cagr)],['연환산 변동성',r=>r.returns.length>1?pct(r.vol):'—'],['최대 낙폭 (입출금 제외)',r=>pct(r.mdd)],['샤프 지수',r=>r.sharpe?.toFixed(2)??'—'],['소르티노 지수',r=>r.sortino?.toFixed(2)??'—'],['벤치마크 상관계수',r=>corr(r.returns,ref.returns)]]
   $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+span+(ref.expenses?' · 비용·세금 적용':' · 세전 총수익')+'<br>'+reason+'<br>'+note+'</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
@@ -254,25 +259,21 @@ $('btPreset').onclick=e=>{
  $('btRf').value=0
  sync()
 }
-let first=true,mcResize
+let first=true
 const subtitle=document.querySelector('.hero p'),oldSub=subtitle.textContent
 const originalLink=document.querySelector('header a'),mcLink=originalLink.href
 function openBT(open){
- if(open===$('bt').hidden){
-  if(open)mcResize=window.onresize
-  else window.onresize=mcResize
- }
  $('bt').hidden=!open
  $('btTab').classList.toggle('active',open)
  subtitle.textContent=open?'월별 과거 실적 · 분배금 재투자 · '+date(latest)+'까지':oldSub
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
  if(open){
   if(first){loadDefaults();run(false);first=false}
-  else window.onresize?.()
+  else chartRedraw.bt?.()
  }
 }
 $('btTab').onclick=()=>{showMode(3);openBT(true)}
-for(const id of ['calc','photo','linkData'])$(id).addEventListener('click',()=>{openBT(false);if(id==='calc')window.onresize?.()})
+for(const id of ['calc','photo','linkData'])$(id).addEventListener('click',()=>{openBT(false);if(id==='calc')chartRedraw.mc?.()})
 window.addEventListener('hashchange',()=>$(location.hash==='#backtest'?'btTab':'calc').click())
 if(location.hash==='#backtest')$('btTab').click()
 })()

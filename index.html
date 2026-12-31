@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v360"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v370"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172a43;font:15px/1.6 Arial,"Malgun Gothic",sans-serif;word-break:keep-all}main,header div{max-width:1200px;margin:auto;padding:0 4%}header{background:#102740;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{height:68px;font-size:18px}a{color:#cdddea;text-decoration:none;font-size:14px}header img{height:auto;border-radius:23%;vertical-align:middle;margin-right:10px}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.6px;margin:34px 0 2px}p,small,footer{color:#576d83}p{margin:4px 0 18px}section,article{background:white;border:1px solid #dee6ed;border-radius:16px;padding:22px;min-width:0}section{margin-bottom:18px}.grid,.cards{display:grid;grid-template-columns:2.1fr 1fr;gap:18px}.cards{grid-template-columns:repeat(3,1fr);margin:20px 0 18px}article{padding:17px 22px;color:#52687c}strong{display:block;color:#112b48;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.6px}article:first-child strong{color:#008578}article:last-child strong{color:#c14852}h2{margin:0;font-size:19px;letter-spacing:-.6px}button,select{font:inherit;font-size:14px;background:#eff4f8;color:#425970;border:none;border-radius:8px;padding:8px 13px;cursor:pointer}button.active{background:#106b66;color:white}button:hover{box-shadow:inset 0 0 0 1px #10998b}nav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.ring{margin:22px auto;width:148px;height:148px;border-radius:50%;display:grid;place-items:center}.ring b{background:white;border-radius:50%;width:102px;line-height:102px;text-align:center;font-size:19px}#assets{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;font-size:13px}#assets div{display:flex;justify-content:space-between}#chart{display:block;width:100%;height:260px;margin-top:14px}input{width:100%;accent-color:#098879}#readout{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:8px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px 13px;text-align:right;border-bottom:1px solid #e8edf3}th{background:#eff4f8;color:#415a72}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f6f9fb}details{margin:14px 0}summary{cursor:pointer;font-weight:bold}footer{padding-bottom:40px;font-size:14px}#info{background:#e7f3f2;color:#22615e;padding:12px;border-radius:9px} @media(max-width:850px){.grid{display:block}.cards{gap:6px}article{padding:10px;font-size:12px}strong{font-size:16px}section{padding:15px}}@media(max-width:550px){.cards{display:block}article{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:5px}strong{font-size:19px}header div{font-size:16px}h2{font-size:16px}button{padding:7px 9px}#chart{height:224px}}
 header b{display:flex;align-items:center;line-height:1.35}header b small{display:block;color:#c7deef;font-size:12px;font-weight:500;white-space:nowrap;margin-top:2px}</style>
 <style>
@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v3.6 · <time datetime="2026-12-31" title="업데이트 날짜 (한국 시간)">2026.12.31</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v3.7 · <time datetime="2026-12-31" title="업데이트 날짜 (한국 시간)">2026.12.31</time></small><small>월 확정 2026.11.30</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><div class=hero><svg viewBox="0 0 540 180" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="fan"><stop stop-color="#5edcce" stop-opacity="0"/><stop offset="1" stop-color="#5edcce" stop-opacity=".23"/></linearGradient><pattern id="marks" width="27" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#cef9f8" opacity=".23"/></pattern></defs>
 <rect width="540" height="180" fill="url(#marks)"/>
@@ -819,6 +819,17 @@ function krw(v){return '<span class="krw" data-amount="'+v+'">약 '+won(v)+'</sp
 function dual(s){
  return typeof s==='string'?s.replace(/\$([0-9][0-9,]*(?:\.\d+)?)/g,(label,n)=>label+krw(Number(n.replaceAll(',','')))):s
 }
+const chartRedraw={mc:null,bt:null}
+let resizeFrame,lastWidth=innerWidth
+window.addEventListener('resize',()=>{
+ if(innerWidth===lastWidth)return
+ lastWidth=innerWidth
+ cancelAnimationFrame(resizeFrame)
+ resizeFrame=requestAnimationFrame(()=>{
+  if(!$('bt').hidden)chartRedraw.bt?.()
+  else if(!$('lab').hidden)chartRedraw.mc?.()
+ })
+})
 function refreshFX(){
  for(const id of ['mcDash','btDash'])$(id)?.redraw?.()
  const stamp=new Date(fx.time*1000).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'})
@@ -909,7 +920,7 @@ $('config').oninput=event=>{
  if(event?.target===$('mode'))delete $('mode').dataset.previous
  if($('mcDetail'))$('mcDetail').onchange=null
  $('results').hidden=true
- window.onresize=null
+ chartRedraw.mc=null
  $('real').onchange=$('log').onchange=null
  const preview=valuation()
  if($('initialEn'))$('initialEn').textContent=preview.enabled?'Previous Month-End Balance':'Initial Amount'
@@ -1066,7 +1077,7 @@ document.addEventListener('click',e=>{
  $('help').scrollTop=0
 })
 $('closeHelp').onclick=()=>$('help').close()
-function portfolio(sample,metrics,w){
+function portfolio(sample,metrics,w,item){
  const ids=w.map((v,i)=>i).filter(i=>w[i]>0)
  const colors=['#2275ab','#23b398','#90b3d4','#dc8762','#17cee0','#a87bcb','#fc6a14','#bcc0ff','#db2777','#ca8a04','#16a34a','#9333ea','#0891b2','#dc2626']
  let angle=0
@@ -1089,7 +1100,7 @@ function portfolio(sample,metrics,w){
   })
   return resultHeading(title,question('분포와 빈도'))+'<small>가운데 약 95% · 경계 동률 포함 '+a.length.toLocaleString('ko-KR')+'개 경로 · 세로축은 빈도</small>'+svg+'<text x="65" y="243">'+format(lo)+'</text><text x="535" y="243" text-anchor="end">'+format(hi)+'</text></svg>'+(format===dollar?'<div class="row"><span>'+krw(lo)+'</span><span>'+krw(hi)+'</span></div>':'')+'<details><summary>구간별 빈도 보기<span class="english-title" lang="en">Frequency by Interval</span></summary>'+table(title,['구간','빈도'],lines)+'</details>'
  }
- $('distributions').innerHTML=histogram(metrics[2],'최종 잔액 분포 (명목)','#1816db',dollar)+histogram(metrics[5],'입출금 제외 최대 낙폭 분포','#f59918',pct)
+ $('distributions').innerHTML=item.histograms??=histogram(metrics[2],'최종 잔액 분포 (명목)','#1816db',dollar)+histogram(metrics[5],'입출금 제외 최대 낙폭 분포','#f59918',pct)
  const columns=[...ids,names.length],codes=[...names,'미국 CPI']
  const stats=columns.map(i=>{
   const returns=sample.map(row=>row[i]-1)
@@ -1205,13 +1216,22 @@ $('config').onsubmit=async e=>{
  const plan=stressPlan()
  // Retain only this run's detail arrays, bounded for mobile devices.
  const cache=new Map()
- let bytes=0
+ // The form invalidates these lookups on edits. Keep exact ranks, not rounded display strings.
+ const ranks=[...new Set([...ps,10,50,90])]
+ function compact(a,returns=false){
+  const values=new Map(ranks.map(p=>[p,percentile(a,p)]))
+  const chances=returns?new Map(thresholds.map(v=>[v/100,probability(a,v/100)])):null
+  return {values,chances}
+ }
+ const rank=(a,p)=>a.values.get(p)
+ let sharedSample
  async function compute(j,first=false){
  const name='포트폴리오 '+(j+1)
- if(cache.has(j)){
+ const key=JSON.stringify(sets[j])
+ if(cache.has(key)){
   showBusy(name+' 불러오는 중','저장된 결과로 그래프를 그리고 있습니다.')
   await paintBusy()
-  return cache.get(j)
+  return cache.get(key)
  }
  const offset=first?j:0,total=first?sets.length:1
  function report(done){
@@ -1221,7 +1241,7 @@ $('config').onsubmit=async e=>{
  report(0)
  await paintBusy()
  const w=sets[j]
- const sample=Array.from({length:Math.max(0,end-begin)},(_,j)=>{
+ const sample=sharedSample??=Array.from({length:Math.max(0,end-begin)},(_,j)=>{
   const k=begin+j
   return k<0?[...names.map(t=>mcArchive.extended[t][k+324]),mcArchive.actual.CPI[k+324]]:[...names.map((t,i)=>i<8?rows[k][i]:extra[t][k]),rows[k][8]]
  })
@@ -1239,8 +1259,9 @@ $('config').onsubmit=async e=>{
  if(res.error)throw Error(res.error)
 
  const item={res,w,opening,sample}
- const size=[...res.series.flat(),...res.metrics,...res.spending.flat(),...res.hits,res.paired].reduce((sum,a)=>sum+a.byteLength,0)
- if(bytes+size<=128*1024*1024){cache.set(j,item);bytes+=size}
+ res.series=res.series.map(a=>[compact(a[0]),compact(a[1]),compact(a[2],true)])
+ res.spending=res.spending.map(a=>[compact(a[0]),compact(a[1])])
+ cache.set(key,item)
  return item
  }
  const summaries=[],overview=[]
@@ -1270,13 +1291,21 @@ $('config').onsubmit=async e=>{
   for(let j=0;j<sets.length;j++){
    button.textContent=(j+1)+' / '+sets.length+' 계산 중…'
    const item=await compute(j,true)
+   if(item.overview){
+    overview[j]=item.overview
+    summaries[j]=item.summary
+    continue
+   }
    const m=item.res.metrics
    overview[j]={expenses:item.res.expenses,paired:item.res.paired,goalRate,goals,hits:item.res.hits.map(a=>({median:percentile(a,50),rate:a.reduce((n,v)=>n+Number.isFinite(v),0)/count})),
     longest:percentile(m[20],50),crashes:[30,40,50,60,70,80,90].map(t=>m[5].reduce((n,v)=>n+(v<=-t/100+1e-12),0)/count),terminal:[m[2],m[3]],exposure:exposure(names,sets[j]),principal:percentile(m[16],50),profit:percentile(m[17],50),
     loss:1-probability(m[17],0),recovery:percentile(m[18],50),unrecovered:m[18].reduce((n,v)=>n+Number.isNaN(v),0)/count,
     sortino:percentile(m[9],50),calmar:percentile(m[19],50),balance:percentile(m[3],50),growth:percentile(m[0],50),mdd:percentile(m[5],50),vol:percentile(m[7],50),sharpe:percentile(m[8],50),
-    paths:item.res.series.map(a=>[0,1].map(k=>[10,50,90].map(p=>percentile(a[k],p)))),paid:item.res.principal}
+    paths:item.res.series.map(a=>[0,1].map(k=>[10,50,90].map(p=>rank(a[k],p)))),paid:item.res.principal}
    summaries[j]=[usd(percentile(m[3],50)),usd(percentile(m[3],5)),usd(percentile(m[2],50)),pct(percentile(m[0],50)),pct(percentile(m[5],50)),pct(percentile(m[5],5)),pct(percentile(m[7],50))]
+   item.overview=overview[j]
+   item.summary=summaries[j]
+   item.res.hits=[]
    if(j===0)selected=item
   }
  }else selected=await compute(index)
@@ -1341,7 +1370,7 @@ $('config').onsubmit=async e=>{
  if(opening.enabled)$('stats').innerHTML=dual($('stats').innerHTML)
  function plot(){
  const real=+$('real').checked,log=$('log').checked
- const lines=ps.map(p=>series.map(a=>percentile(a[real],p)))
+ const lines=ps.map(p=>series.map(a=>rank(a[real],p)))
  const capital=res.principal[real]
  const values=lines.flat().concat(capital),positive=values.filter(v=>v>0),hasZero=positive.length<values.length
  const useLog=log&&positive.length>0
@@ -1399,20 +1428,19 @@ $('config').onsubmit=async e=>{
  $('chart').innerHTML=svg+'</svg><div class="legend">'+lines.map((l,i)=>'<span><b style="--series:var(--c'+(i%6)+')">'+ps[i]+'백분위</b>'+usd(l[years])+'</span>').join('')+'<span class="capital"><b>누적 투자금'+question('누적 투자금')+'</b>'+usd(capital[years])+'</span></div><p>점선은 초기 투자금과 추가 납입액의 합계입니다. 인출액과 투자 손익은 제외합니다. '+(real?'각 납입액을 투자 시작 시점의 구매력으로 환산합니다.':'납입 당시 금액을 그대로 더합니다.')+' 경로마다 금액이 다르면 연도별 중앙값을 표시합니다.</p>'
 
  }
- window.onresize=plot
+ chartRedraw.mc=plot
  $('real').onchange=$('log').onchange=plot
- plot()
- portfolio(sample,metrics,w)
+ portfolio(sample,metrics,w,selected)
  $('summaryTable').innerHTML=table('성과 요약',['지표',...head],[0,1,2,3,6,7,8,9,4,5,10,11].map(i=>[labels[i],...ps.map(p=>{
  const v=percentile(metrics[i],p)
  return !Number.isFinite(v)?'—':i===8||i===9?v.toFixed(2):i===2||i===3?usd(v):pct(v)
  })]))
- $('tables').innerHTML=(res.spending.length?resultHeading('연도별 실제 인출액')+'<p>지급 가능한 잔액까지만 인출하며 고갈 이후에는 0달러를 포함합니다. 실질 금액은 인출한 달마다 시작 시점의 구매력으로 환산해 합산합니다.</p>'+[0,1].map(k=>'<details '+(k?'':'open')+'><summary>'+(k?'실질':'명목')+' 인출액<span class="english-title" lang="en">'+(k?'Real':'Nominal')+' Withdrawals</span></summary>'+table('연간 합계',['연도',...head],res.spending.map((a,y)=>[(y+1)+'년',...ps.map(p=>usd(percentile(a[k],p)))]))+'</details>').join(''):'')+
- table('기대 연수익률',['백분위',...ph],ps.map(p=>[p+'백분위',...periods.map(y=>pct(percentile(series[y][2],p)))]))+
- table('연수익률 달성 확률',['연수익률',...ph],thresholds.map(v=>v/100).map(t=>[pct(t)+' 이상',...periods.map(y=>pct(probability(series[y][2],t)))]))+
+ $('tables').innerHTML=(res.spending.length?resultHeading('연도별 실제 인출액')+'<p>지급 가능한 잔액까지만 인출하며 고갈 이후에는 0달러를 포함합니다. 실질 금액은 인출한 달마다 시작 시점의 구매력으로 환산해 합산합니다.</p>'+[0,1].map(k=>'<details '+(k?'':'open')+'><summary>'+(k?'실질':'명목')+' 인출액<span class="english-title" lang="en">'+(k?'Real':'Nominal')+' Withdrawals</span></summary>'+table('연간 합계',['연도',...head],res.spending.map((a,y)=>[(y+1)+'년',...ps.map(p=>usd(rank(a[k],p)))]))+'</details>').join(''):'')+
+ table('기대 연수익률',['백분위',...ph],ps.map(p=>[p+'백분위',...periods.map(y=>pct(rank(series[y][2],p)))]))+
+ table('연수익률 달성 확률',['연수익률',...ph],thresholds.map(v=>v/100).map(t=>[pct(t)+' 이상',...periods.map(y=>pct(series[y][2].chances.get(t)))]))+
  table('초기 잔액 대비 손실 확률',['손실률','기간 중 (입출금 제외)','만기 (제외)','기간 중 (입출금 포함)','만기 (포함)'],Array.from({length:16},(_,i)=>
  [pct((i+1)/40)+' 이상',...[12,13,14,15].map(k=>pct(probability(metrics[k],(i+1)/40)))]))+
- [0,1].map(k=>'<details><summary>연도별 '+(k?'실질':'명목')+' 잔액<span class="english-title" lang="en">Annual '+(k?'Real':'Nominal')+' Balances</span></summary>'+table('포트폴리오 잔액',['연도',...head],series.map((a,y)=>[y+'년',...ps.map(p=>usd(percentile(a[k],p)))]))+'</details>').join('')
+ [0,1].map(k=>'<details><summary>연도별 '+(k?'실질':'명목')+' 잔액<span class="english-title" lang="en">Annual '+(k?'Real':'Nominal')+' Balances</span></summary>'+table('포트폴리오 잔액',['연도',...head],series.map((a,y)=>[y+'년',...ps.map(p=>usd(rank(a[k],p)))]))+'</details>').join('')
  $('results').hidden=false
  plot()
  if(initialRun)$('results').scrollIntoView()
@@ -2069,7 +2097,7 @@ function draw(results,labels,initial,start,end,until,note){
  }
  for(const id of ['btDD','btLog','btReal'])$(id).onchange=plot
  plot()
- window.onresize=plot
+ chartRedraw.bt=plot
 }
 function run(scroll){
  sync()
@@ -2080,7 +2108,12 @@ function run(scroll){
   palette[portfolios.length]=seriesColor(3)
   for(let j=0;j<portfolios.length;j++)palette[j]=seriesColor(j)
   const labels=portfolios.map((_,i)=>'포트폴리오 '+(i+1)).concat(bench)
-  const results=[...portfolios,{[bench]:1}].map(p=>backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100,costConfig('bt',Object.keys(p).filter(t=>p[t]>0),wonRates[start])))
+  const unique=new Map()
+  const results=[...portfolios,{[bench]:1}].map(p=>{
+   const key=JSON.stringify(Object.entries(p).filter(([,v])=>v>0).sort(([a],[b])=>a.localeCompare(b)))
+   if(!unique.has(key))unique.set(key,backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100,costConfig('bt',Object.keys(p).filter(t=>p[t]>0),wonRates[start])))
+   return unique.get(key)
+  })
   const ref=results.at(-1)
   const summary=[['최종 잔액 (명목)',r=>usd(r.balance)],['최종 잔액 (실질)',r=>usd(r.real)],['연복리 수익률',r=>pct(r.cagr)],['연환산 변동성',r=>r.returns.length>1?pct(r.vol):'—'],['최대 낙폭 (입출금 제외)',r=>pct(r.mdd)],['샤프 지수',r=>r.sharpe?.toFixed(2)??'—'],['소르티노 지수',r=>r.sortino?.toFixed(2)??'—'],['벤치마크 상관계수',r=>corr(r.returns,ref.returns)]]
   $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+span+(ref.expenses?' · 비용·세금 적용':' · 세전 총수익')+'<br>'+reason+'<br>'+note+'</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
@@ -2149,25 +2182,21 @@ $('btPreset').onclick=e=>{
  $('btRf').value=0
  sync()
 }
-let first=true,mcResize
+let first=true
 const subtitle=document.querySelector('.hero p'),oldSub=subtitle.textContent
 const originalLink=document.querySelector('header a'),mcLink=originalLink.href
 function openBT(open){
- if(open===$('bt').hidden){
-  if(open)mcResize=window.onresize
-  else window.onresize=mcResize
- }
  $('bt').hidden=!open
  $('btTab').classList.toggle('active',open)
  subtitle.textContent=open?'월별 과거 실적 · 분배금 재투자 · '+date(latest)+'까지':oldSub
  originalLink.href=open?document.querySelector('#bt a:last-child').href:mcLink
  if(open){
   if(first){loadDefaults();run(false);first=false}
-  else window.onresize?.()
+  else chartRedraw.bt?.()
  }
 }
 $('btTab').onclick=()=>{showMode(3);openBT(true)}
-for(const id of ['calc','photo','linkData'])$(id).addEventListener('click',()=>{openBT(false);if(id==='calc')window.onresize?.()})
+for(const id of ['calc','photo','linkData'])$(id).addEventListener('click',()=>{openBT(false);if(id==='calc')chartRedraw.mc?.()})
 window.addEventListener('hashchange',()=>$(location.hash==='#backtest'?'btTab':'calc').click())
 if(location.hash==='#backtest')$('btTab').click()
 })()
