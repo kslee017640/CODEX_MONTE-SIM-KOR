@@ -103,3 +103,5 @@ html body .quickGrid button.question::before{inset:6px 4px}
 #busyTrack:not([aria-valuenow]) i{width:42%;animation:travel 1.1s ease-in-out infinite alternate}
 @keyframes travel{to{transform:translateX(138%)}}
 @media(prefers-reduced-motion:reduce){#busyTrack:not([aria-valuenow]) i{animation:none;width:100%}}
+#cancelRun:not([hidden]){pointer-events:auto;display:block;margin:10px auto 0;width:100%;min-height:44px;color:var(--ink);background:var(--tint);border:1px solid var(--rim);border-radius:12px}
+#mcDetail,.fold>summary{min-height:40px;line-height:1.45;touch-action:manipulation}

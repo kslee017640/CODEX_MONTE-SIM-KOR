@@ -237,3 +237,22 @@ assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
  assert.ok(progress.every((v,i)=>v>(progress[i-1]||0)))
  assert.deepEqual(tracked,sim(a,settings))
 }
+
+// Historical zero distributions must not fall back to a positive annual yield.
+{
+ const create=require('./ledger')
+ const settings={fx:1000,fee:0,spread:0,exchange:0,reb:0,gain:.2,free:0,div:.15,exit:false,taxable:[true],yields:[.12],dividends:[[0,.01]]}
+ const a=create(settings,[1],100)
+ a.step([1],1,1000,0,0,false,false,false,0)
+ assert.equal(a.value,100)
+ a.step([1],1,1000,0,0,false,false,false,1)
+ assert.equal(a.value,99.85)
+ const b=create(settings,[1],100)
+ b.step([2],1,1000,-100,0,false,true,false,0)
+ assert.ok(Math.abs(b.value-(100-10/.9))<1e-8)
+ const options={...opts,years:3,count:100,seed:38}
+ const full=sim(rows.slice(0,168),{...options,weights:[1,0,0,0,0,0,0,0]})
+ const light=sim(rows.slice(0,168),{...options,weights:[1,0,0,0,0,0,0,0],compactUI:true})
+ assert.deepEqual(full.metrics,light.metrics)
+ assert.deepEqual(full.series.map(r=>r.slice(0,3)),light.series)
+}

@@ -25,7 +25,7 @@ function backtest(data, start, end, weights, initial, payment=0, rebalance=12, a
   if(book){
    const row=symbols.map(s=>data[s][t])
    if(!row.every(v=>Number.isFinite(v)&&v>0))throw Error('종목 자료 부족')
-   cash=book.step(row,1,cost.history[t+1],cash,0,rebalance&&m%rebalance===0,m===12,t===end)
+   cash=book.step(row,1,cost.history[t+1],cash,0,rebalance&&m%rebalance===0,m===12,t===end,t)
    balance=book.value
   }else balance=market+cash
   const factor=(balance-cash)/before

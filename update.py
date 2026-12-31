@@ -109,6 +109,8 @@ def refresh():
                   factors=[round(factors[t],10) for t in BASE+EXTRA])
     print(snapshot)
     update_bills(snapshot)
+    import dividends
+    dividends.refresh(snapshot,len(rows)+324)
     import won_history
     try:
         snapshot['won']=won_history.refresh(won_history.download('https://data.bis.org/static/bulk/WS_XRU_csv_col.zip'),len(rows))

@@ -1,6 +1,6 @@
 if(typeof module!=='undefined')var account=require('./ledger')
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[],progress=null,cost=null,rates=null,crisisRates=[]}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[],compactUI=false,progress=null,cost=null,rates=null,crisisRates=[]}) {
  // Mulberry32: replay the same sample draws across allocations and detail views.
  if(seed!==undefined)random=()=>{
   let z=seed=(seed+0x6D2B79F5)|0
@@ -107,7 +107,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
      price*=inflations[k]
      const due=m%frequency===0,cash=due?amount*(adjust?price:1):0
      const actual=book.step(row,forced?1:haircut,spot,depositing?cash:flow==='withdraw'?-cash:0,
-       due&&flow==='percent'?rate:0,rebalance&&m%rebalance===0,m===12,y===years-1&&m===12)
+       due&&flow==='percent'?rate:0,rebalance&&m%rebalance===0,m===12,y===years-1&&m===12,forced?cost.crisisStart+(~draw):cost.start+draw)
      if(actual>0){principalPaid+=actual;invested+=actual/price}
      if(actual<0){received-=actual;paid-=actual;realPaid-=actual/price}
      if(balance>0)factor=Math.max(1e-12,(book.value-actual)/balance)
@@ -184,8 +184,9 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   run(i,false)
   if(progress&&((i+1)%interval===0||i+1===count))progress(i+1)
  }
- for(const a of [...series.flat(),...metrics,...expenses,...hits,...spending.flat()])a.sort()
+ for(const a of [...series.flatMap(row=>compactUI?row.slice(0,3):row),...metrics,...expenses,...hits,...spending.flat()])a.sort()
  depleted.sort((a,b)=>a-b)
+ if(compactUI)for(const row of series)row.length=3
  const mid=Math.floor(depleted.length/2)
  const depletionMonth=depleted.length?(depleted[mid]+depleted[Math.floor((depleted.length-1)/2)])/2:null
  const fixed=Array.from({length:years+1},(_,i)=>initial+(depositing?amount*i*(12/frequency):0))

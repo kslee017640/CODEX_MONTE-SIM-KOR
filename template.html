@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v370"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" sizes="32x32" href="icons/32.png?v=m1"><link rel="apple-touch-icon" href="icons/180.png?v=m1"><link rel="manifest" href="manifest.webmanifest?v=v380"><meta name="apple-mobile-web-app-title" content="포트폴리오 시뮬레이터"><title>포트폴리오 시뮬레이터</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172a43;font:15px/1.6 Arial,"Malgun Gothic",sans-serif;word-break:keep-all}main,header div{max-width:1200px;margin:auto;padding:0 4%}header{background:#102740;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{height:68px;font-size:18px}a{color:#cdddea;text-decoration:none;font-size:14px}header img{height:auto;border-radius:23%;vertical-align:middle;margin-right:10px}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.6px;margin:34px 0 2px}p,small,footer{color:#576d83}p{margin:4px 0 18px}section,article{background:white;border:1px solid #dee6ed;border-radius:16px;padding:22px;min-width:0}section{margin-bottom:18px}.grid,.cards{display:grid;grid-template-columns:2.1fr 1fr;gap:18px}.cards{grid-template-columns:repeat(3,1fr);margin:20px 0 18px}article{padding:17px 22px;color:#52687c}strong{display:block;color:#112b48;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.6px}article:first-child strong{color:#008578}article:last-child strong{color:#c14852}h2{margin:0;font-size:19px;letter-spacing:-.6px}button,select{font:inherit;font-size:14px;background:#eff4f8;color:#425970;border:none;border-radius:8px;padding:8px 13px;cursor:pointer}button.active{background:#106b66;color:white}button:hover{box-shadow:inset 0 0 0 1px #10998b}nav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.ring{margin:22px auto;width:148px;height:148px;border-radius:50%;display:grid;place-items:center}.ring b{background:white;border-radius:50%;width:102px;line-height:102px;text-align:center;font-size:19px}#assets{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;font-size:13px}#assets div{display:flex;justify-content:space-between}#chart{display:block;width:100%;height:260px;margin-top:14px}input{width:100%;accent-color:#098879}#readout{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:8px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px 13px;text-align:right;border-bottom:1px solid #e8edf3}th{background:#eff4f8;color:#415a72}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f6f9fb}details{margin:14px 0}summary{cursor:pointer;font-weight:bold}footer{padding-bottom:40px;font-size:14px}#info{background:#e7f3f2;color:#22615e;padding:12px;border-radius:9px} @media(max-width:850px){.grid{display:block}.cards{gap:6px}article{padding:10px;font-size:12px}strong{font-size:16px}section{padding:15px}}@media(max-width:550px){.cards{display:block}article{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:5px}strong{font-size:19px}header div{font-size:16px}h2{font-size:16px}button{padding:7px 9px}#chart{height:224px}}
 header b{display:flex;align-items:center;line-height:1.35}header b small{display:block;color:#c7deef;font-size:12px;font-weight:500;white-space:nowrap;margin-top:2px}</style>
 <style>
@@ -27,7 +27,7 @@ header b{margin-right:auto}
 @media(max-width:500px){header div{font-size:14px}header img{height:auto;border-radius:23%;width:22px;margin-right:4px}header a,#theme{font-size:12px}#theme{padding:7px}#chart .legend{grid-template-columns:1fr 1fr}#chart svg{height:400px}}
 </style>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('monte-theme')==='dark')}catch{}</script>
-<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v3.7 · <time datetime="2026-12-31" title="업데이트 날짜 (한국 시간)">2026.12.31</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
+<header><div><b><img width="32" height="32" alt="" src="icons/192.png?v=m1"><span>포트폴리오 시뮬레이터<small>v3.8 · <time datetime="2026-12-31" title="업데이트 날짜 (한국 시간)">2026.12.31</time></small><small>월 확정 __CUTOFF__</small></span></b><button type=button id=theme>다크 모드</button><a href="https://www.portfoliovisualizer.com/monte-carlo-simulation" target="_blank" rel="noopener">원본 도구 ↗</a></div></header>
 <main><div class=hero><svg viewBox="0 0 540 180" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="fan"><stop stop-color="#5edcce" stop-opacity="0"/><stop offset="1" stop-color="#5edcce" stop-opacity=".23"/></linearGradient><pattern id="marks" width="27" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#cef9f8" opacity=".23"/></pattern></defs>
 <rect width="540" height="180" fill="url(#marks)"/>
@@ -399,6 +399,15 @@ $('mcRows').innerHTML=names.map((t,i)=>'<tr><td>'+t+'</td>'+[0,1,2].map(j=>'<td>
 const groups=()=>Array.from({length:num('mcN')},(_,j)=>names.map((_,i)=>num(weightId(i,j))/100))
 const combined=()=>groups().reduce((a,w)=>w.map((v,i)=>v+a[i]),names.map(()=>0))
 $('quoteInfo').textContent='잠정 종가 '+daily.date+' · 월별 확정 자료 __CUTOFF__ · 미국 CPI '+daily.cpiMonth+' ('+daily.cpi+')'
+const dividendLag=Object.entries(daily.dividends).filter(([,v])=>v[1]<324+rows.length).map(([t])=>t)
+const staleQuote=Date.now()-Date.parse(daily.date+'T23:59:59Z')>7*86400000
+$('quoteInfo').textContent+=' · 배당 이력 '+Object.keys(daily.dividends).length+'종목'+(dividendLag.length?' · 최근 배당 자료 지연 '+dividendLag.join(', '):'')
+if(staleQuote||dividendLag.length){
+ const warning=document.createElement('p')
+ warning.className='btNote'
+ warning.textContent=(staleQuote?'종가 갱신 지연 · 마지막 자료 '+daily.date+' ':'')+(dividendLag.length?'일부 배당 이력 지연 · 해당 월은 설정값 사용':'')
+ $('tabs').after(warning)
+}
 function valuation(w=weights()){
  const enabled=num('latest'), original=cashValue('initial')
  const factor=w.reduce((sum,x,i)=>sum+x*daily.factors[i],0)
@@ -539,6 +548,7 @@ const extraHelp={
  '연간 성장배수 차감률':['Annual Growth Factor Reduction','매년 자산이 늘어나는 배수에 일정 비율을 차감하는 가정입니다.','연수익률이 10%일 때 성장배수는 1.1입니다. 20% 차감하면 1.1 × 0.8 = 0.88로 연수익률은 -12%가 됩니다.','수익률에서 20%포인트를 빼는 방식과 다릅니다.']
 }
 for(const [key,[en,...parts]] of Object.entries(extraHelp)){termTitles[key]=en;glossary[key]=parts}
+glossary['부트스트랩과 복원추출'][2]+=' TQQQ 80%·SOXL 20% 분기 리밸런싱의 15년 역검증에서는 순환 2~3년의 연복리 분포 점수가 비슷했습니다. 여러 해씩 → 최소·최대 모두 2 → 순환 예로 비교할 수 있습니다. 상장 전 추정 포함 10개 중첩 구간으로 미래 최적값을 보장하지 않습니다.'
 function question(k){
  return '<button type="button" class="term question" data-help="'+k+'" aria-label="'+k+' 설명" aria-haspopup="dialog">?</button>'
 }
@@ -673,6 +683,12 @@ const busyCard=document.createElement('div')
 busyCard.id='busyCard'
 busyCard.hidden=true
 busyCard.innerHTML='<strong><span role="status"></span><b></b></strong><small></small><div role="progressbar" aria-label="계산 진행률" id="busyTrack"><i></i></div>'
+const cancelRun=document.createElement('button')
+cancelRun.type='button'
+cancelRun.id='cancelRun'
+cancelRun.textContent='계산 취소'
+cancelRun.hidden=true
+busyCard.append(cancelRun)
 document.body.append(busyCard)
 function showBusy(title,note,percent){
  const track=$('busyTrack')
@@ -688,7 +704,8 @@ function showBusy(title,note,percent){
 function paintBusy(){
  return new Promise(resolve=>{requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()));setTimeout(resolve,120)})
 }
-async function calculate(sample,options,notify){
+async function calculate(sample,options,notify,signal){
+ signal.throwIfAborted()
  const code=account.toString()+'\n'+simulate.toString()+`
  onmessage=({data})=>{
   try{
@@ -702,15 +719,19 @@ async function calculate(sample,options,notify){
   url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
   worker=new Worker(url)
   return await new Promise((resolve,reject)=>{
+   signal.onabort=()=>reject(signal.reason)
    worker.onmessage=({data})=>data.done?notify(data.done):resolve(data)
    worker.onerror=reject
    worker.postMessage([sample,options])
   })
  }catch{
+  signal.throwIfAborted()
+  cancelRun.hidden=true
   showBusy('시뮬레이션 계산 중','브라우저에서 직접 계산하고 있습니다.')
   await paintBusy()
   return simulate(sample,options)
  }finally{
+  signal.onabort=null
   if(worker)worker.terminate()
   if(url)URL.revokeObjectURL(url)
  }
@@ -718,6 +739,7 @@ async function calculate(sample,options,notify){
 $('config').onsubmit=async e=>{
  e.preventDefault()
  if($('config').inert||$('btForm').inert)return
+ const controller=new AbortController()
  const years=num('years'),count=num('count')
  const button=$('results').hidden?$('config').querySelector('button.active'):$('rerun')
  const original=button.textContent
@@ -772,10 +794,12 @@ $('config').onsubmit=async e=>{
  const cost=costConfig('mc',active.map(i=>names[i]),goalRate)
  if(cost){
   const move=t=>wonRates[t+1]/wonRates[t]
+  cost.start=324+begin
+  cost.crisisStart=188+(plan.start||0)
   cost.moves=input.map((_,i)=>move(324+begin+i))
   cost.forced=crisis.map((_,i)=>move(188+plan.start+i))
  }
- const res=await calculate(input,{cost,rates,crisisRates:crisis.map((_,i)=>monthRate(50+plan.start+i)),targets:goals.map(v=>v*1e8/goalRate),seed,count,crisis,drag:plan.drag,worst:num('worst'),mode,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:active.map(i=>w[i]),initial:opening.initial,amount:cashValue('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years},report)
+ const res=await calculate(input,{compactUI:true,cost,rates,crisisRates:crisis.map((_,i)=>monthRate(50+plan.start+i)),targets:goals.map(v=>v*1e8/goalRate),seed,count,crisis,drag:plan.drag,worst:num('worst'),mode,minBlock:num('minBlock'),maxBlock:num('maxBlock'),circular:!!num('circular'),rate:num('rate')/100,flow:$('flow').value,weights:active.map(i=>w[i]),initial:opening.initial,amount:cashValue('amount'),frequency:num('freq'),adjust:!!num('adjust'),rebalance:num('reb'),years},report,controller.signal)
  if(res.error)throw Error(res.error)
 
  const item={res,w,opening,sample}
@@ -787,8 +811,12 @@ $('config').onsubmit=async e=>{
  const summaries=[],overview=[]
  let selected,shown=0
  async function display(index,initialRun){
+ if(initialRun){
+  cancelRun.hidden=false
+  cancelRun.onclick=()=>controller.abort()
+ }
  try{await renderDetail(index,initialRun)}
- finally{busyCard.hidden=true}
+ finally{busyCard.hidden=true;cancelRun.hidden=true;cancelRun.onclick=null}
  }
  async function renderDetail(index,initialRun){
  const chooser=$('mcDetail')
@@ -805,12 +833,11 @@ $('config').onsubmit=async e=>{
  $('config').inert=true
  $('rerun').disabled=true
  button.textContent=count.toLocaleString('ko-KR')+'회 계산 중…'
- $('real').onchange=$('log').onchange=null
-
  if(initialRun){
   for(let j=0;j<sets.length;j++){
    button.textContent=(j+1)+' / '+sets.length+' 계산 중…'
    const item=await compute(j,true)
+   controller.signal.throwIfAborted()
    if(item.overview){
     overview[j]=item.overview
     summaries[j]=item.summary
@@ -829,11 +856,16 @@ $('config').onsubmit=async e=>{
    if(j===0)selected=item
   }
  }else selected=await compute(index)
+ cancelRun.hidden=true
  showBusy('결과 표시 중','포트폴리오 '+(index+1)+' · 그래프와 표를 준비합니다.',100)
  await paintBusy()
  }
  catch(err){
   if(chooser)chooser.value=shown
+  if(controller.signal.aborted){
+   $('error').textContent='새 계산을 취소했습니다.'+($('results').hidden?'':' 이전 결과를 유지합니다.')
+   return
+  }
   $('error').textContent=err.message
   $('error').scrollIntoView({block:'center'})
   return
@@ -866,6 +898,13 @@ $('config').onsubmit=async e=>{
   const periods=activeNames.map(t=>[t,Math.max(0,Math.min(end,mcArchive.actual[t].findIndex(x=>x>0)-324)-begin)]).filter(a=>a[1]>0)
   const estimate=periods.length?periods.map(([t,n])=>t+' '+n+'개월').join(' · '):'없음'
   info.innerHTML='<summary>자료와 계산 기준 · 난수 '+seed+'</summary><p>'+label+'</p><p>상장 전 추정 기간 · '+estimate+'</p><p>무위험 수익률 · '+basis+'</p><p>확률의 무작위 추출 오차는 95% 기준 최대 약 ±'+(98/Math.sqrt(count)).toFixed(2)+'%p입니다. 과거 자료 부족과 모형의 불확실성은 포함하지 않습니다.</p><p>같은 데이터와 설정에서 고급 설정의 난수 번호에 '+seed+'를 입력하면 재현할 수 있습니다.</p>'
+  const spanYears=(end-begin)/12
+  if(spanYears<years||spanYears<10){
+   const caution=document.createElement('p')
+   caution.className='btNote'
+   caution.textContent='과거 '+spanYears.toFixed(1)+'년 자료를 반복 추출합니다. 표본에 없는 장기 침체 위험은 과소평가될 수 있습니다.'
+   $('mcDash').before(caution)
+  }
   $('mcDash').after(info)
   if(overview[0].expenses.length)info.insertAdjacentHTML('beforebegin',costReport(overview,true))
   if($('mcDetail'))$('mcDetail').onchange=()=>display(num('mcDetail'),false)

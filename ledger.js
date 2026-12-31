@@ -28,13 +28,14 @@ function account(c,w,initial){
   for(let i=0;i<n;i++)buy(i,w[i]*amount*(1-c.exchange),fee)
  }
  deposit(initial)
- function step(row,drag,rate,cash,percent,reb,settle,last){
+ function step(row,drag,rate,cash,percent,reb,settle,last,month){
   fx=rate
   value=0
   for(let i=0;i<n;i++){
    // Total return already includes gross dividends. Deduct withholding only.
    const gross=a[i]*row[i]*drag
-   const div=Math.min(gross,a[i]*c.yields[i]/12)
+   const portion=c.dividends?.[i]?.[month]
+   const div=portion==null?Math.min(gross,a[i]*c.yields[i]/12):gross*portion
    divTax+=div*c.div
    basis[i]+=div*(1-c.div)*fx
    a[i]=gross-div*c.div
@@ -67,13 +68,21 @@ function account(c,w,initial){
    value=net*(1-c.exchange)
   }
   if(settle||last||value===0){
-   // A year-end provision reduces holdings pro rata. No recursive tax sale.
-   const tax=Math.max(0,realized-c.free)*c.gain/fx
-   const fraction=value>0?Math.min(1,tax/value):1
-   if(tax>value&&cash<0)cash=Math.min(0,cash+tax-value)
+   // Solve sale proceeds = tax on YTD gains plus the additional sale itself.
+   let tax=Math.max(0,realized-c.free)*c.gain/fx
+   if(tax>0&&value>0&&!(last&&c.exit)){
+    let embedded=0
+    for(let i=0;i<n;i++)if(c.taxable[i])embedded+=a[i]*(1-fee)-basis[i]/fx
+    const fraction=Math.min(1,tax/Math.max(Number.EPSILON,value*(1-fee)-c.gain*embedded))
+    const proceeds=value*fraction*(1-fee)
+    liquidate(fraction)
+    tax=Math.max(0,realized-c.free)*c.gain/fx
+    if(tax>proceeds&&cash<0)cash=Math.min(0,cash+tax-proceeds)
+   }else if(tax>0){
+    if(tax>value&&cash<0)cash=Math.min(0,cash+tax-value)
+    value=Math.max(0,value-tax)
+   }
    gainTax+=tax
-   for(let i=0;i<n;i++){a[i]*=1-fraction;basis[i]*=1-fraction}
-   value=Math.max(0,value-tax)
    realized=0
   }
   return cash

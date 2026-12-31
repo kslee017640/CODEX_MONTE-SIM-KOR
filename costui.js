@@ -13,9 +13,9 @@ function addCosts(tab,group){
  field('Fee','편도 매매 수수료',.07,5)+field('Spread','편도 호가 비용',.02,5)+field('RebFee','리밸런싱 추가 비용',0,5)+field('Exchange','편도 환전 비용',.05,5)+
  field('Gain','양도세율 · 지방세 포함',22)+field('Free','연간 기본공제 (만원)',250,100000)+field('Div','배당 원천징수율',15)+
  '<label>마지막 달<select id="'+tab+'Exit"><option value=0>보유 유지</option><option value=1>전량 매도 후 환전</option></select></label></div>'+
- '<details><summary>종목별 연 배당률 가정 (%)</summary><p>실제 지급 이력이 아닌 고정 가정입니다. 매월 12분의 1로 나누어 총수익에서 세금만 뺍니다. 미지정 종목은 0%입니다.</p><div class="inputs">'+
+ '<details><summary>배당 이력과 연 배당률 (%)</summary><label>배당 자료<select id="'+tab+'DivMode"><option value="1">과거 배당 우선</option><option value="0">고정 배당률</option></select></label><p>배당락일의 배당금과 종가로 재투자분을 추정합니다. 이력이 없는 기간과 고정 방식은 아래 연 배당률의 1/12을 적용합니다. 총수익에서 원천세만 뺍니다. 미지정 종목은 0%입니다.</p><div class="inputs">'+
  [...new Set([...names,'VFINX','VGTSX','VBMFX','VGSIX'])].filter(t=>t!=='^BTC').map(t=>field('Yield'+t,t,dividends[t]||0,30)).join('')+'</div></details>'+
- '<details><summary>계산 방법과 한계</summary><p>원화 이동평균 취득원가로 매도 손익을 합산합니다. 포트폴리오별로 매년 공제 후 세액을 연말과 분석 종료 시 비례 차감합니다. 납세용 매도와 타 계좌, 금융소득 종합과세, 직접 보유 BTC 과세는 제외합니다. 세무 신고용이 아닙니다.</p><p>매매 비용은 매수·매도 양쪽에, 추가 비용은 리밸런싱 거래에만 적용합니다. 입출금은 원화 환전을 가정하며 원화로 입력해도 입력 환율로 환산한 달러 금액을 기준으로 합니다. 보유 유지 시 미실현 차익과 최종 환전은 제외합니다.</p></details></div>'
+ '<details><summary>계산 방법과 한계</summary><p>원화 이동평균 취득원가로 매도 손익을 합산합니다. 포트폴리오별로 매년 공제 후 세액을 연말과 분석 종료 시 비례 차감합니다. 납세용 비례 매도 비용과 추가 양도차익을 반영합니다. 타 계좌, 금융소득 종합과세, 직접 보유 BTC 과세는 제외합니다. 세무 신고용이 아닙니다.</p><p>매매 비용은 매수·매도 양쪽에, 추가 비용은 리밸런싱 거래에만 적용합니다. 입출금은 원화 환전을 가정하며 원화로 입력해도 입력 환율로 환산한 달러 금액을 기준으로 합니다. 보유 유지 시 미실현 차익과 최종 환전은 제외합니다.</p></details></div>'
  group.before(box)
  const select=$(tab+'Cost')
  function reflect(){
@@ -33,12 +33,20 @@ function addCosts(tab,group){
 function costConfig(tab,symbols,fx){
  if(!num(tab+'Cost')||tab==='mc'&&($('mode').dataset.previous||$('mode').value)==='original')return null
  const rate=k=>num(tab+k)/100
- return {fx,history:tab==='bt'?wonRates:null,fee:rate('Fee'),spread:rate('Spread'),reb:rate('RebFee'),exchange:rate('Exchange'),
+ const dividends=num(tab+'DivMode')?symbols.map(t=>{
+  const data=daily.dividends[t]
+  if(!data)return null
+  const [first,end,events]=data
+  const result=Array(end).fill(null)
+  for(let i=first;i<end;i++)result[i]=events[i]??0
+  return result
+ }):null
+ return {fx,dividends,history:tab==='bt'?wonRates:null,fee:rate('Fee'),spread:rate('Spread'),reb:rate('RebFee'),exchange:rate('Exchange'),
  gain:rate('Gain'),free:num(tab+'Free')*10000,div:rate('Div'),exit:num(tab+'Exit'),
  taxable:symbols.map(t=>t!=='^BTC'),yields:symbols.map(t=>t==='^BTC'?0:rate('Yield'+t))}
 }
 function costReport(items,mc,bench,start,end){
  const title=mc?'경로별 중앙값 · 항목별 집계':'백테스트 · 누적 금액'
  return '<details class="fold costs"><summary>비용·세금 적용 · 원화 평가액</summary><p>'+title+'</p><div class="scroll"><table><thead><tr><th>항목</th>'+items.map((_,i)=>'<th>'+(!mc&&i===items.length-1?bench:'P'+(i+1))+'</th>').join('')+'</tr></thead><tbody>'+
- ['매매·리밸런싱','환전','배당세 추정','양도세 추정','최종 원화(명목)'].map((label,j)=>'<tr><th>'+label+'</th>'+items.map(r=>'<td>'+(j===4?won(r.expenses[j],1):'$'+r.expenses[j].toLocaleString('en-US',{maximumFractionDigits:2}))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>BIS 월말 환율 · '+(mc?'시작 환율에 표본과 같은 달의 환율 변동률을 누적합니다. 각 항목의 중앙값은 서로 다른 경로일 수 있습니다.':'시작 '+wonRates[start].toFixed(2)+'원 → 종료 '+wonRates[end+1].toFixed(2)+'원')+'</p><p>위 원화 평가액과 세금에는 경로별 환율을 사용합니다. 백테스트 성장 그래프에도 당시 환율을 적용합니다. 그 밖의 표와 목표 금액은 고정 환율 환산입니다. 배당률은 종목별 가정이며 세액은 추정치입니다.</p></details>'
+ ['매매·리밸런싱','환전','배당세 추정','양도세 추정','최종 원화(명목)'].map((label,j)=>'<tr><th>'+label+'</th>'+items.map(r=>'<td>'+(j===4?won(r.expenses[j],1):'$'+r.expenses[j].toLocaleString('en-US',{maximumFractionDigits:2}))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>BIS 월말 환율 · '+(mc?'시작 환율에 표본과 같은 달의 환율 변동률을 누적합니다. 각 항목의 중앙값은 서로 다른 경로일 수 있습니다.':'시작 '+wonRates[start].toFixed(2)+'원 → 종료 '+wonRates[end+1].toFixed(2)+'원')+'</p><p>위 원화 평가액과 세금에는 경로별 환율을 사용합니다. 백테스트 성장 그래프에도 당시 환율을 적용합니다. 그 밖의 표와 목표 금액은 고정 환율 환산입니다. 배당 이력 또는 설정한 가정에 따른 추정 세액입니다.</p></details>'
 }
