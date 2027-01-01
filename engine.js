@@ -1,6 +1,6 @@
 if(typeof module!=='undefined')var account=require('./ledger')
 // Gross monthly total return factors followed by CPI ratio. January 2012 first.
-function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[],compactUI=false,progress=null,cost=null,rates=null,crisisRates=[]}) {
+function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,adjust=true,rebalance=3,count=10000,seed,random=Math.random,mode='year',minBlock=1,maxBlock=1,circular=true,flow='deposit',rate=.04,worst=0,crisis=[],drag=0,targets=[],comparePeriods=false,compactUI=false,progress=null,cost=null,rates=null,crisisRates=[]}) {
  // Mulberry32: replay the same sample draws across allocations and detail views.
  if(seed!==undefined)random=()=>{
   let z=seed=(seed+0x6D2B79F5)|0
@@ -14,8 +14,12 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  if(!Number.isFinite(initial)||initial<=0||!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>1)throw Error('금액 또는 인출 비율을 확인하세요.')
  if(crisis.length%12||crisis.some(r=>r.length!==weights.length+1||r.some(v=>!Number.isFinite(v)||v<=0))||(crisis.length&&worst)||!Number.isFinite(drag)||drag<0||drag>=1)throw Error('스트레스 설정을 확인하세요.')
  if(rates&&(rates.length!==rows.length||crisisRates.length!==crisis.length||[...rates,...crisisRates].some(v=>!Number.isFinite(v)||v<=-1)))throw Error('월별 무위험 수익률 자료를 확인하세요.')
- const hurdles=new Float64Array(12*years)
- const draws=new Int32Array(12*years)
+ const checkpoints=comparePeriods?[5,10,15,20]:[]
+ const horizon=comparePeriods?Math.max(20,years):years
+ const periods={}
+ for(const y of checkpoints)periods[y]=Array.from({length:4},()=>new Float64Array(count))
+ const hurdles=new Float64Array(12*horizon)
+ const draws=new Int32Array(12*horizon)
  const expenses=cost?Array.from({length:5},()=>new Float64Array(count)):[]
  const haircut=(1-drag)**(1/12)
  const rolling=mode==="rolling"
@@ -36,12 +40,12 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
  const depositing=flow==='deposit'&&amount>0
  const variablePaid=depositing?Array.from({length:years},()=>new Float64Array(count)):[]
  const depleted=[]
- const factors=new Float64Array(12*years),inflations=new Float64Array(12*years)
+ const factors=new Float64Array(12*horizon),inflations=new Float64Array(12*horizon)
  function stressPath(){
   // Reorder whole simulated portfolio years, retaining the associated monthly CPI.
   const ranked=worst?[]:null,assets=weights.slice()
   let left=0,offset=0
-  for(let y=0;y<years;y++){
+  for(let y=0;y<horizon;y++){
    const forced=y*12<crisis.length
    if(forced)offset=0
    else if(rolling)offset=Math.floor(random()*(rows.length-11))
@@ -71,23 +75,28 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
    if(worst)ranked.push({y,gross})
   }
   if(!worst)return null
+  return ranked
+ }
+ function ordered(ranked,limit){
+  if(!ranked)return null
+  ranked=ranked.slice(0,limit)
   const sorted=ranked.slice().sort((a,b)=>a.gross-b.gross).slice(0,worst)
   const first=new Set(sorted.map(x=>x.y))
   return [...first,...ranked.filter(x=>!first.has(x.y)).map(x=>x.y)]
  }
- function run(id,historical){
+ function run(id,historical,limit=years,order=null,extra=false){
   // Track unit NAV separately so withdrawals, including depletion, never affect TWR.
   const book=cost&&!historical?account(cost,weights,initial):null
   let spot=cost?.fx
   let balance=initial,price=1,growth=1,peak=initial,unitPeak=1,dd=0,unitDD=0,annual=[],monthly=[]
   let premium=0,premiumSq=0
   let low=1,lowCash=1,sum=0,squares=0,down=0,annualSum=0,pv=0
-  const assets=weights.slice(),order=historical?null:stressPath()
+  const assets=weights.slice()
   let streak=0,longest=0,next=0
-  if(!historical)while(next<targets.length&&initial>=targets[next])hits[next++][id]=0
+  if(!historical&&!extra)while(next<targets.length&&initial>=targets[next])hits[next++][id]=0
   let invested=initial,exhausted=false,principalPaid=initial,received=0,trough=0,recovery=0
-  if(!historical)series[0][0][id]=series[0][1][id]=initial
-  for(let y=0;y<(historical?blocks:years);y++){
+  if(!historical&&!extra)series[0][0][id]=series[0][1][id]=initial
+  for(let y=0;y<(historical?blocks:limit);y++){
    const start=growth
    let paid=0,realPaid=0
    for(let m=1;m<=12;m++){
@@ -107,7 +116,7 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
      price*=inflations[k]
      const due=m%frequency===0,cash=due?amount*(adjust?price:1):0
      const actual=book.step(row,forced?1:haircut,spot,depositing?cash:flow==='withdraw'?-cash:0,
-       due&&flow==='percent'?rate:0,rebalance&&m%rebalance===0,m===12,y===years-1&&m===12,forced?cost.crisisStart+(~draw):cost.start+draw)
+       due&&flow==='percent'?rate:0,rebalance&&m%rebalance===0,m===12,y===limit-1&&m===12,forced?cost.crisisStart+(~draw):cost.start+draw)
      if(actual>0){principalPaid+=actual;invested+=actual/price}
      if(actual<0){received-=actual;paid-=actual;realPaid-=actual/price}
      if(balance>0)factor=Math.max(1e-12,(book.value-actual)/balance)
@@ -135,13 +144,13 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
      }
     }
     }
-    if(balance===0&&!exhausted&&!historical){depleted.push(12*y+m);exhausted=true}
+    if(balance===0&&!exhausted&&!historical&&!extra&&y<years){depleted.push(12*y+m);exhausted=true}
     peak=Math.max(peak,balance);unitPeak=Math.max(unitPeak,growth)
     low=Math.min(low,growth);lowCash=Math.min(lowCash,balance/initial)
     dd=Math.min(dd,balance/peak-1);const decline=growth/unitPeak-1
     streak=decline<0?streak+1:0
     longest=Math.max(longest,streak)
-    if(!historical)while(next<targets.length&&balance>=targets[next]*price)hits[next++][id]=12*y+m
+    if(!historical&&!extra&&y<years)while(next<targets.length&&balance>=targets[next]*price)hits[next++][id]=12*y+m
     if(decline<unitDD){
      unitDD=decline
      trough=12*y+m
@@ -154,6 +163,14 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
    pv+=price/growth
    if(historical)annual.push(growth/start-1)
    else{
+    const point=periods[y+1]
+    if(point&&(!separate||y+1===limit)){
+     point[0][id]=balance/price
+     point[1][id]=growth**(1/(y+1))-1
+     point[2][id]=unitDD
+     point[3][id]=recovery
+    }
+    if(extra||y>=years)continue
     if(withdrawals){
      spending[y][0][id]=paid
      spending[y][1][id]=realPaid
@@ -162,12 +179,16 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     const s=series[y+1]
     s[0][id]=balance;s[1][id]=balance/price
     s[2][id]=growth**(1/(y+1))-1;s[3][id]=(growth/price)**(1/(y+1))-1
+    if(y+1===years)saveMain()
    }
   }
-  const months=historical?rows.length:years*12
-  const vol=Math.sqrt(Math.max(0,12*(squares-sum*sum/months)/(months-1)))
-  if(historical)return {annual,monthly,cagr:growth**(1/blocks)-1,mean:Number.isInteger(blocks)?annualSum/blocks:null,vol}
-
+  if(historical){
+   const vol=Math.sqrt(Math.max(0,12*(squares-sum*sum/monthly.length)/(monthly.length-1)))
+   return {annual,monthly,cagr:growth**(1/blocks)-1,mean:Number.isInteger(blocks)?annualSum/blocks:null,vol}
+  }
+  function saveMain(){
+   const months=years*12
+   const vol=Math.sqrt(Math.max(0,12*(squares-sum*sum/months)/(months-1)))
   const excess=rates?premium/years:sum/years-.0159
   const excessVol=rates?Math.sqrt(Math.max(0,12*(premiumSq-premium*premium/months)/(months-1))):vol
   if(book)book.report().forEach((v,i)=>expenses[i][id]=v)
@@ -177,11 +198,17 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
     1/pv,1-(price/growth)**(1/years),1-low,1-growth,1-lowCash,1-balance/initial,
     principalPaid,balance+received-principalPaid,recovery,unitDD<0?series[years][2][id]/(-unitDD):NaN,longest]
   values.forEach((v,i)=>metrics[i][id]=v)
+  }
  }
+ const separate=!!(cost?.exit||worst)
  const history=run(0,true)
  const interval=Math.ceil(count/100)
  for(let i=0;i<count;i++){
-  run(i,false)
+  const ranked=stressPath()
+  const limit=separate?years:horizon
+  run(i,false,limit,ordered(ranked,limit))
+  // Liquidation and worst-year reordering depend on the individual endpoint.
+  if(separate)for(const y of checkpoints)if(y!==years)run(i,false,y,ordered(ranked,y),true)
   if(progress&&((i+1)%interval===0||i+1===count))progress(i+1)
  }
  for(const a of [...series.flatMap(row=>compactUI?row.slice(0,3):row),...metrics,...expenses,...hits,...spending.flat()])a.sort()
@@ -195,7 +222,15 @@ function simulate(rows,{weights,initial=70000,amount=400,years=15,frequency=1,ad
   return (a[Math.floor((count-1)/2)]+a[Math.floor(count/2)])/2
  })]:fixed
  const principal=adjust?[varying,fixed]:[fixed,varying]
- return {expenses:expenses.map(a=>a[Math.floor((count-1)/2)]),history,series,metrics,paired,hits,spending,principal,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
+ for(const y of checkpoints){
+  const [real,cagr,dd,recover]=periods[y]
+  for(const a of periods[y])a.sort()
+  let valid=count
+  while(valid&&Number.isNaN(recover[valid-1]))valid--
+  const mid=Math.ceil(count/2)-1
+  periods[y]={balance:real[mid],low:real[Math.ceil(.05*count)-1],cagr:cagr[mid],dd:dd[mid],recovery:valid?recover[Math.ceil(valid/2)-1]:null,open:1-valid/count}
+ }
+ return {periods,expenses:expenses.map(a=>a[Math.floor((count-1)/2)]),history,series,metrics,paired,hits,spending,principal,survival:1-depleted.length/count,depletionMonth,depletedCount:depleted.length}
 }
 if(typeof module!=='undefined')module.exports=simulate
 

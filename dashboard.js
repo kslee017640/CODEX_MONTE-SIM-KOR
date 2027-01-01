@@ -371,3 +371,29 @@ function pathReport(panel,items,head){
  }
  d.innerHTML=html
 }
+
+function periodComparison(anchor,items,mc,caption,selected){
+ const box=document.createElement('details')
+ box.className='fold periodCompare'
+ const money=v=>'<span class="periodFull">'+dollar(v)+krw(v)+'</span><span class="periodShort" title="'+dollar(v)+'">$'+v.toLocaleString('ko-KR',{notation:'compact',maximumSignificantDigits:3})+'<span class="krw" data-axis="'+v+'">'+axisWon(v)+'</span></span>'
+ const metrics=[['balance',mc?'실질 잔액 중앙값':'실질 잔액',money],
+  ...(mc?[['low','실질 잔액 하위 5%',money]]:[]),
+  ['cagr','연복리 수익률 · 명목',pct],['dd','최대 낙폭 · MDD',pct],
+  ['recovery','최대 낙폭 회복 기간',v=>v==null?'미회복':v+'개월'],
+  ...(mc?[['open','최대 낙폭 미회복 비율',pct]]:[])]
+ box.innerHTML='<summary>기간별 비교 · 5 / 10 / 15 / 20년</summary><label>비교 지표<select>'+metrics.map(([k,name])=>'<option value="'+k+'">'+name+'</option>').join('')+'</select></label><div class="scroll"></div><p></p>'
+ const select=box.querySelector('select')
+ function render(){
+  const [k,,format]=metrics[select.selectedIndex]
+  box.querySelector('.scroll').innerHTML='<table><thead><tr><th>기간</th>'+items.map((_,i)=>'<th>P'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+
+   [5,10,15,20].map(y=>'<tr'+(y===selected?' class="selectedPeriod"':'')+'><th>'+y+'년</th>'+items.map(item=>{
+    const p=item.periods[y]
+    return '<td>'+(p.error||format(p[k]))+'</td>'
+   }).join('')+'</tr>').join('')+'</tbody></table>'
+  const help=k==='recovery'?' 최대 낙폭 저점에서 전고점까지의 개월 수입니다.'+(mc?' 회복한 경로와 무낙폭 경로(0개월)의 중앙값입니다.':''):k==='open'?' 최대 낙폭 이후 만기까지 전고점을 회복하지 못한 경로의 비율입니다.':mc&&['dd','cagr'].includes(k)?' 경로별 중앙값입니다.':''
+  box.querySelector('p').textContent=caption+help
+ }
+ select.onchange=render
+ render()
+ anchor.after(box)
+}

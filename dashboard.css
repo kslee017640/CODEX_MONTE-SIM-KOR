@@ -137,3 +137,18 @@ html.dark #market .security [lang=en]{color:#c8d7e9}
 
 #market .mixView li>b{font-size:.95rem;font-variant-numeric:tabular-nums;align-self:start}
 #market .mixView li i{align-self:start;margin-top:6px}
+.periodCompare select{width:100%;min-height:44px}
+.periodCompare .selectedPeriod>*{background:var(--tint);color:var(--sea)}
+.periodCompare table{min-width:100%;font-variant-numeric:tabular-nums}
+.periodCompare td,.periodCompare th{padding:10px 7px;white-space:nowrap}
+.periodCompare .krw{display:block;font-size:.8rem}
+.periodCompare p{color:var(--muted);font-size:.85rem;line-height:1.6}
+.periodShort{display:none}
+@media(max-width:640px){
+ .periodFull{display:none}
+ .periodShort{display:block}
+ .periodCompare .scroll table{width:100%;min-width:0;table-layout:fixed}
+ .periodCompare .scroll :is(td,th){padding:10px 1px;font-size:clamp(11px,3.2vw,14px);white-space:normal;overflow-wrap:anywhere;text-align:center}
+ .periodCompare .scroll th:first-child{width:14%}
+ .periodCompare .periodShort .krw{font-size:.93em;white-space:normal}
+}

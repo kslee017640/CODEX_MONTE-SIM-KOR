@@ -178,7 +178,7 @@ function draw(results,labels,initial,start,end,until,note){
 }
 function run(scroll){
  sync()
- const {portfolios,start,end,symbols,span,reason,note,until}=read()
+ const {portfolios,start,end,symbols,span,reason,note,until,common,real}=read()
  const initial=cashValue('btCapital'),bench=$('btBench').value
  try{
   if(!(start<=end&&end<=latest))throw Error('분석 기간을 확인해 주세요.')
@@ -186,11 +186,12 @@ function run(scroll){
   for(let j=0;j<portfolios.length;j++)palette[j]=seriesColor(j)
   const labels=portfolios.map((_,i)=>'포트폴리오 '+(i+1)).concat(bench)
   const unique=new Map()
-  const results=[...portfolios,{[bench]:1}].map(p=>{
-   const key=JSON.stringify(Object.entries(p).filter(([,v])=>v>0).sort(([a],[b])=>a.localeCompare(b)))
-   if(!unique.has(key))unique.set(key,backtest(data,start,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100,costConfig('bt',Object.keys(p).filter(t=>p[t]>0),wonRates[start])))
+  function evaluate(p,from){
+   const key=from+':'+JSON.stringify(Object.entries(p).filter(([,v])=>v>0).sort(([a],[b])=>a.localeCompare(b)))
+   if(!unique.has(key))unique.set(key,backtest(data,from,end,p,initial,cashValue('btCash'),num('btReb'),!!num('btAdjust'),num('btRf')/100,costConfig('bt',Object.keys(p).filter(t=>p[t]>0),wonRates[from])))
    return unique.get(key)
-  })
+  }
+  const results=[...portfolios,{[bench]:1}].map(p=>evaluate(p,start))
   const ref=results.at(-1)
   const summary=[['최종 잔액 (명목)',r=>usd(r.balance)],['최종 잔액 (실질)',r=>usd(r.real)],['연복리 수익률',r=>pct(r.cagr)],['연환산 변동성',r=>r.returns.length>1?pct(r.vol):'—'],['최대 낙폭 (입출금 제외)',r=>pct(r.mdd)],['샤프 지수',r=>r.sharpe?.toFixed(2)??'—'],['소르티노 지수',r=>r.sortino?.toFixed(2)??'—'],['벤치마크 상관계수',r=>corr(r.returns,ref.returns)]]
   $('btOverview').innerHTML=heading('백테스트 결과','Portfolio Analysis Results')+'<p>'+span+(ref.expenses?' · 비용·세금 적용':' · 세전 총수익')+'<br>'+reason+'<br>'+note+'</p>'+tab('성과 요약','Performance Summary',['지표',...labels],summary.map(([k,fn])=>[k,...results.map(fn)]))
@@ -227,6 +228,24 @@ function run(scroll){
     principal,profit,recovery:d?d.recovered-d.trough:0}
   }))
   if(ref.expenses)full.insertAdjacentHTML('beforebegin',costReport(results,false,bench,start,end))
+  const estimated=[]
+  const comparison=portfolios.map(p=>{
+   const periods={}
+   for(const y of [5,10,15,20]){
+    const from=end-12*y+1
+    if(from<common||from<0){periods[y]={error:'자료 부족'};continue}
+    if(symbols.some(t=>from<real(t))&&!estimated.includes(y))estimated.push(y)
+    try{
+     const r=evaluate(p,from),d=r.drawdowns[0]
+     periods[y]={balance:r.real,cagr:r.cagr,dd:r.mdd,recovery:!d?0:d.recovered==null?null:d.recovered-d.trough}
+    }catch(err){
+     if(!err.message.includes('고갈'))throw err
+     periods[y]={error:'잔액 고갈'}
+    }
+   }
+   return {periods}
+  })
+  periodComparison($('btDash'),comparison,false,date(end)+' 종료 · 기간마다 같은 초기 투자금으로 시작합니다. 실질 잔액은 각 시작월의 구매력 기준입니다.'+(estimated.length?' 추정 포함 · '+estimated.join('년, ')+'년':''),(end-start+1)/12)
   $('btOut').hidden=false
   draw(results,labels,initial,start,end,until,note)
   if(scroll)$('btOut').scrollIntoView()

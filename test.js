@@ -256,3 +256,22 @@ assert.throws(()=>bt(twoMonths,0,1,{a:1},100,-300))
  assert.deepEqual(full.metrics,light.metrics)
  assert.deepEqual(full.series.map(r=>r.slice(0,3)),light.series)
 }
+
+// Check each investment horizon against the same seeded 20-year sample.
+{
+ const input=rows.slice(0,168).map(r=>[r[0],r[1],r[8]])
+ const base={...opts,comparePeriods:true,seed:394,count:150,amount:5,initial:200}
+ const cost={fx:1350,fee:.0007,spread:.0002,exchange:.0005,reb:0,gain:.22,free:2500000,div:.15,exit:true,taxable:[true,true],yields:[.008,.005],moves:input.map(()=>1)}
+ for(const variant of [{},{cost},{worst:2},{flow:'withdraw',amount:25},{mode:'rolling'}]){
+  const full=sim(input,{...base,...variant,years:20})
+  for(const years of [5,10,15,20]){
+   const r=sim(input,{...base,...variant,years})
+   const p=r.periods[years],q=(k,n=50)=>sim.percentile(r.metrics[k],n)
+   assert.deepEqual(full.periods,r.periods)
+   assert.equal(p.balance,q(3));assert.equal(p.low,q(3,5))
+   assert.equal(p.cagr,q(0));assert.equal(p.dd,q(5))
+   assert.equal(p.recovery,Number.isFinite(q(18))?q(18):null)
+   assert.deepEqual(r.metrics[2],r.series[years][0])
+  }
+ }
+}
