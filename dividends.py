@@ -37,7 +37,7 @@ def refresh(snapshot,end):
         if prev and prev[1]>=end:continue
         try:
             url=f'https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=0&period2={int(time.time())}&interval=1d&events=div,splits'
-            raw=subprocess.check_output(['curl','-fsSL','-A','Mozilla/5.0','--max-time','18',url])
+            raw=subprocess.check_output(['curl','-fsSL','-A','Mozilla/5.0','--retry','1','--retry-max-time','10','--max-time','10',url])
             new,_=parse(raw,t,end)
             if prev and (prev[0]!=new[0] or not prev[2].keys()<=new[2].keys()):raise ValueError('history shortened')
             stored[t]=new

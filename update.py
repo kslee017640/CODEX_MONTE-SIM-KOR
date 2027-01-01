@@ -1,5 +1,5 @@
 """Append complete months only. Existing historical reference data stays fixed."""
-import time
+import time,zipfile,csv
 import base64, calendar, datetime as dt, itertools, json, math, re, struct, subprocess
 from pathlib import Path
 
@@ -9,7 +9,7 @@ CPI = 'https://www.usinflationcalculator.com/inflation/consumer-price-index-and-
 CM = 'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD&frequency=1d&start_time=2025-12-31&page_size=10000'
 
 def fetch(url):
-    return subprocess.check_output(['curl','-fsSL','--retry','3','--max-time','65',url]).decode()
+    return subprocess.check_output(['curl','-fsSL','--retry','1','--max-time','10','--retry-max-time','9',url]).decode()
 
 def require(ok, message):
     if not ok:
@@ -33,19 +33,47 @@ def equity(ticker, first_year=2025):
         result[date]=price
     return result
 
-def refresh():
-    rows=json.loads(Path('months.json').read_text())
-    extra=json.loads(Path('extra.json').read_text())
-    start=len(rows)
-    require(list(extra)==EXTRA and all(len(v)==start for v in extra.values()),'column mismatch')
-    today=dt.datetime.now(dt.timezone.utc).date()
-    end=(today.year-2012)*12+today.month-1
-    from market_inputs import inflation, update_bills
-    cpi=inflation()
-    end=min(end,max(i for i in range(167,end) if month(i) in cpi)+1)
-    require(end>=start,'CPI feed older than stored data')
-    quotes={}
+def load(name):
+    return json.loads(Path(name+'.json').read_text())
+
+def write(name,obj):
+    path=Path(name+'.json')
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(obj,allow_nan=False))
+    tmp.replace(path)
+
+def adjusted(ticker):
+    url='https://query1.finance.yahoo.com/v8/finance/chart/'+ticker+'?range=2y&interval=1d'
+    raw=subprocess.check_output(['curl','-fsSL','-A','Mozilla/5.0','--retry','1','--max-time','12',url])
+    a=json.loads(raw)['chart']['result'][0]
+    require(a['meta']['symbol']==ticker and a['meta']['currency']=='USD','ticker mismatch')
+    series={}
+    for stamp,price in zip(a['timestamp'],a['indicators']['adjclose'][0]['adjclose']):
+        if price is None:continue
+        require(math.isfinite(price) and price>0,'invalid adjusted close')
+        series[dt.datetime.fromtimestamp(stamp,dt.timezone.utc).date()]=price
+    require(len(series)>30,'missing prices')
+    return series
+
+def recent_equity(ticker):
+    try:
+        series=equity(ticker)
+        require(series and (dt.datetime.now(dt.timezone.utc).date()-max(series)).days<=7,'stale prices')
+        return series
+    except (ValueError,KeyError,IndexError,TypeError,AttributeError,subprocess.SubprocessError):
+        print('Using Yahoo adjusted closes',ticker)
+        return adjusted(ticker)
+
+def collect_prices():
     btc={r['time'][:10]:float(r['PriceUSD']) for r in json.loads(fetch(CM))['data'] if r.get('PriceUSD')}
+    quotes={}
+    for ticker in BASE+EXTRA:
+        if ticker!='BTC':
+            quotes[ticker]=recent_equity(ticker)
+            time.sleep(5)
+    return btc,quotes
+
+def complete(rows,extra,start,end,cpi,btc,quotes):
     prices={'CPI':cpi,'BTC':{}}
     for i in range(start-1,end):
         k=month(i)
@@ -55,9 +83,7 @@ def refresh():
     for ticker in BASE+EXTRA:
         if ticker=='BTC':
             continue
-        daily=equity(ticker)
-        quotes[ticker]=daily
-        time.sleep(5)
+        daily=quotes[ticker]
         dates=sorted(d for d in daily if month(start-1)<=str(d)[:7]<month(end))
         if sessions is None:
             sessions=dates
@@ -85,7 +111,7 @@ def refresh():
         for t in EXTRA:
             extra[t].append(factors[t])
         print(k,'validated',len(days),'trading days')
-    # Only finished sessions. PriceUSD is a UTC daily observation.
+def closing(today,btc,quotes):
     days=set.intersection(*(set(series) for series in quotes.values()))
     close=max(d for d in days if d<today and str(d) in btc)
     first=close.replace(day=1)
@@ -104,33 +130,78 @@ def refresh():
             last=series[d]
         factors[ticker]=series[close]/series[base]
     require(all(.1<x<5 for x in factors.values()),'unusual month to date return')
-    snapshot=dict(date=str(close),base=str(prior),session=str(base),
-                  cpiMonth=month(end-1),cpi=cpi[month(end-1)],
-                  factors=[round(factors[t],10) for t in BASE+EXTRA])
-    print(snapshot)
-    update_bills(snapshot)
-    import instruments
-    instruments.refresh(snapshot)
-    import dividends
-    dividends.refresh(snapshot,len(rows)+324)
-    import won_history
-    try:
-        snapshot['won']=won_history.refresh(won_history.download('https://data.bis.org/static/bulk/WS_XRU_csv_col.zip'),len(rows))
-    except Exception as err:
-        print('::warning::Keeping prior BIS history',err)
-        snapshot['won']=json.loads(dest.read_text())['won']
-        require(len(snapshot['won'])>=325+len(rows),'Incomplete BIS history')
-    dest.write_text(json.dumps(snapshot,allow_nan=False))
-    for name,value in [('months',rows),('extra',extra)]:
-        Path(name+'.json').write_text(json.dumps(value,allow_nan=False))
+    return dict(date=str(close),base=str(prior),session=str(base),
+                factors=[round(factors[t],10) for t in BASE+EXTRA])
+
+def latest_fx():
+    x=json.loads(fetch('https://open.er-api.com/v6/latest/USD'))
+    quote={'rate':float(x['rates']['KRW']),'time':int(x['time_last_update_unix'])}
+    require(x['base_code']=='USD' and 100<quote['rate']<10000 and
+            load('fx')['time']<=quote['time']<=time.time()+300,'invalid rate')
+    write('fx',quote)
+
+def refresh():
+    import market_inputs,won_history,backdata,dividends,instruments
+    from copy import deepcopy
+    snapshot=load('daily')
+    rows,extra=load('months'),load('extra')
+    start=len(rows)
+    require(list(extra)==EXTRA and all(len(v)==start for v in extra.values()),'column mismatch')
+    require(month(start-1)==snapshot['cpiMonth'],'CPI/months mismatch')
+    today=dt.datetime.now(dt.timezone.utc).date()
+    issues=[]
+    def attempt(tag,task):
+        try:
+            return task()
+        except (ValueError,KeyError,TypeError,IndexError,AttributeError,ArithmeticError,OSError,StopIteration,csv.Error,zipfile.BadZipFile,subprocess.SubprocessError) as e:
+            issues.append(tag)
+            print('::warning::Keeping previously validated data for',tag,str(e)[:150])
+            return None
+
+    attempt('fx',latest_fx)
+    attempt('bills',lambda:market_inputs.update_bills(snapshot))
+    result=attempt('cpi',lambda:market_inputs.recent_cpi(snapshot['cpiMonth'],snapshot['cpi']))
+    if result:
+        snapshot['cpiSource'],cpi=result
+    else:
+        cpi={snapshot['cpiMonth']:snapshot['cpi']}
+    limit=(today.year-2012)*12+today.month-1
+    end=start
+    while end<limit and month(end) in cpi:end+=1
+    prices=attempt('prices',collect_prices)
+    if prices:
+        daily=attempt('prices',lambda:closing(today,*prices))
+        if daily:snapshot.update(daily)
+    def advance():
+        # Only publish a complete, aligned month across all historical series.
+        newrows,newextra=rows.copy(),deepcopy(extra)
+        complete(newrows,newextra,start,end,cpi,*prices)
+        won=won_history.refresh(won_history.download('https://data.bis.org/static/bulk/WS_XRU_csv_col.zip'),end)
+        back=backdata.update(end=324+end,save=False)
+        require(len(won)==325+end and all(len(back[t])==324+end for t in backdata.TICKERS),'monthly alignment')
+        return newrows,newextra,won,back
+    if prices and end>start:
+        batch=attempt('months',advance)
+        if batch:
+            rows,extra,snapshot['won'],back=batch
+            snapshot.update(cpiMonth=month(end-1),cpi=cpi[month(end-1)])
+            write('backdata',back)
+            write('months',rows)
+            write('extra',extra)
+    for tag,job in [('dividends',lambda x:dividends.refresh(x,len(rows)+324)),('instruments',instruments.refresh)]:
+        candidate=deepcopy(snapshot)
+        def run():
+            job(candidate)
+            json.dumps(candidate,allow_nan=False)
+            return candidate
+        updated=attempt(tag,run)
+        if updated:snapshot=updated
+    if any(d[1]<len(rows)+324 for d in snapshot['dividends'].values()) and 'dividends' not in issues:
+        issues.append('dividends')
+    if snapshot.get('instrumentMisses') and 'instruments' not in issues:
+        issues.append('instruments')
+    snapshot['status']={'checked':str(today),'issues':issues}
+    write('daily',snapshot)
 
 if __name__=='__main__':
     refresh()
-    try:
-        x=json.loads(fetch('https://open.er-api.com/v6/latest/USD'))
-        quote={'rate':float(x['rates']['KRW']),'time':int(x['time_last_update_unix'])}
-        require(x['base_code']=='USD' and 100<quote['rate']<10000 and
-                json.loads(Path('fx.json').read_text())['time']<=quote['time']<=time.time()+300,'invalid rate')
-        Path('fx.json').write_text(json.dumps(quote))
-    except (KeyError,ValueError,TypeError,subprocess.SubprocessError) as err:
-        print('::warning::Keeping saved USD/KRW rate',err)

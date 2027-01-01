@@ -3,7 +3,7 @@ import datetime as dt,html,json,re,subprocess,time,sys
 from pathlib import Path
 tickers='TQQQ SOXL QLD USD QQQ SOXX SCHD BULZ FNGU BITU BITX AAPL TSLA VFINX VGSIX VGTSX VBMFX ^BTC'.split()
 def fetch(url):
-    return subprocess.check_output(['curl','-fsSL','-A','Mozilla/5.0','--max-time','12',url]).decode()
+    return subprocess.check_output(['curl','-fsSL','-A','Mozilla/5.0','--retry','1','--retry-max-time','8','--max-time','8',url]).decode()
 def clean(s):
     return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'<(script|style).*?</\1>','',s,flags=re.S))).split())
 def day(d):return dt.datetime.strptime(d,'%b %d, %Y').date().isoformat()
@@ -42,6 +42,7 @@ def bitcoin(raw):
     return dict(date=str(days[i]),price=q['close'][i],change=100*(q['close'][i]/q['close'][i-1]-1),volume=q['volume'][i],lo=min(filter(None,q['low'][i-363:i+1])),hi=max(filter(None,q['high'][i-363:i+1])))
 def refresh(snapshot,cache=None):
     store=json.loads(Path('daily.json').read_text()).get('instruments',{})
+    misses=[]
     for t in tickers:
         typ='stocks' if t in ('AAPL','TSLA') else 'quote/mutf' if t.startswith('V') else 'etf'
         base='https://stockanalysis.com/'+typ+'/'+t.lower()+'/'
@@ -58,7 +59,9 @@ def refresh(snapshot,cache=None):
                 if result[key]<item.get(key,''):raise ValueError('stale')
                 item.update(result)
                 if not cache:time.sleep(.35)
-            except Exception as err:print('::warning::Keeping prior snapshot',t,part,err)
+            except Exception as err:
+                misses.append(t+':'+part)
+                print('::warning::Keeping prior snapshot',t,part,err)
         if t in ('TQQQ','QLD','USD','SOXL'):
             try:
                 url='https://www.direxion.com/product/daily-semiconductor-bull-bear-3x-etfs' if t=='SOXL' else 'https://www.proshares.com/our-etfs/leveraged-and-inverse/'+t.lower()
@@ -68,6 +71,7 @@ def refresh(snapshot,cache=None):
             except Exception as err:print('::warning::Gross expense unavailable',t,err)
         if cache:print(t,item.get('date'),item.get('fee'),item.get('volume'),item.get('asof'),len(item.get('items',[])))
     snapshot['instruments']=store
+    snapshot['instrumentMisses']=misses
 if __name__=='__main__':
     p=Path('daily.json')
     data=json.loads(p.read_text())

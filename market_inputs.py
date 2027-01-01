@@ -5,7 +5,7 @@ BLS='https://download.bls.gov/pub/time.series/cu/cu.data.1.AllItems'
 FF='https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip'
 
 def download(url):
-    return subprocess.check_output(['curl','-fsSL','--retry','2','--max-time','45',url])
+    return subprocess.check_output(['curl','-fsSL','--retry','2','--max-time','18','--retry-max-time','25',url])
 
 def inflation(raw=None):
     out={}
@@ -36,11 +36,33 @@ def bills(raw=None):
 
 def update_bills(snapshot):
     prior=json.loads(Path('daily.json').read_text()).get('bills',[])
-    try:
-        current=bills()
-        if len(current)<len(prior):raise ValueError('T-bill feed moved backwards')
-        snapshot['bills']=current
-    except Exception as err:
-        if not prior:raise
-        print('::warning::Keeping previous T-bill series',err)
-        snapshot['bills']=prior
+    current=bills()
+    if len(current)<len(prior):raise ValueError('T-bill feed moved backwards')
+    snapshot['bills']=current
+
+API='https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0'
+FRED='https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS'
+
+def recent_cpi(anchor,value):
+    for source,url in [('BLS API',API),('BLS',BLS),('FRED',FRED)]:
+        try:
+            raw=download(url)
+            if url==API:
+                obj=json.loads(raw)
+                series=obj['Results']['series'][0]
+                if obj['status']!='REQUEST_SUCCEEDED' or series['seriesID']!='CUUR0000SA0':
+                    raise ValueError('Unexpected CPI indicator')
+                data={r['year']+'-'+r['period'][1:]:float(r['value']) for r in series['data']
+                      if r['period']!='M13' and r['value'] not in ('-', '')}
+            elif url==BLS:
+                data=inflation(raw)
+            else:
+                data={r[0][:7]:float(r[1]) for r in csv.reader(raw.decode().splitlines())
+                      if len(r)==2 and r[0].endswith('-01') and r[1] not in ('','.')}
+            if abs(data[anchor]-value)>.01 or not all(0<v<10000 for v in data.values()):
+                raise ValueError('CPI anchor mismatch')
+            print('CPI source',source,max(data))
+            return source,data
+        except (KeyError,IndexError,TypeError,ValueError,AttributeError,subprocess.SubprocessError) as e:
+            print('CPI source unavailable',source,str(e)[:100])
+    raise ValueError('No verified CPI source')
