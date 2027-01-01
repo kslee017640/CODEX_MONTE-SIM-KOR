@@ -202,3 +202,42 @@ html body :is(#config,#btForm) .row:has(:is(#sum,#btSum)){border:1px solid var(-
 @media(max-width:360px){header div{gap:4px}header #theme{padding:6px}header b{font-size:13px}}
 .checkPair{display:inline-flex;align-items:center;white-space:nowrap}
 @media(max-width:500px){html body #btGraph .checkPair label{font-size:12px}html body #btGraph .checkPair button.question{width:24px}}
+
+/* 4.1 — light refracted along a curved edge */
+:root{--lens:#ffffff94;--shineEdge:#fff;--glint:#ffffffef;--halo:#6189c72b;--haze:#b8cfff;--wash:#96e6e2;--veil:#f9fcffba;--action:radial-gradient(100% 65% at 50% 120%,#27b69f88,transparent),linear-gradient(155deg,#087775,#063d5d);--lip:inset 1px 1px 1px var(--shineEdge),inset -1px -1px 1px #ffffff55,inset 0 -3px 8px #5198b41a,0 8px 22px var(--halo)}
+html.dark{--lens:#0c203ba8;--shineEdge:#daffff70;--glint:#bbfaff45;--halo:#000e2340;--haze:#264981;--wash:#086263;--veil:#0f233dc4;--action:radial-gradient(90% 64% at 50% 112%,#dcffffcc,transparent),linear-gradient(148deg,#c1fff4,#51d4cf 63%,#7cdbfa)}
+body:before{background:radial-gradient(ellipse 94% 30% at 8% -1%,transparent 70%,#fff2 74%,#83d4ff44 77%,transparent 81%),radial-gradient(ellipse 96% 65% at 111% 76%,transparent 70%,#80d8ff31 74%,#a3e9ff22 75%,transparent 84%),radial-gradient(ellipse 72% 65% at 100% 6%,var(--wash),transparent),radial-gradient(ellipse 80% 70% at 0 35%,var(--haze),transparent),radial-gradient(ellipse 68% 38% at 95% 92%,var(--haze),transparent)}
+html body header,html.dark body header{background:linear-gradient(120deg,#0c1934eb,#123556ed 60%,#084855cf);box-shadow:inset 0 -1px #deffff30,0 6px 24px #0420471a}
+html body header #theme{box-shadow:inset 1px 1px #ffffff44,inset 0 -3px 6px #7fdcff14;background:linear-gradient(150deg,#ffffff26,#ffffff08)}
+html body main :is(section,.feedPanel),html body main>.fold{box-shadow:var(--lip);border-color:var(--glassRim);background:linear-gradient(130deg,var(--beam),transparent 24%),var(--veil)}
+html body main #tabs{background:linear-gradient(160deg,var(--beam),transparent 50%),var(--lens);box-shadow:var(--lip),inset 0 0 0 3px #fff1;border-radius:32px;padding:6px;backdrop-filter:blur(22px) saturate(165%)}
+#tabs .switcher{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html body #tabs .switcher button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-width:0;-webkit-tap-highlight-color:transparent}
+#tabs .switcher button svg{pointer-events:none}
+#tabs .switcher:before,html body :is(#btForm,#config) .row button.active,html body #rerun{background:radial-gradient(ellipse 54% 18% at 36% 0%,#ffffff94,transparent),var(--action);box-shadow:inset 0 1px 2px #ffffffb0,inset 1px 0 1px #fff6,inset -1px -1px 2px #001a3733,0 4px 10px #04234b29;border-radius:28px}
+#tabs .switcher:before{transition:transform .38s cubic-bezier(.22,1.22,.38,1),scale .2s}
+#tabs .switcher.sliding:before{transform:translateX(var(--travel))!important;scale:1.06 .93;transition:scale .16s;opacity:.42}
+html body #tabs .switcher.sliding button{color:var(--ink)}
+html body :is(#btForm,#config) .row button.active:active,html body :is(.presets,.segments) button:active,html body header #theme:active{background-image:radial-gradient(circle 64px at var(--shine,50%) 50%,#ffffff52,transparent),var(--action);color:var(--onAction);transform:scale(.975)}
+html body :is(.presets,.segments) button{border-radius:16px;box-shadow:inset 0 1px var(--edge),0 2px 5px #1529430d}
+html body :is(.presets,.segments) button[aria-pressed=true]{background:var(--action);color:var(--onAction);box-shadow:inset 0 1px 2px #ffffff85,0 3px 8px #04234b22}
+html body :is(.btSummary>div,.curves output,#market .facts>div){background:linear-gradient(132deg,var(--beam),transparent 38%),var(--field);box-shadow:inset 1px 1px var(--edge),0 5px 14px #021a360a}
+html body :is(.curves,#btGraph) input[type=range]{accent-color:var(--sea)}
+@media(max-width:355px){#tabs .switcher svg{display:none}}
+@media(prefers-reduced-motion:reduce){#tabs .switcher:before,html body button{transition:none!important}}
+@media(prefers-reduced-transparency:reduce){html body main :is(section,#tabs,.fold,.feedPanel){background:var(--panel);backdrop-filter:none}}
+html body main>.fold:not([open])>summary{margin-bottom:0!important;padding-block:0} html body main>.fold:not([open]){padding-block:10px}
+/* Native range semantics and hit area with an expanding glass thumb. */
+html body :is(.curves,#btGraph) input[type=range]{
+ appearance:none;background:transparent;border:0;box-shadow:none;width:100%;height:44px;padding:0;cursor:ew-resize;
+ --track:linear-gradient(90deg,var(--sea) var(--fill,100%),var(--rim) 0);
+ --knob:linear-gradient(150deg,#ffffffc9,transparent 48%),var(--action);
+}
+html body :is(.curves,#btGraph) input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:var(--track);box-shadow:inset 0 1px 2px #001e4426}
+html body :is(.curves,#btGraph) input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-8px;width:30px;height:23px;border:1px solid var(--edge);border-radius:15px;background:var(--knob);box-shadow:inset 1px 1px 2px #ffffffe0,0 2px 6px #01204050}
+html body :is(.curves,#btGraph) input[type=range]:active::-webkit-slider-thumb{transform:scale(1.32,1.12);box-shadow:inset 1px 1px 2px white,0 0 0 5px var(--halo)}
+@media(prefers-reduced-motion:no-preference){html body :is(.curves,#btGraph) input[type=range]::-webkit-slider-thumb{transition:transform .18s}}
+html body :is(.curves,#btGraph) input[type=range]::-moz-range-track{height:7px;border-radius:6px;background:var(--track);box-shadow:inset 0 1px 2px #001e4426}
+html body :is(.curves,#btGraph) input[type=range]::-moz-range-thumb{appearance:none;width:30px;height:23px;border:1px solid var(--edge);border-radius:15px;background:var(--knob);box-shadow:inset 1px 1px 2px #ffffffe0,0 2px 6px #01204050}
+html body :is(.curves,#btGraph) input[type=range]:active::-moz-range-thumb{transform:scale(1.32,1.12);box-shadow:inset 1px 1px 2px white,0 0 0 5px var(--halo)}
+@media(prefers-reduced-motion:no-preference){html body :is(.curves,#btGraph) input[type=range]::-moz-range-thumb{transition:transform .18s}}

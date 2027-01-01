@@ -410,6 +410,7 @@ function probeGraph(box,slider,x,y,lines,caption){
   svg.append(dot);return dot
  })
  function paint(){
+  slider.style.setProperty("--fill",100*(slider.value-slider.min)/(slider.max-slider.min||1)+"%")
   const j=+slider.value+lines[0].length-1-Number(slider.max)
   markers.forEach((p,k)=>{p.setAttribute('cx',x(j));p.setAttribute('cy',y(lines[k][j]))})
   return j
@@ -431,3 +432,46 @@ function probeGraph(box,slider,x,y,lines,caption){
  svg.onpointermove=track
  svg.onpointerleave=svg.onpointercancel=svg.onpointerup=()=>tip.hidden=true
 }
+
+// Keep the lens visual only. The original buttons handle navigation and focus.
+function glassNavigation(){
+ const bar=document.querySelector('#tabs .switcher')
+ const tabs=['calc','btTab','marketTab'].map(id=>document.getElementById(id))
+ const paths=['M2 17Q8 2 13 12T22 5M2 11Q8 21 14 9T22 12','M3 3V21H21M7 15L12 9L16 12L22 4','M10 3a9 9 0 1 0 11 11H10ZM14 2V10H22A9 9 0 0 0 14 2Z']
+ tabs.forEach((b,i)=>{
+  b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>')
+ })
+ let drag=null,suppress=false
+ bar.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return
+  suppress=false
+  drag={id:e.pointerId,start:e.clientX,rect:bar.getBoundingClientRect(),moving:false}
+ })
+ bar.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(!e.buttons){drag=null;bar.classList.remove("sliding");return}
+  if(!drag.moving&&Math.abs(e.clientX-drag.start)<7)return
+  drag.moving=true
+  bar.setPointerCapture(e.pointerId)
+  const pos=Math.min(2,Math.max(0,3*(e.clientX-drag.rect.left)/drag.rect.width-.5))
+  drag.index=Math.round(pos)
+  bar.style.setProperty('--travel',pos*100+'%')
+  bar.classList.add('sliding')
+ })
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return
+  const d=drag;drag=null;bar.classList.remove('sliding')
+  if(d.moving&&e.type==='pointerup'){
+   suppress=true
+   tabs[d.index].click()
+   setTimeout(()=>suppress=false,400)
+  }
+ }
+ bar.addEventListener('click',e=>{if(suppress&&e.isTrusted&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true)
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])bar.addEventListener(type,finish)
+ document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('button.active,#theme,.presets button,.segments button')
+  if(b)b.style.setProperty('--shine',(e.clientX-b.getBoundingClientRect().left)+'px')
+ },{passive:true})
+}
+glassNavigation()
