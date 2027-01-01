@@ -273,7 +273,7 @@ function openBT(open){
  }
 }
 $('btTab').onclick=()=>{showMode(3);openBT(true)}
-for(const id of ['calc','photo','linkData'])$(id).addEventListener('click',()=>{openBT(false);if(id==='calc')chartRedraw.mc?.()})
+for(const id of ['calc','photo','linkData','marketTab'])$(id).addEventListener('click',()=>{openBT(false);if(id==='calc')chartRedraw.mc?.()})
 window.addEventListener('hashchange',()=>$(location.hash==='#backtest'?'btTab':'calc').click())
 if(location.hash==='#backtest')$('btTab').click()
 })()

@@ -109,6 +109,8 @@ def refresh():
                   factors=[round(factors[t],10) for t in BASE+EXTRA])
     print(snapshot)
     update_bills(snapshot)
+    import instruments
+    instruments.refresh(snapshot)
     import dividends
     dividends.refresh(snapshot,len(rows)+324)
     import won_history

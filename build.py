@@ -11,6 +11,7 @@ s=s.replace('__DASHBOARD__',(base/'dashboard.js').read_text()).replace('__DASHST
 won=json.loads((base/'daily.json').read_text())['won']
 if len(won)<325+len(json.loads((base/'months.json').read_text())) or not all(300<x<3000 for x in won):raise ValueError('Incomplete BIS history')
 s=s.replace('__LEDGER__',(base/'ledger.js').read_text()).replace('__COSTUI__',(base/'costui.js').read_text())
+s=s.replace('__INSTRUMENTS__',(base/'instruments.js').read_text())
 early,simulated=json.loads((base/'history.json').read_text())
 back=json.loads((base/'backdata.json').read_text())
 extra=json.loads((base/'extra.json').read_text())
@@ -28,7 +29,7 @@ month=offset+1
 last=calendar.monthrange(year,month)[1]
 s=s.replace('__CUTOFF__',f'{year}.{month:02}.{last:02}').replace('__YEAR__',str(year)).replace('__MONTH__',str(month))
 (base/'index.html').write_text(s)
-s=s.replace('<link rel="manifest" href="manifest.webmanifest?v=v380">','')
+s=s.replace('<link rel="manifest" href="manifest.webmanifest?v=v390">','')
 for size in (32,180,192):
  icon=f'icons/{size}.png'
  s=s.replace(icon+'?v=m1','data:image/png;base64,'+base64.b64encode((base/icon).read_bytes()).decode())

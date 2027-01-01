@@ -105,3 +105,24 @@ html body .quickGrid button.question::before{inset:6px 4px}
 @media(prefers-reduced-motion:reduce){#busyTrack:not([aria-valuenow]) i{animation:none;width:100%}}
 #cancelRun:not([hidden]){pointer-events:auto;display:block;margin:10px auto 0;width:100%;min-height:44px;color:var(--ink);background:var(--tint);border:1px solid var(--rim);border-radius:12px}
 #mcDetail,.fold>summary{min-height:40px;line-height:1.45;touch-action:manipulation}
+#tabs .switcher{grid-template-columns:repeat(3,minmax(0,1fr))}
+#market select{width:100%;margin:8px 0;min-height:46px}
+#market h2{font-size:1.15rem;margin:14px 0}
+#market p,#market small{color:var(--muted);line-height:1.65;font-size:.87rem}
+#market .quoteLine{display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:var(--sea)}
+#market .quoteLine b{font-size:clamp(24px,6vw,34px);color:var(--ink);letter-spacing:-.03em}
+#market .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:15px}
+#market .facts>div{padding:12px;background:var(--tint);border-radius:13px;overflow-wrap:anywhere}
+#market .facts strong{display:block;font-size:1rem;margin-top:4px}
+#market .mixView{display:grid;grid-template-columns:minmax(180px,36%) 1fr;align-items:center;gap:22px;margin:22px 0}
+#market .ring{width:min(195px,100%);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;margin:auto}
+#market .ring b{display:grid;place-items:center;border-radius:50%;background:var(--panel);width:68%;aspect-ratio:1;font-size:14px}
+#market ul{padding:0;margin:0;list-style:none}
+#market li{display:grid;align-items:center;grid-template-columns:11px 1fr auto;gap:9px;font-size:.88rem;line-height:1.45;padding:8px 0;border-bottom:1px solid var(--rim);overflow-wrap:anywhere}
+#market li i{display:block;width:10px;height:10px;border-radius:50%}
+#market table{table-layout:fixed;min-width:0;width:100%}
+#market :is(td,th){white-space:normal;overflow-wrap:anywhere;font-size:.84rem;position:static;text-align:left}
+#market :is(td,th):last-child{width:88px;text-align:right;padding-inline:3px}
+#market summary{display:flex;align-items:center;min-height:44px}
+#market a{color:var(--sea);text-decoration:underline}
+@media(max-width:620px){#market .mixView{grid-template-columns:minmax(0,1fr);gap:12px}#market .facts>div{padding:10px}#market .facts strong{font-size:.9rem}#tabs .switcher button{font-size:clamp(11px,3.35vw,14px);padding-inline:1px}}
