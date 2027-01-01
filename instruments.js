@@ -37,7 +37,7 @@
   '부동산':'WELL PLD EQIX AMT SPG DLR PSA O VMRK VTR CBRE CCI EXR IRM VICI SBAC ESS HST JLL KIM WPC WY INVH SUI',
   '부동산 펀드':'VRTPX'
  }))for(const code of codes.split(' '))sectors.set(code,sector)
- function holding(code,name){
+ function holding(code,name,brief=false){
   const ticker=code==='n/a'?'':code
   let sector=sectors.get(code.replaceAll(' ',''))
   if(!ticker){
@@ -47,7 +47,15 @@
    else if(/cash offset/i.test(name))sector='현금 조정'
    else if(/mktliq|dreyfus|trsy|money market|us dollars|finl sq/i.test(name))sector='현금성 자산'
   }else if(/^T\.\d/.test(code))sector='미국 국채'
-  return '<span class="security">'+(ticker?'<b>'+safe(ticker)+'</b> ':'')+'<span class="sector">'+(sector||'분류 미확인')+'</span><span lang="en">'+safe(name)+'</span></span>'
+  let primary=ticker,detail=name
+  if(!ticker&&sector==='스왑 계약'){
+   const [base,party]=name.split(/ SWAP /i)
+   const ref=base.match(/\(([A-Z]+)\)/)?.[1]||(/NASDAQ 100/i.test(base)?'NDX':/DJ U.S. SEMICONDUCTORS/i.test(base)?'DJUSSC':base)
+   primary=ref
+   sector='기초자산 · 스왑'
+   if(brief&&party)detail=party
+  }
+  return '<span class="security"><b>'+safe(primary||sector||'기타')+'</b>'+(primary?' <span class="sector">'+(sector||'분류 미확인')+'</span>':'')+'<span lang="en">'+safe(detail)+'</span></span>'
  }
  const colors=['#367cd3','#0baf99','#9964da','#e39534','#dd6374','#51bde6','#8492a7']
  const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a>'
@@ -72,7 +80,7 @@
    const positive=x.items.filter(r=>r[2]>0),total=positive.reduce((s,r)=>s+r[2],0)
    const relative=!!multiple&&!note||total>100.1||x.items.some(r=>r[2]<0)
    const scale=relative?total:Math.max(100,total)
-   const slices=positive.slice(0,6).map(([code,n,w])=>[holding(code,n),100*w/scale])
+   const slices=positive.slice(0,6).map(([code,n,w])=>[holding(code,n,true),100*w/scale])
    const remainder=100-slices.reduce((s,r)=>s+r[1],0)
    if(remainder>.005)slices.push([relative?'표시 목록 내 기타':'기타',remainder])
    let angle=0
