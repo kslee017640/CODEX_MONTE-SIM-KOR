@@ -57,7 +57,7 @@
   }
   return '<span class="security"><b>'+safe(primary||sector||'기타')+'</b>'+(primary?' <span class="sector">'+(sector||'분류 미확인')+'</span>':'')+'<span lang="en">'+safe(detail)+'</span></span>'
  }
- const colors=['#367cd3','#0baf99','#9964da','#e39534','#dd6374','#51bde6','#8492a7']
+ const colors=['#367cd3','#0baf99','#9964da','#e39534','#dd6374','#51bde6','#cf599e','#89b83e','#f57c47','#6866cf','#8492a7']
  const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a>'
  let investment=10000
  function draw(){
@@ -77,17 +77,17 @@
   if(Date.now()-Date.parse(x.date+'T23:59:59Z')>7*86400000)$('snapshot').insertAdjacentHTML('beforeend','<p>시세 갱신이 지연되어 마지막 확인값을 표시합니다.</p>')
   if(x.items?.length){
    const holdingTitle=note?'기초지수 구성':multiple?'보유 자산과 파생계약':'보유 종목'
-   const positive=x.items.filter(r=>r[2]>0),total=positive.reduce((s,r)=>s+r[2],0)
+   const positive=x.items.filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]),total=positive.reduce((s,r)=>s+r[2],0)
    const relative=!!multiple&&!note||total>100.1||x.items.some(r=>r[2]<0)
    const scale=relative?total:Math.max(100,total)
-   const slices=positive.slice(0,6).map(([code,n,w])=>[holding(code,n,true),100*w/scale])
+   const slices=positive.slice(0,10).map(([code,n,w])=>[holding(code,n,true),100*w/scale])
    const remainder=100-slices.reduce((s,r)=>s+r[1],0)
    if(remainder>.005)slices.push([relative?'표시 목록 내 기타':'기타',remainder])
    let angle=0
    const gradient=slices.map(([,v],i)=>colors[i]+' '+angle+'% '+(angle+=v)+'%').join(',')
    const legend=slices.map(([n,v],i)=>'<li><i style="background:'+colors[i]+'"></i>'+n+'<b>'+v.toFixed(2)+'%</b></li>').join('')
    const rows=x.items.map(([code,n,v])=>'<tr><td>'+holding(code,n)+'</td><td>'+v.toFixed(2)+'%</td></tr>').join('')
-   $('components').innerHTML='<section><h2>'+holdingTitle+'<span class="english-title">'+(note?'Index Constituents':'Holdings')+'</span></h2><p>'+x.asof+' 기준 · '+x.items.length+'개 표시'+(x.total?' / 총 '+x.total+'개':'')+'</p>'+
+   $('components').innerHTML='<section><h2>'+holdingTitle+'<span class="english-title">'+(note?'Index Constituents':'Holdings')+'</span></h2><p>'+x.asof+' 기준 · 상위 '+Math.min(10,positive.length)+'개'+(x.total?' / 총 '+x.total+'개':'')+'</p>'+
     (note?'<p>발행사의 신용위험을 부담하는 채권입니다. 아래는 수익률이 연동되는 지수 구성입니다.</p>':'')+
     (relative?'<p class="mixNote">파생계약으로 공시 비중 합계가 100%를 넘을 수 있습니다. 원형 차트는 아래 표의 양수 비중 합계 '+total.toFixed(2)+'%를 100%로 환산했습니다.</p>':'')+
     '<div class="mixView"><div aria-hidden="true" class="ring" style="background:conic-gradient('+gradient+')"><b>'+(relative?'표시분 기준':note?'지수 비중':'보유 비중')+'</b></div><ul>'+legend+'</ul></div>'+
