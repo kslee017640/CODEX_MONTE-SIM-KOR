@@ -126,3 +126,11 @@ html body .quickGrid button.question::before{inset:6px 4px}
 #market summary{display:flex;align-items:center;min-height:44px}
 #market a{color:var(--sea);text-decoration:underline}
 @media(max-width:620px){#market .mixView{grid-template-columns:minmax(0,1fr);gap:12px}#market .facts>div{padding:10px}#market .facts strong{font-size:.9rem}#tabs .switcher button{font-size:clamp(11px,3.35vw,14px);padding-inline:1px}}
+#market .security{display:block;min-width:0;text-align:left;line-height:1.5;overflow-wrap:anywhere}
+#market .security b{margin-right:4px;font-size:.95rem;color:var(--ink)}
+#market .security .sector{font-size:.8rem;font-weight:600;color:var(--sea);word-break:keep-all}
+#market .security [lang=en]{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}
+#market .facts strong,#market .mixView li>b,#market .ring b{color:var(--ink)}
+html.dark #market .facts strong,html.dark #market .ring b,html.dark #market .mixView li>b{color:#f1f6ff}
+html.dark #market .security [lang=en]{color:#c8d7e9}
+#market .ring{height:auto;align-self:center}

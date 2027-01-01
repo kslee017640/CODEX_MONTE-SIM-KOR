@@ -22,6 +22,33 @@
  root.innerHTML='<section><label>종목 정보<span class="english-title">Instrument Overview</span><select id="instrument">'+Object.entries(profiles).map(([t,p])=>'<option value="'+t+'">'+t+' · '+p[1]+'</option>').join('')+'</select></label><div id="snapshot"></div></section><div id="components"></div><section id="ownershipCost"></section>'
  const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const money=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3})
+ // Indicative sectors for equity tickers. Contracts and funds use asset types.
+ const sectors=new Map()
+ for(const [sector,codes] of Object.entries({
+  '정보기술':'AAPL MSFT NVDA AVGO AMD MU ANT CSCO PLTR PANW INTC CRWD TXN AMAT MRVL MPWR NXPI ADI KLAC QCOM LRCX TSM SKHY MCHP TER ALAB ON ASML ENTG MTSI CBRS CRDO ACN SNDK TPE:2330 KRX:005930 KRX:000660 AMS:ASML ETR:SAP TPE:2454',
+  '커뮤니케이션 서비스':'VZ CMCSA META GOOG GOOGL NFLX HKG:0700',
+  '헬스케어':'ABT AMGN UNH MRK BMY LLY JNJ ABBV SWX:ROP SWX:NOVN LON:AZN',
+  '필수소비재':'PG PEP KO MO KMB WMT COST TGT SWX:NESN',
+  '경기소비재':'AMZN TSLA HD TYO:7203 HKG:9988',
+  '산업재':'SPCX LMT ADP UPS ETR:SIE',
+  '에너지':'CVX COP EOG SLB XOM LON:SHEL EPA:TTE',
+  '금융':'BX BRK.B JPM V MA LON:HSBA TSX:RY TYO:8306 ETR:ALV TSX:TD ASX:CBA',
+  '소재':'LIN ASX:BHP',
+  '부동산':'WELL PLD EQIX AMT SPG DLR PSA O VMRK VTR CBRE CCI EXR IRM VICI SBAC ESS HST JLL KIM WPC WY INVH SUI',
+  '부동산 펀드':'VRTPX'
+ }))for(const code of codes.split(' '))sectors.set(code,sector)
+ function holding(code,name){
+  const ticker=code==='n/a'?'':code
+  let sector=sectors.get(code.replaceAll(' ',''))
+  if(!ticker){
+   if(/swap/i.test(name))sector='스왑 계약'
+   else if(/bitcoin fut/i.test(name))sector='비트코인 선물'
+   else if(/other assets/i.test(name))sector='기타 자산·부채'
+   else if(/cash offset/i.test(name))sector='현금 조정'
+   else if(/mktliq|dreyfus|trsy|money market|us dollars|finl sq/i.test(name))sector='현금성 자산'
+  }else if(/^T\.\d/.test(code))sector='미국 국채'
+  return '<span class="security">'+(ticker?'<b>'+safe(ticker)+'</b> ':'')+'<span class="sector">'+(sector||'분류 미확인')+'</span><span lang="en">'+safe(name)+'</span></span>'
+ }
  const colors=['#367cd3','#0baf99','#9964da','#e39534','#dd6374','#51bde6','#8492a7']
  const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a>'
  let investment=10000
@@ -45,22 +72,22 @@
    const positive=x.items.filter(r=>r[2]>0),total=positive.reduce((s,r)=>s+r[2],0)
    const relative=!!multiple&&!note||total>100.1||x.items.some(r=>r[2]<0)
    const scale=relative?total:Math.max(100,total)
-   const slices=positive.slice(0,6).map(([code,n,w])=>[code==='n/a'?n:code,100*w/scale])
+   const slices=positive.slice(0,6).map(([code,n,w])=>[holding(code,n),100*w/scale])
    const remainder=100-slices.reduce((s,r)=>s+r[1],0)
    if(remainder>.005)slices.push([relative?'표시 목록 내 기타':'기타',remainder])
    let angle=0
    const gradient=slices.map(([,v],i)=>colors[i]+' '+angle+'% '+(angle+=v)+'%').join(',')
-   const legend=slices.map(([n,v],i)=>'<li><i style="background:'+colors[i]+'"></i><span>'+safe(n)+'</span><b>'+v.toFixed(2)+'%</b></li>').join('')
-   const rows=x.items.map(([code,n,v])=>'<tr><td>'+(code==='n/a'?'':'<b>'+safe(code)+'</b> ')+safe(n)+'</td><td>'+v.toFixed(2)+'%</td></tr>').join('')
+   const legend=slices.map(([n,v],i)=>'<li><i style="background:'+colors[i]+'"></i>'+n+'<b>'+v.toFixed(2)+'%</b></li>').join('')
+   const rows=x.items.map(([code,n,v])=>'<tr><td>'+holding(code,n)+'</td><td>'+v.toFixed(2)+'%</td></tr>').join('')
    $('components').innerHTML='<section><h2>'+holdingTitle+'<span class="english-title">'+(note?'Index Constituents':'Holdings')+'</span></h2><p>'+x.asof+' 기준 · '+x.items.length+'개 표시'+(x.total?' / 총 '+x.total+'개':'')+'</p>'+
     (note?'<p>발행사의 신용위험을 부담하는 채권입니다. 아래는 수익률이 연동되는 지수 구성입니다.</p>':'')+
     (relative?'<p class="mixNote">파생계약으로 공시 비중 합계가 100%를 넘을 수 있습니다. 원형 차트는 아래 표의 양수 비중 합계 '+total.toFixed(2)+'%를 100%로 환산했습니다.</p>':'')+
     '<div class="mixView"><div aria-hidden="true" class="ring" style="background:conic-gradient('+gradient+')"><b>'+(relative?'표시분 기준':note?'지수 비중':'보유 비중')+'</b></div><ul>'+legend+'</ul></div>'+
-    '<details class="fold"><summary>공시 비중 보기 · '+x.items.length+'개</summary><table><thead><tr><th>종목·계약</th><th>공시 비중</th></tr></thead><tbody>'+rows+'</tbody></table></details>'+link(url+'holdings/','구성 자료')+'</section>'
+    '<details class="fold"><summary>공시 비중 보기 · '+x.items.length+'개</summary><table><thead><tr><th>종목·계약</th><th>공시 비중</th></tr></thead><tbody>'+rows+'</tbody></table></details>'+'<p>섹터는 종목별 참고 분류입니다. 파생계약과 채권은 자산 유형을 표시합니다.</p>'+link(url+'holdings/','구성 자료')+'</section>'
   }else $('components').innerHTML='<section>'+(stock?'개별 기업 주식입니다.':btc?'비트코인 자체의 시세입니다.':'보유 자료를 확보하지 못했습니다.')+'</section>'
   if(['TQQQ','QLD'].includes(t)&&daily.instruments.QQQ?.items){
    const ref=daily.instruments.QQQ
-   $('components').querySelector('section').insertAdjacentHTML('beforeend','<details class="fold"><summary>나스닥 100 주요 기업 · QQQ 기준</summary><p>'+ref.asof+' · QQQ의 상위 편입 비중입니다. '+t+'의 직접 보유 비중과 다릅니다.</p><table><tbody>'+ref.items.filter(r=>r[0]!=='n/a').slice(0,10).map(([code,n,v])=>'<tr><td><b>'+safe(code)+'</b> '+safe(n)+'</td><td>'+v.toFixed(2)+'%</td></tr>').join('')+'</tbody></table></details>')
+   $('components').querySelector('section').insertAdjacentHTML('beforeend','<details class="fold"><summary>나스닥 100 주요 기업 · QQQ 기준</summary><p>'+ref.asof+' · QQQ의 상위 편입 비중입니다. '+t+'의 직접 보유 비중과 다릅니다.</p><table><tbody>'+ref.items.filter(r=>r[0]!=='n/a').slice(0,10).map(([code,n,v])=>'<tr><td>'+holding(code,n)+'</td><td>'+v.toFixed(2)+'%</td></tr>').join('')+'</tbody></table></details>')
   }
   const gross=x.grossFor===x.fee&&x.gross!=null
   const issuer=t==='SOXL'?'https://www.direxion.com/product/daily-semiconductor-bull-bear-3x-etfs':'https://www.proshares.com/our-etfs/leveraged-and-inverse/'+t.toLowerCase()
