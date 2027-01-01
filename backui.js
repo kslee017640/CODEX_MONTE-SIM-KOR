@@ -141,7 +141,7 @@ function draw(results,labels,initial,start,end,until,note){
   let worst=0
   return r.history.map(h=>worst=Math.min(worst,h.dd))
  })
- root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><label><input id=btReal type=checkbox checked> <span>물가 반영</span></label>'+question('그래프의 물가 반영')+'<label><input id=btLog type=checkbox checked> <span>로그 눈금</span></label>'+question('로그 눈금')+'<label><input id=btDD type=checkbox> <span>낙폭 보기</span></label>'+question('현재 낙폭과 최대 낙폭')+'</div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div><small>최대 낙폭(MDD)은 시작부터 선택한 월까지 월말 기준으로 고점에서 가장 크게 하락한 비율입니다. 입출금과 물가 조정은 제외합니다.</small>'
+ root.innerHTML=heading('포트폴리오 성장','Portfolio Growth')+'<div class=row><span class=checkPair><label><input id=btReal type=checkbox checked> <span>물가 반영</span></label>'+question('그래프의 물가 반영')+'</span><span class=checkPair><label><input id=btLog type=checkbox checked> <span>로그 눈금</span></label>'+question('로그 눈금')+'</span><span class=checkPair><label><input id=btDD type=checkbox> <span>낙폭 보기</span></label>'+question('현재 낙폭과 최대 낙폭')+'</span></div><div id=btLines></div><input aria-label="조회 월" id=btCursor type=range min=0 max="'+(end-start)+'" value="'+(end-start)+'"><div id=btValue></div><small>최대 낙폭(MDD)은 시작부터 선택한 월까지 월말 기준으로 고점에서 가장 크게 하락한 비율입니다. 입출금과 물가 조정은 제외합니다.</small>'
  if(until>start)$('btLines').insertAdjacentHTML('beforebegin','<p class="btNote">음영 구간은 상장 전 '+note+'</p>')
  function plot(){
   const dd=$('btDD').checked,real=$('btReal').checked,log=!dd&&$('btLog').checked
@@ -171,6 +171,7 @@ function draw(results,labels,initial,start,end,until,note){
   }
   $('btCursor').oninput=show
   show()
+  probeGraph($('btLines'),$('btCursor'),x,y,series,j=>[date(start+j-1),...series.map((l,k)=>labels[k]+'  '+(dd?pct(l[j]):dollar(l[j])))].join('\n'))
  }
  for(const id of ['btDD','btLog','btReal'])$(id).onchange=plot
  plot()

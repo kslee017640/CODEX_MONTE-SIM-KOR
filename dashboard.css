@@ -152,3 +152,53 @@ html.dark #market .security [lang=en]{color:#c8d7e9}
  .periodCompare .scroll th:first-child{width:14%}
  .periodCompare .periodShort .krw{font-size:.93em;white-space:normal}
 }
+
+/* v4.0 */
+:root{--veil:#ffffffbf;--edge:#ffffffef;--depth:0 12px 32px #22467610,0 2px 5px #21456009;--dock:#f5fbfff5;--wash:#c9f3eb;--haze:#c9dffb;--air:#edf4fa;--field:#f5faffd9;--beam:#ffffffb8;--glassRim:#456c942c;--action:linear-gradient(145deg,#0a7677,#075668);--onAction:white}
+html.dark{--veil:#13273fd6;--edge:#cbeaff40;--depth:0 12px 32px #01081238,0 2px 5px #01081230;--dock:#102337f5;--wash:#0c484e;--haze:#18345d;--air:#070f1d;--field:#07172999;--beam:#c6eaff0e;--glassRim:#b0dcff2b;--action:linear-gradient(145deg,#adf8ef,#54d9c6);--onAction:#052939}
+html{scroll-padding-top:84px}
+html body,html.dark body{background:var(--air);isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 75% 58% at 95% 0%,var(--wash),transparent),radial-gradient(ellipse 88% 76% at 0 38%,var(--haze),transparent);pointer-events:none}
+html body header,html.dark body header{background:linear-gradient(112deg,#0c203de6,#0b404be8);border-bottom:1px solid #ffffff35;box-shadow:0 4px 24px #071e3812}
+header img{height:40px}
+html body main :is(section,.feedPanel),html body main>.fold{background:linear-gradient(146deg,var(--beam),transparent 36%),var(--veil);border:1px solid var(--glassRim);border-radius:22px;box-shadow:inset 0 1px var(--edge),var(--depth)}
+html body main>.fold{padding:10px 16px;border-radius:16px}
+html body main #tabs{position:sticky;top:6px;z-index:20;padding:5px;border-radius:26px;background:var(--dock)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+html body main #tabs{background:var(--veil)}
+#tabs,header,#busyCard,dialog,.probe{-webkit-backdrop-filter:saturate(145%) blur(18px);backdrop-filter:saturate(145%) blur(18px)}
+}
+#tabs .switcher{position:relative;gap:0;isolation:isolate}
+#tabs .switcher:before{content:"";position:absolute;inset:0 auto 0 0;width:33.33333%;border-radius:22px;background:var(--action);box-shadow:inset 0 1px 1px #ffffff94,inset 0 -1px 2px #032b4930,0 4px 10px #003e5930;transition:transform .28s cubic-bezier(.22,.78,.2,1);z-index:-1}
+#tabs .switcher:has(#btTab.active):before{transform:translateX(100%)}
+#tabs .switcher:has(#marketTab.active):before{transform:translateX(200%)}
+html body #tabs .switcher button{background:none;box-shadow:none;border:0;color:var(--ink);border-radius:22px}
+html body #tabs .switcher button.active{color:var(--onAction)}
+#tabs .switcher:not(:has(.active)):before{display:none}
+#tabs #refInfo{margin:0;font-size:12px;padding:5px 12px}
+html body :is(#config,#btForm) .basicGrid :is(input:not([type=checkbox]),select),html body #market select{background-color:var(--field);color:var(--ink);border:1px solid var(--border);border-radius:13px;min-height:45px;box-shadow:inset 0 2px 4px #0819320b,0 1px var(--edge);padding-inline:12px}
+select option{background:var(--panel);color:var(--ink)}
+html body :is(input,select,button,summary):focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+html body button{transition:transform .15s,box-shadow .2s}
+html body button:active{transform:scale(.98)}
+html body :is(#btForm,#config) .row button.active,html body #rerun{background:var(--action);color:var(--onAction);border-radius:16px;box-shadow:inset 0 1px 1px #ffffff80,0 5px 14px #01645a26}
+html body :is(.btSummary>div,.curves output,#chart .legend>span,#market .facts>div){background:var(--field);border:1px solid var(--glassRim);border-radius:16px;padding:12px;box-shadow:inset 0 1px var(--edge)}
+.curves output div:last-child{border:0}
+.curves output div span{font-weight:650}
+html body #busyCard,html body dialog#help,.probe{background:var(--dock);color:var(--ink);border:1px solid var(--glassRim);box-shadow:inset 0 1px var(--edge),0 16px 44px #00112942}
+#help::backdrop{background:#04142788;backdrop-filter:blur(5px)}
+#busyTrack{border-radius:20px;overflow:hidden}
+#busyTrack>*{background:linear-gradient(95deg,#138d86,#57dcc6)}
+.scroll thead th{position:sticky;top:0;background:var(--panel);z-index:2}
+.scroll tbody tr:nth-child(even){background:var(--field)}
+.picture,#btLines{position:relative;touch-action:pan-y;cursor:crosshair}
+.probe{position:absolute;pointer-events:none;top:6px;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.6;white-space:pre;font-weight:650}
+@media(prefers-reduced-motion:reduce){#tabs .switcher:before,html body button{transition:none}}
+@media(prefers-reduced-transparency:reduce){html body main :is(section,#tabs,.fold),html body #busyCard,.probe{background:var(--panel);backdrop-filter:none}}
+html header b img{width:32px;height:32px;flex:none}
+html body main>.fold:not([open])>summary{margin:0}
+html body :is(#config,#btForm) .row:has(:is(#sum,#btSum)){border:1px solid var(--glassRim);border-radius:20px;background:var(--dock);padding:8px;bottom:5px;box-shadow:inset 0 1px var(--edge),var(--depth);backdrop-filter:blur(14px)}
+.probe{max-width:98%;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:360px){header div{gap:4px}header #theme{padding:6px}header b{font-size:13px}}
+.checkPair{display:inline-flex;align-items:center;white-space:nowrap}
+@media(max-width:500px){html body #btGraph .checkPair label{font-size:12px}html body #btGraph .checkPair button.question{width:24px}}

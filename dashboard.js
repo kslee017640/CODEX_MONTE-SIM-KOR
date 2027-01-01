@@ -65,6 +65,7 @@ function dashboard(root,items,mc=false){
   }
   chart.querySelector('input[type=range]').oninput=e=>{year=+e.target.value;cursor()}
   cursor()
+  probeGraph(chart.querySelector('.picture'),chart.querySelector('input[type=range]'),x,y,all,j=>[j?j+'년 후':'시작',...all.map((l,k)=>(k===n?'투자금':'P'+(k+1))+'  '+(local?won(l[j]):dollar(l[j])))].join('\n'))
  }
  if(mc){
   chart.innerHTML='<h3>전체 성장 비교'+question('백분위와 중앙값')+'<span class="english-title">Portfolio Growth</span></h3><div class="segments"><button>하위 10%</button><button>중앙값</button><button>상위 10%</button></div><div class="picture"></div><input type="range" aria-label="비교 시점" min="0" max="'+year+'" value="'+year+'"><output></output><div class="toggles"><label><input type="checkbox" checked> 물가 반영</label>'+question('그래프의 물가 반영')+'<label><input type="checkbox" checked> 로그 눈금</label>'+question('로그 눈금')+'</div><p class="explain">연도별 백분위를 연결한 선입니다. 시작 평가액이 다르면 투자금은 개별 그래프에서 확인하세요.</p>'
@@ -396,4 +397,37 @@ function periodComparison(anchor,items,mc,caption,selected){
  select.onchange=render
  render()
  anchor.after(box)
+}
+
+function probeGraph(box,slider,x,y,lines,caption){
+ const svg=box.querySelector('svg'),tip=document.createElement('div')
+ tip.className='probe';tip.hidden=true;box.append(tip)
+ const markers=[...svg.querySelectorAll('polyline')].map(line=>{
+  const dot=document.createElementNS(svg.namespaceURI,'circle')
+  dot.setAttribute('r',4);dot.setAttribute('stroke','var(--panel)')
+  dot.setAttribute('stroke-width',1.5);dot.setAttribute('fill',line.getAttribute('stroke'))
+  dot.style.filter='drop-shadow(0 1px 3px #32999480)'
+  svg.append(dot);return dot
+ })
+ function paint(){
+  const j=+slider.value+lines[0].length-1-Number(slider.max)
+  markers.forEach((p,k)=>{p.setAttribute('cx',x(j));p.setAttribute('cy',y(lines[k][j]))})
+  return j
+ }
+ slider.oninput=(fn=>e=>{fn(e);paint()})(slider.oninput)
+ paint()
+ function track(e){
+  const u=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+  const last=lines[0].length-1
+  const old=slider.value
+  slider.value=Math.round((u.x-x(0))*last/(x(last)-x(0)))+Number(slider.max)-last
+  if(old!==slider.value)slider.oninput({target:slider})
+  const j=+slider.value+last-Number(slider.max)
+  tip.textContent=caption(j);tip.hidden=false
+  const right=e.clientX-box.getBoundingClientRect().left>box.clientWidth/2
+  tip.style.left=right?'4px':'auto';tip.style.right=right?'auto':'4px'
+ }
+ svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);track(e)}
+ svg.onpointermove=track
+ svg.onpointerleave=svg.onpointercancel=svg.onpointerup=()=>tip.hidden=true
 }
